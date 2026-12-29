@@ -65,7 +65,7 @@ SecondHome/
 
 ---
 
-## 3. Cơ Sở Dữ Liệu (17 Bảng Chuẩn 3NF)
+## 3. Cơ Sở Dữ Liệu (17 Bảng)
 
 - **Tên CSDL**: `secondhomenew` (charset `utf8mb4_unicode_ci`)
 - **17 bảng**: `role`, `user`, `motel`, `room`, `amenity`, `room_amenity`, `media`, `contract`, `invoice`, `payment_transaction`, `landlord_bank`, `landlord_payout`, `ticket`, `review`, `searchalert`, `notification`, `auditlog`.
