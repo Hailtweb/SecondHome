@@ -39,6 +39,13 @@ if (!defined('SMTP_USERNAME')) {
 if (!defined('SMTP_APP_PASSWORD')) {
     define('SMTP_APP_PASSWORD', '');
 }
+// Tùy chọn cho Cloud (Railway/Render chặn cổng SMTP 465): Cầu nối Google Apps Script HTTPS
+if (!defined('MAIL_WEBHOOK_URL')) {
+    define('MAIL_WEBHOOK_URL', '');
+}
+if (!defined('MAIL_WEBHOOK_SECRET')) {
+    define('MAIL_WEBHOOK_SECRET', '');
+}
 
 // 5. SePay VietQR & Webhook (https://my.sepay.vn)
 if (!defined('SEPAY_BANK_CODE')) {

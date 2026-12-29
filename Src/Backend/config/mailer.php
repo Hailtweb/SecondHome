@@ -31,6 +31,12 @@ if (!defined('SMTP_APP_PASSWORD')) {
 if (!defined('SMTP_FROM_NAME')) {
     define('SMTP_FROM_NAME', 'SecondHome - Hệ Thống Chuỗi Nhà Trọ');
 }
+if (!defined('MAIL_WEBHOOK_URL')) {
+    define('MAIL_WEBHOOK_URL', getenv('MAIL_WEBHOOK_URL') ?: '');
+}
+if (!defined('MAIL_WEBHOOK_SECRET')) {
+    define('MAIL_WEBHOOK_SECRET', getenv('MAIL_WEBHOOK_SECRET') ?: '');
+}
 
 /**
  * Gửi email chứa mã OTP 6 số tới người dùng qua giao thức Gmail SMTP (SSL Socket)
@@ -85,6 +91,57 @@ function sendOtpEmail(string $toEmail, string $toName, string $otpCode, string $
  */
 function sendCustomHtmlEmail(string $toEmail, string $toName, string $subject, string $htmlBody): array
 {
+    // Tầng ưu tiên Cloud (Railway/Render chặn cổng SMTP 465/587): Gửi qua cầu nối HTTPS cổng 443 (Google Apps Script Web App)
+    $webhookUrl = trim((string)MAIL_WEBHOOK_URL);
+    if ($webhookUrl !== '' && function_exists('curl_init')) {
+        $payload = json_encode([
+            'secret'   => (string)MAIL_WEBHOOK_SECRET,
+            'to'       => $toEmail,
+            'toName'   => $toName,
+            'fromName' => SMTP_FROM_NAME,
+            'subject'  => $subject,
+            'htmlBody' => $htmlBody,
+        ], JSON_UNESCAPED_UNICODE);
+
+        $ch = curl_init($webhookUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS      => 5,
+            CURLOPT_TIMEOUT        => 14,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json; charset=UTF-8'],
+        ]);
+        $respBody = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr  = curl_error($ch);
+        curl_close($ch);
+
+        if ($respBody !== false && $httpCode >= 200 && $httpCode < 400) {
+            $decoded = json_decode((string)$respBody, true);
+            if (is_array($decoded) && !empty($decoded['success'])) {
+                return [
+                    'sent'       => true,
+                    'configured' => true,
+                    'error'      => null,
+                ];
+            }
+            $errMsg = is_array($decoded) && !empty($decoded['error']) ? (string)$decoded['error'] : "HTTP {$httpCode}";
+            return [
+                'sent'       => false,
+                'configured' => true,
+                'error'      => 'Lỗi gửi Email qua HTTPS Relay: ' . $errMsg,
+            ];
+        }
+        return [
+            'sent'       => false,
+            'configured' => true,
+            'error'      => 'Không thể kết nối Email HTTPS Relay: ' . ($curlErr ?: "HTTP {$httpCode}"),
+        ];
+    }
+
     $user = trim(SMTP_USERNAME);
     $pass = str_replace(' ', '', trim(SMTP_APP_PASSWORD));
 
