@@ -2,7 +2,7 @@
 
 - **Tên đề tài**: Xây dựng website quản lý chuỗi nhà trọ **SecondHome**
 - **Sinh viên thực hiện**: Nguyễn Trung Hải — **MSSV**: `2224802010805` (Lớp `D22CNTT02`)
-- **Kiến trúc**: Tách biệt hoàn toàn **Frontend (`Src/Frontend/`)** và **Backend (`Src/Backend/`, PHP 8 + PDO MySQL `secondhomenew` — 17 bảng chuẩn 3NF)**; bảng màu 5 sắc (`#001C44`, `#0C5776`, `#2D99AE`, `#BCFEFE`, `#F8DAD0`) hỗ trợ đồng bộ Chế độ Sáng & Tối.
+- **Kiến trúc**: Tách biệt hoàn toàn **Frontend (`Src/Frontend/`)** và **Backend (`Src/Backend/`, PHP 8 + PDO MySQL `secondhomenew` — 17 bảng)**; bảng màu 5 sắc (`#001C44`, `#0C5776`, `#2D99AE`, `#BCFEFE`, `#F8DAD0`) hỗ trợ đồng bộ Chế độ Sáng & Tối.
 
 ---
 
@@ -32,7 +32,7 @@
 SecondHome/
 ├── Data/
 │   ├── .htaccess                   # Chặn truy cập HTTP trực tiếp vào tệp SQL/log/cache
-│   └── secondhomenew.sql           # CSDL chính thức (17 bảng chuẩn 3NF)
+│   └── secondhomenew.sql           # CSDL chính thức (17 bảng)
 ├── img/
 │   ├── logo.jpg                    # Logo & Favicon toàn hệ thống
 │   ├── ai-avatar.jpg               # Avatar Trợ lý AI SecondHome
@@ -81,7 +81,7 @@ SecondHome/
 ### Bước 1: Tải mã nguồn về `htdocs`
 ```bash
 cd C:\xampp\htdocs
-git clone <URL-repository-cua-ban> SecondHome
+git clone https://github.com/Hailtweb/SecondHome.git
 ```
 
 ### Bước 2: Khởi tạo cơ sở dữ liệu MySQL
