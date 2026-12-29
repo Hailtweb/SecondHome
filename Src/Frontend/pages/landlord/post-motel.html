@@ -1,0 +1,211 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>SecondHome - Đăng Khu Trọ & Quản Lý Khu Trọ (Chủ Trọ)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet Interactive Map CSS (Bản đồ tương tác ghim tọa độ) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- Custom Post Motel CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/post-motel.css?v=20261212goong">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261203t2">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body>
+
+    <!-- ================= PERSISTENT TOP HEADER ================= -->
+    <header class="site-header no-print" id="siteHeader"></header>
+    <span id="landlordNameDisplay" hidden></span>
+
+    <!-- ================= MAIN WORKSPACE (2 CỘT: FORM ĐĂNG KHU TRỌ & DANH SÁCH KHU TRỌ ĐÃ GỬI) ================= -->
+    <main class="landlord-main">
+        <div class="workspace-container">
+
+            <!-- CỘT TRÁI: BIỂU MẪU THÊM MỚI / CHỈNH SỬA KHU TRỌ GỬI ADMIN DUYỆT -->
+            <section class="form-panel">
+                <div class="panel-header">
+                    <div class="panel-title-wrap">
+                        <span class="step-badge"><i class="fa-solid fa-building-circle-Check"></i> CHỨC NĂNG CHỦ TRỌ</span>
+                        <h1 id="formHeading">Đăng Khu Trọ Mới</h1>
+                        <p>Điền thông tin chi tiết, ghim tọa độ thực tế trên bản đồ và tải lên hình ảnh minh họa. Sau khi gửi, khu trọ sẽ ở trạng thái <strong>Chờ Quản trị viên phê duyệt</strong>.</p>
+                    </div>
+                </div>
+
+                <form id="motelPostForm" class="motel-form" novalidate>
+                    <input type="hidden" id="editingMotelId" value="">
+
+                    <!-- 1. Tên khu trọ & Mức giá tham khảo -->
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="motelNameInput">Tên khu trọ <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-hotel"></i>
+                                <input
+                                    type="text"
+                                    id="motelNameInput"
+                                    placeholder="VD: Khu nhà trọ SecondHome Quận 12"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="motelPriceRangeInput">Mức giá tham khảo (VNĐ/tháng) <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-coins"></i>
+                                <input
+                                    type="text"
+                                    id="motelPriceRangeInput"
+                                    placeholder="VD: 3.000.000 - 4.500.000 đ"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Địa chỉ chi tiết -->
+                    <div class="form-group">
+                        <label for="motelAddressInput">Địa chỉ khu trọ <span class="req">*</span></label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input
+                                type="text"
+                                id="motelAddressInput"
+                                placeholder="Nhập số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- 3. Bản đồ tương tác ghim tọa độ khu trọ (latitude, longitude & tự động điền địa chỉ) -->
+                    <div class="form-group map-group">
+                        <div class="map-label-row">
+                            <label><i class="fa-solid fa-map-location-dot"></i> Bản đồ tương tác ghim tọa độ khu trọ <span class="req">*</span></label>
+                            <div class="map-top-tools">
+                                <button type="button" class="btn-map-style active" data-layer="street" id="streetLayerBtn">
+                                    <i class="fa-solid fa-road"></i> Bản đồ phố
+                                </button>
+                                <button type="button" class="btn-map-style" data-layer="satellite" id="satelliteLayerBtn">
+                                    <i class="fa-solid fa-satellite"></i> Vệ tinh
+                                </button>
+                                <button type="button" class="btn-locate-me" id="locateMeBtn">
+                                    <i class="fa-solid fa-location-crosshairs"></i> Vị trí hiện tại
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Thanh tìm nhanh khu vực trên bản đồ (Goong Maps + Autocomplete) -->
+                        <div class="map-search-bar" id="mapSearchBarWrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input
+                                type="text"
+                                id="mapSearchInput"
+                                autocomplete="off"
+                                placeholder="Nhập số nhà, tên đường, trường ĐH, công ty hoặc địa điểm bất kỳ..."
+                            >
+                            <button type="button" class="btn-map-find" id="mapSearchBtn">Tìm trên bản đồ</button>
+                            <div class="pm-map-suggestions" id="mapSearchSuggestions" hidden></div>
+                        </div>
+
+                        <!-- Khung Bản đồ tương tác Leaflet -->
+                        <div class="map-stage-wrap">
+                            <div id="interactiveMap" class="interactive-map-box"></div>
+                        </div>
+
+                        <!-- Thanh xác nhận vị trí đang ghim & Nút tự động cập nhật vào Địa chỉ khu trọ -->
+                        <div class="map-picked-banner">
+                            <div class="picked-address-info">
+                                <span class="picked-label"><i class="fa-solid fa-thumbtack"></i> Vị trí điểm ghim hiện tại:</span>
+                                <strong id="pickedAddressPreview">Đang xác định địa chỉ tại điểm ghim...</strong>
+                            </div>
+                            <button type="button" class="btn-apply-location" id="applyPickedLocationBtn">
+                                <i class="fa-solid fa-check-double"></i> Lấy vị trí này
+                            </button>
+                        </div>
+
+                        <!-- Hiển thị Vĩ độ & Kinh độ tự động cập nhật từ bản đồ -->
+                        <div class="coords-row">
+                            <div class="coord-box">
+                                <span>Vĩ độ (Latitude):</span>
+                                <input type="text" id="latitudeInput" readonly value="10.86512000">
+                            </div>
+                            <div class="coord-box">
+                                <span>Kinh độ (Longitude):</span>
+                                <input type="text" id="longitudeInput" readonly value="106.60085000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Mô tả chi tiết khu trọ -->
+                    <div class="form-group">
+                        <label for="motelDescInput">Mô tả chi tiết khu trọ & tiện ích <span class="req">*</span></label>
+                        <textarea
+                            id="motelDescInput"
+                            rows="4"
+                            placeholder="Mô tả giờ giấc, chỗ để xe, hệ thống camera an ninh, nội thất cơ bản, quy định khu trọ..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <!-- 5. Tải lên nhiều hình ảnh & video minh họa (Bảng `media` - fileType: 'image' | 'video', isThumbnail) -->
+                    <div class="form-group">
+                        <label>Hình ảnh & Video minh họa khu trọ (Chọn nhiều tệp) <span class="req">*</span></label>
+                        <label for="motelImagesInput" class="multi-upload-zone" id="multiUploadZone">
+                            <i class="fa-solid fa-photo-film"></i>
+                            <strong>Nhấn để chọn tải lên nhiều Hình ảnh hoặc Video quay khu trọ</strong>
+                            <span>Hỗ trợ Ảnh (JPG, PNG, WEBP) & Video (MP4, WEBM, MOV) · Nhấp vào ảnh để đặt làm Ảnh đại diện</span>
+                            <input type="file" id="motelImagesInput" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" multiple hidden>
+                        </label>
+
+                        <!-- Lưới xem trước các ảnh & video đã tải lên -->
+                        <div class="image-previews-grid" id="imagePreviewsGrid"></div>
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel-edit" id="cancelEditBtn" hidden>
+                            <i class="fa-solid fa-xmark"></i> Hủy chỉnh sửa
+                        </button>
+                        <button type="submit" class="btn-submit-motel" id="submitMotelBtn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span id="submitBtnText">Gửi Khu Trọ Chờ Admin Phê Duyệt</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- CỘT PHẢI: DANH SÁCH KHU TRỌ CỦA CHỦ TRỌ & TRẠNG THÁI KIỂM DUYỆT -->
+            <aside class="list-panel">
+                <div class="list-panel-header">
+                    <div>
+                        <h2>Khu trọ của bạn <span id="myMotelCount">(0)</span></h2>
+                        <p>Theo dõi trạng thái phê duyệt và chỉnh sửa thông tin khi có thay đổi</p>
+                    </div>
+                </div>
+
+                <!-- Danh sách khu trọ đã gửi -->
+                <div class="my-motels-list" id="myMotelsList"></div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Toast thông báo nổi -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Leaflet Interactive Map JS, Shared Header & Post Motel JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/post-motel.js?v=20261219goongopt"></script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecondHome Admin - Quản Lý & Duyệt Tài Khoản Người Dùng</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Base Admin CSS, Manage Users CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/admin.css?v=20261203t2">
+    <link rel="stylesheet" href="../../assets/css/manage-users.css?v=20261203t2">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261207hdr">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body>
+
+    <!-- ================= ADMIN HEADER ================= -->
+    <header class="admin-header">
+        <div class="admin-header-inner">
+            <a href="index.html" class="admin-brand">
+                <img src="../../../../img/logo.jpg" alt="SecondHome Logo" class="admin-logo">
+                <div class="admin-brand-text">
+                    <span class="title">Second<span>Home</span> <small>ADMIN</small></span>
+                    <span class="subtitle">Trung Tâm Quản Trị & Kiểm Duyệt Hệ Thống</span>
+                </div>
+            </a>
+
+            <nav class="admin-top-nav">
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-table-columns"></i> Tổng quan</a>
+                <a href="approve-motel.html" class="nav-link">
+                    <i class="fa-solid fa-building-circle-check"></i> Duyệt trọ
+                    <span class="pending-counter" id="headerPendingMotelCount">0</span>
+                </a>
+                <a href="payouts.html" class="nav-link">
+                    <i class="fa-solid fa-money-bill-transfer"></i> Chi trả
+                </a>
+                <a href="statistics.html" class="nav-link">
+                    <i class="fa-solid fa-chart-pie"></i> Thống kê
+                </a>
+                <a href="manage-users.html" class="nav-link active">
+                    <i class="fa-solid fa-users-gear"></i> Tài khoản
+                    <span class="pending-counter" id="headerPendingUpgradeCount">0</span>
+                </a>
+                <a href="audit-log.html" class="nav-link">
+                    <i class="fa-solid fa-clipboard-list"></i> Lưu vết
+                </a>
+                <a href="backup-system.html" class="nav-link">
+                    <i class="fa-solid fa-database"></i> Sao lưu
+                </a>
+            </nav>
+
+            <div class="admin-header-right">
+                <a href="../home/index.html" class="btn-switch-client">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem Trang Khách
+                </a>
+
+                <div class="admin-profile-badge">
+                    <div class="admin-avatar">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="admin-info">
+                        <span class="hello">Hello, <strong id="adminNameText">Quản trị viên</strong></span>
+                        <span class="role">Role: Admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN: QUẢN LÝ & DUYỆT TÀI KHOẢN NGƯỜI DÙNG ================= -->
+    <main class="admin-main">
+        <div class="admin-container">
+
+            <!-- Tiêu đề trang & Nút làm mới dữ liệu CSDL -->
+            <div class="users-top-header">
+                <div>
+                    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Quay lại Trang chủ Admin</a>
+                    <h1 class="page-title">Quản Lý Tài Khoản & Duyệt Nâng Cấp Chủ Trọ</h1>
+                    <p class="page-desc">
+                        Xác thực <strong>Số CCCD (<code>user.cccd</code>)</strong> và <strong>Ảnh chụp CCCD (<code>user.cccdImage</code>)</strong> khi người dùng đăng ký nâng cấp lên Chủ trọ; đồng thời kiểm soát <strong>Khóa tạm thời</strong> hoặc <strong>Cấm vĩnh viễn</strong> các tài khoản vi phạm/ảo.
+                    </p>
+                </div>
+
+                <div class="users-top-actions">
+                    <button type="button" class="btn-seed-users" id="refreshUsersBtn" title="Tải lại danh sách tài khoản mới nhất từ cơ sở dữ liệu MySQL">
+                        <i class="fa-solid fa-rotate"></i> Làm mới dữ liệu từ CSDL
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Thẻ thống kê nhanh trạng thái tài khoản (Bảng user & role) -->
+            <section class="user-summary-cards">
+                <div class="u-stat-box">
+                    <div class="u-stat-icon amber"><i class="fa-solid fa-id-card-clip"></i></div>
+                    <div>
+                        <span class="u-stat-num" id="statUpgradePending">0</span>
+                        <span class="u-stat-label">Chờ duyệt lên Chủ trọ (CCCD)</span>
+                    </div>
+                </div>
+                <div class="u-stat-box">
+                    <div class="u-stat-icon green"><i class="fa-solid fa-user-check"></i></div>
+                    <div>
+                        <span class="u-stat-num" id="statActiveUsers">0</span>
+                        <span class="u-stat-label">Đang hoạt động (<code>active</code>)</span>
+                    </div>
+                </div>
+                <div class="u-stat-box">
+                    <div class="u-stat-icon orange"><i class="fa-solid fa-user-lock"></i></div>
+                    <div>
+                        <span class="u-stat-num" id="statLockedUsers">0</span>
+                        <span class="u-stat-label">Đang khóa tạm thời (<code>locked</code>)</span>
+                    </div>
+                </div>
+                <div class="u-stat-box">
+                    <div class="u-stat-icon red"><i class="fa-solid fa-user-slash"></i></div>
+                    <div>
+                        <span class="u-stat-num" id="statBannedUsers">0</span>
+                        <span class="u-stat-label">Đã cấm vĩnh viễn (<code>banned</code>)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PHẦN 1: DUYỆT YÊU CẦU NÂNG CẤP LÊN CHỦ TRỌ (XÁC THỰC CCCD & ẢNH CCCD) ================= -->
+            <section class="upgrade-requests-section">
+                <div class="section-bar">
+                    <div>
+                        <h2><i class="fa-solid fa-id-card"></i> 1. Yêu Cầu Xác Thực CCCD Nâng Cấp Lên Chủ Trọ (<code>roleID: 3 → 2</code>)</h2>
+                        <p>Kiểm tra đối chiếu Số CCCD (<code>user.cccd</code>) và hình ảnh chụp CCCD (<code>user.cccdImage</code>) trước khi cấp quyền Chủ trọ.</p>
+                    </div>
+                    <span class="badge-counter" id="upgradeSectionBadge">0 yêu cầu chờ duyệt</span>
+                </div>
+
+                <div class="upgrade-cards-grid" id="upgradeRequestsContainer">
+                    <!-- Render bằng JS -->
+                </div>
+            </section>
+
+            <!-- ================= PHẦN 2: DANH SÁCH TOÀN BỘ TÀI KHOẢN NGƯỜI DÙNG (KHÓA TẠM THỜI / CẤM VĨNH VIỄN) ================= -->
+            <section class="all-users-section">
+                <div class="section-bar">
+                    <div>
+                        <h2><i class="fa-solid fa-users"></i> 2. Danh Sách Tài Khoản Người Dùng Hệ Thống (Bảng <code>user</code>)</h2>
+                        <p>Quản trị viên có quyền <strong>Khóa tạm thời</strong> hoặc <strong>Cấm vĩnh viễn</strong> các tài khoản có hành vi lừa đảo hoặc tạo tài khoản ảo hàng loạt.</p>
+                    </div>
+                </div>
+
+                <!-- Thanh tìm kiếm & Bộ lọc theo Vai trò (roleID) và Trạng thái (status) -->
+                <div class="users-filter-bar">
+                    <div class="search-user-input">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input
+                            type="text"
+                            id="userSearchInput"
+                            placeholder="Tìm theo Họ tên, Username, Email, SĐT hoặc Số CCCD..."
+                        >
+                    </div>
+
+                    <div class="filter-select-group">
+                        <select id="roleFilterSelect" aria-label="Lọc theo vai trò">
+                            <option value="all">Tất cả vai trò (role)</option>
+                            <option value="1">Admin (roleID = 1)</option>
+                            <option value="2">Chủ trọ - Landlord (roleID = 2)</option>
+                            <option value="3">Người thuê - Tenant (roleID = 3)</option>
+                        </select>
+
+                        <select id="statusFilterSelect" aria-label="Lọc theo trạng thái">
+                            <option value="all">Tất cả trạng thái (user.status)</option>
+                            <option value="active">Đang hoạt động (active)</option>
+                            <option value="pending">Chờ kích hoạt (pending)</option>
+                            <option value="locked">Khóa tạm thời (locked)</option>
+                            <option value="banned">Cấm vĩnh viễn (banned)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Bảng danh sách người dùng -->
+                <div class="users-table-wrap">
+                    <table class="users-admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tài khoản & Họ tên</th>
+                                <th>Liên hệ (SĐT / Email)</th>
+                                <th>Vai trò (<code>roleID</code>)</th>
+                                <th>Xác thực CCCD (<code>cccd</code> / <code>cccdImage</code>)</th>
+                                <th>Trạng thái (<code>status</code>)</th>
+                                <th style="text-align: right;">Thao tác quản trị</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Render bằng JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ================= MODAL XEM CHI TIẾT HỒ SƠ & PHÓNG TO ẢNH CCCD ================= -->
+    <div class="admin-modal-backdrop" id="inspectCccdModal" hidden>
+        <div class="admin-modal-card cccd-modal-wide">
+            <button type="button" class="modal-close-x" id="closeCccdModalBtn" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="cccd-modal-header">
+                <span class="cccd-badge"><i class="fa-solid fa-shield-check"></i> ĐỐI CHIẾU HỒ SƠ ĐỊNH DANH</span>
+                <h3 id="cccdModalUserName">Hồ sơ xác thực CCCD</h3>
+                <p id="cccdModalUserMeta"></p>
+            </div>
+
+            <div class="cccd-modal-body">
+                <div class="cccd-info-list">
+                    <div class="c-row">
+                        <span>Mã người dùng (<code>userID</code>):</span>
+                        <strong id="modalFieldUserId"></strong>
+                    </div>
+                    <div class="c-row">
+                        <span>Tên đăng nhập (<code>username</code>):</span>
+                        <strong id="modalFieldUsername"></strong>
+                    </div>
+                    <div class="c-row">
+                        <span>Số điện thoại (<code>phone</code>):</span>
+                        <strong id="modalFieldPhone"></strong>
+                    </div>
+                    <div class="c-row">
+                        <span>Email (<code>email</code>):</span>
+                        <strong id="modalFieldEmail"></strong>
+                    </div>
+                    <div class="c-row highlight">
+                        <span>Số CCCD đăng ký (<code>user.cccd</code>):</span>
+                        <strong id="modalFieldCccdNumber"></strong>
+                    </div>
+                    <div class="c-row" id="adminQrDecodeRow" style="flex-direction:column; gap:4px; background:#ecfdf5; border-color:#a7f3d0;" hidden>
+                        <span style="font-weight:700; color:#047857;"><i class="fa-solid fa-qrcode"></i> Thông tin quét tự động từ mã QR trên ảnh CCCD:</span>
+                        <div id="adminQrDecodeContent" style="font-size:0.79rem; color:#065f46; line-height:1.5;"></div>
+                    </div>
+                </div>
+
+                <div class="cccd-image-preview-box">
+                    <span>Ảnh chụp CCCD đính kèm (<code>user.cccdImage</code>):</span>
+                    <div class="cccd-img-frame" id="modalCccdImageFrame"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL NHẬP LÝ DO TỪ CHỐI DUYỆT CCCD / KHÓA / CẤM TÀI KHOẢN ================= -->
+    <div class="admin-modal-backdrop" id="userActionModal" hidden>
+        <div class="admin-modal-card">
+            <button type="button" class="modal-close-x" id="closeUserActionModalBtn" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="modal-header-box">
+                <div class="modal-warn-icon" id="actionModalIcon">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h3 id="actionModalTitle">Xác nhận thao tác tài khoản</h3>
+                <p id="actionModalDesc"></p>
+            </div>
+
+            <form id="userActionForm" novalidate>
+                <input type="hidden" id="actionTargetUserId" value="">
+                <input type="hidden" id="actionTypeInput" value="">
+
+                <div class="modal-form-group">
+                    <label for="actionReasonInput">Lý do thực hiện (Lưu vào <code>auditlog</code> & gửi thông báo) <span class="req">*</span></label>
+                    <textarea
+                        id="actionReasonInput"
+                        rows="4"
+                        placeholder="VD: Ảnh chụp CCCD bị mờ không rõ số / Tài khoản đăng tin lừa đảo đặt cọc / Tạo nhiều tài khoản ảo..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="modal-actions-row">
+                    <button type="button" class="btn-modal-cancel" id="cancelUserActionModalBtn">Hủy bỏ</button>
+                    <button type="submit" class="btn-modal-confirm-reject" id="confirmUserActionSubmitBtn">
+                        Xác Nhận Thực Hiện
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Thư viện quét mã QR trên ảnh CCCD cho Admin đối chiếu -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <!-- Custom Manage Users JS -->
+    <script src="../../assets/js/manage-users.js?v=20261122m"></script>
+    <script src="../../assets/js/admin-theme.js?v=20261209sec"></script>
+</body>
+</html>

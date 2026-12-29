@@ -1,0 +1,34 @@
+# Tài liệu báo cáo, slide, video demo & file quy tắc nội bộ
+tailieu/
+GEMINI.md
+WORKLOG.md
+*.docx
+*.pptx
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.pdf
+
+# Cấu hình bí mật cục bộ (API Keys, mật khẩu SMTP, OAuth Secret, SePay VA)
+Src/Backend/config/secrets.local.php
+
+# Dữ liệu runtime, log, cache & sao lưu cục bộ
+Data/backups/
+Data/*.log
+Data/backup_schedule.json
+Data/geocode_cache.json
+Data/meter_drafts.json
+Data/otp_store.json
+Data/rate_limits.json
+
+# Bảo vệ ảnh giấy tờ CCCD cá nhân không đẩy công khai lên GitHub
+img/uploads/cccd/*
+!img/uploads/cccd/.gitkeep
+
+# Tệp hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

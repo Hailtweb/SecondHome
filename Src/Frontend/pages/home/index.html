@@ -1,0 +1,727 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecondHome - Hệ Thống Quản Lý Chuỗi Nhà Trọ</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet Map CSS (Dùng cho chế độ Xem dạng bản đồ trên Trang chủ) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- Custom Home CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/home.css?v=20261209map5">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261209scroll">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+    <script>
+        if (['#motelsSection', '#roomsSection', '#alertSubscriptionSection'].includes(window.location.hash)) {
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            document.documentElement.style.opacity = '0';
+            setTimeout(function () { document.documentElement.style.opacity = ''; }, 1500);
+        }
+    </script>
+</head>
+<body>
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="site-header" id="siteHeader">
+        <div class="header-container">
+
+            <!-- GÓC TRÁI: LOGO THƯƠNG HIỆU SECOND HOME (img/logo.jpg) -->
+            <div class="header-left">
+                <a href="index.html" class="brand-logo-wrap">
+                    <img src="../../../../img/logo.jpg" alt="SecondHome Logo" class="site-logo-img">
+                    <div class="brand-text">
+                        <span class="brand-title">Second<span>Home</span></span>
+                        <span class="brand-tagline">Quản Lý Chuỗi Nhà Trọ</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- GIỮA: MENU ĐIỀU HƯỚNG ĐỀU NHAU & NỔI BẬT MỤC ĐANG CHỌN -->
+            <nav class="main-nav" id="unifiedMainNav">
+                <a href="#searchHeroSection" class="nav-item active"><i class="fa-solid fa-magnifying-glass"></i> Tìm phòng</a>
+                <a href="#motelsSection" class="nav-item"><i class="fa-solid fa-building"></i> Khu trọ</a>
+                <a href="#roomsSection" class="nav-item"><i class="fa-solid fa-bed"></i> Phòng trọ</a>
+                <a href="#alertSubscriptionSection" class="nav-item"><i class="fa-solid fa-bell"></i> Nhận tin</a>
+                <a href="../contracts/index.html" class="nav-item" id="contractsNavLink" hidden><i class="fa-solid fa-file-signature"></i> Hợp đồng</a>
+                <a href="../invoices/index.html" class="nav-item" id="invoicesNavLink" hidden><i class="fa-solid fa-file-invoice-dollar"></i> Hóa đơn</a>
+                <a href="../tickets/index.html" class="nav-item" id="ticketsNavLink" hidden><i class="fa-solid fa-screwdriver-wrench"></i> Sự cố</a>
+                <a href="../admin/index.html" class="nav-item" id="adminPortalNavLink" hidden><i class="fa-solid fa-user-shield"></i> Quản trị</a>
+            </nav>
+
+            <!-- GÓC PHẢI: ĐĂNG NHẬP / ĐĂNG KÝ HOẶC HỒ SƠ NGƯỜI DÙNG -->
+            <div class="header-right">
+                <!-- Nút đổi chế độ Sáng / Đêm Dịu Mắt -->
+                <button type="button" class="icon-circle-btn" id="themeHouseToggle" title="Bật/tắt chế độ Ban Đêm Dịu Mắt">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </button>
+
+                <!-- TRẠNG THÁI 1: KHI CHƯA ĐĂNG NHẬP -->
+                <div class="guest-auth-buttons" id="guestAuthButtons">
+                    <a href="../auth/login.html" class="btn-auth-login">
+                        <i class="fa-regular fa-user"></i> Đăng nhập
+                    </a>
+                    <a href="../auth/register.html" class="btn-auth-register">
+                        <i class="fa-solid fa-user-plus"></i> Đăng ký
+                    </a>
+                </div>
+
+                <!-- TRẠNG THÁI 2: KHI ĐÃ ĐĂNG NHẬP -->
+                <div class="logged-user-area" id="loggedUserArea" hidden>
+                    <button type="button" class="btn-upgrade-landlord" id="upgradeToLandlordBtn">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>Nâng cấp</span>
+                    </button>
+
+                    <a href="../landlord/post-motel.html" class="btn-post-motel" id="postMotelLinkBtn" hidden>
+                        <i class="fa-solid fa-building-user"></i>
+                        <span>Quản lý trọ</span>
+                    </a>
+
+                    <!-- Chuông thông báo (Bảng notification trong CSDL) -->
+                    <div class="notif-wrapper">
+                        <button type="button" class="icon-circle-btn" id="notifToggleBtn" title="Thông báo hệ thống">
+                            <i class="fa-regular fa-bell"></i>
+                            <span class="badge-count" id="notifCountBadge" hidden>0</span>
+                        </button>
+
+                        <div class="notif-dropdown" id="notifDropdown" hidden>
+                            <div class="notif-header">
+                                <h4>Thông báo</h4>
+                                <button type="button" id="markAllReadBtn">Đánh dấu đã đọc</button>
+                            </div>
+                            <div class="notif-empty" id="notifListContainer">
+                                <i class="fa-regular fa-bell-slash"></i>
+                                <p>Chưa có thông báo mới trong hệ thống.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hộp Hello + Tên người đăng nhập -->
+                    <div class="logged-user-box">
+                        <div class="user-avatar-badge">
+                            <i class="fa-solid fa-house-user"></i>
+                        </div>
+                        <div class="greeting-info">
+                            <span class="hello-text">Hello, <strong id="displayUserName">User</strong> 👋</span>
+                            <span class="user-role-tag" id="displayUserRole">Tenant</span>
+                        </div>
+                        <button type="button" class="btn-logout-mini" id="logoutBtn" title="Đăng xuất phiên làm việc">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ================= HERO & BỘ LỌC TÌM KIẾM (KHỚP CSDL MOTEL & ROOM) ================= -->
+    <section class="hero-section hero-booking-style" id="searchHeroSection">
+        <div class="container hero-content">
+            <!-- Hàng tiêu đề Hero căn ngang kiểu Booking.com -->
+            <div class="hero-banner-top">
+                <div class="hero-banner-copy">
+                    <span class="emblem-badge"><i class="fa-solid fa-house-circle-check"></i> Hệ Thống Chuỗi Nhà Trọ SecondHome</span>
+                    <h1 class="hero-heading">Chào mừng bạn đến với SecondHome</h1>
+                    <p class="hero-subtitle">
+                        Nơi bắt đầu hành trình tìm kiếm không gian sống lý tưởng, an tâm và ấm áp như chính ngôi nhà thứ hai của bạn.
+                    </p>
+                </div>
+                <div class="hero-house-emblem" id="heroHouseEmblem" title="Chạm vào ngôi nhà để đổi hiệu ứng đèn">
+                    <svg viewBox="0 0 120 95" class="mini-hero-house-svg">
+                        <path d="M18 48 L60 12 L102 48 L94 54 L60 24 L26 54 Z" fill="#2D99AE" />
+                        <path d="M28 48 L60 21 L92 48 L92 84 L28 84 Z" fill="#07305F" stroke="#BCFEFE" stroke-width="2" />
+                        <rect x="38" y="52" width="16" height="15" rx="2.5" class="emblem-window" fill="#BCFEFE" />
+                        <rect x="66" y="52" width="16" height="15" rx="2.5" class="emblem-window" fill="#BCFEFE" />
+                        <circle cx="60" cy="37" r="6" class="emblem-window" fill="#F8DAD0" />
+                        <rect x="53" y="65" width="14" height="19" rx="2" fill="#2D99AE" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Khối Tìm kiếm & Bộ lọc nổi rộng ngang lưới thẻ bên dưới -->
+            <div class="hero-search-dock">
+                <div class="hero-dock-row-top">
+                    <!-- Thanh tìm kiếm chính -->
+                    <form class="main-search-bar" id="mainSearchForm">
+                        <div class="search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input
+                                type="text"
+                                id="searchKeywordInput"
+                                placeholder="Nhập tên đường, quận/huyện, tên khu trọ hoặc tên phòng..."
+                                autocomplete="off"
+                            >
+                        </div>
+                        <button type="submit" class="btn-search-submit">Tìm kiếm</button>
+                    </form>
+
+                    <!-- Hàng Nút Lọc Nhanh nằm cùng hàng trên màn hình rộng -->
+                    <div class="filter-pills-row">
+                        <div class="filter-select-wrap">
+                            <i class="fa-solid fa-door-open"></i>
+                            <select id="statusFilterSelect" aria-label="Trạng thái phòng">
+                                <option value="all">Mọi trạng thái phòng</option>
+                                <option value="available">Còn trống</option>
+                                <option value="maintenance">Đang bảo trì</option>
+                            </select>
+                        </div>
+
+                        <div class="home-place-finder-wrap" id="homePlaceFinderWrap">
+                            <i class="fa-solid fa-location-dot hpf-icon"></i>
+                            <input
+                                type="text"
+                                id="homePlaceOriginInput"
+                                placeholder="Cách trường ĐH, công ty, địa chỉ..."
+                                autocomplete="off"
+                                aria-label="Nhập địa điểm bất kỳ để tính khoảng cách"
+                            >
+                            <button type="button" class="hpf-clear-btn" id="homePlaceClearBtn" title="Xóa mốc khoảng cách" hidden>
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <button type="button" class="hpf-gps-btn" id="homePlaceGpsBtn" title="Dùng vị trí GPS hiện tại của bạn">
+                                <i class="fa-solid fa-crosshairs"></i>
+                            </button>
+                            <div class="hpf-suggestions" id="homePlaceSuggestions" hidden></div>
+                        </div>
+
+                        <a href="map-finder.html" class="filter-pill btn-open-map-finder" id="openMapFinderLink" title="Mở trang Bản đồ Tìm trọ & Vẽ đường đi thực tế">
+                            <i class="fa-solid fa-route"></i>
+                            <span>Bản đồ &amp; Chỉ đường</span>
+                        </a>
+
+                        <button type="button" class="filter-pill btn-map-view-toggle" id="toggleMapViewBtn" aria-pressed="false">
+                            <i class="fa-solid fa-map-location-dot" id="toggleMapViewIcon"></i>
+                            <span id="toggleMapViewText">Xem dạng bản đồ</span>
+                        </button>
+
+                        <button type="button" class="filter-pill filter-reset active" id="resetFilterBtn" title="Đặt lại toàn bộ bộ lọc">
+                            <i class="fa-solid fa-rotate-left"></i> Tất cả
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thanh Kéo Khoảng Giá & Diện Tích Tự Động Theo Dữ Liệu Thực Trên Web -->
+                <div class="range-sliders-panel" id="rangeSlidersPanel">
+                    <!-- Cột 1: Kéo chọn Giá thuê tối đa (≤) -->
+                    <div class="range-slider-card">
+                        <div class="rs-header">
+                            <span class="rs-title"><i class="fa-solid fa-coins"></i> Mức giá phòng (≤)</span>
+                            <span class="rs-value-pill" id="maxPriceBadgeText">Tất cả mức giá</span>
+                        </div>
+                        <input
+                            type="range"
+                            id="maxPriceFilterInput"
+                            class="sh-range-slider price-slider"
+                            min="0"
+                            max="10000000"
+                            step="1"
+                            value="10000000"
+                            aria-label="Kéo để lọc phòng có giá bằng hoặc thấp hơn"
+                        >
+                        <div class="rs-bounds">
+                            <span id="priceBoundMinText">Thấp nhất: 0 đ</span>
+                            <span id="priceBoundMaxText">Cao nhất: 10.000.000 đ</span>
+                        </div>
+                    </div>
+
+                    <!-- Cột 2: Kéo chọn Diện tích tối thiểu (≥) -->
+                    <div class="range-slider-card">
+                        <div class="rs-header">
+                            <span class="rs-title"><i class="fa-solid fa-ruler-combined"></i> Diện tích phòng (≥)</span>
+                            <span class="rs-value-pill" id="minAreaBadgeText">Mọi diện tích</span>
+                        </div>
+                        <input
+                            type="range"
+                            id="minAreaFilterInput"
+                            class="sh-range-slider area-slider"
+                            min="0"
+                            max="50"
+                            step="0.5"
+                            value="0"
+                            aria-label="Kéo để lọc phòng có diện tích bằng hoặc cao hơn"
+                        >
+                        <div class="rs-bounds">
+                            <span id="areaBoundMinText">Nhỏ nhất: 0 m²</span>
+                            <span id="areaBoundMaxText">Lớn nhất: 50 m²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hàng lọc nhanh theo Tiện ích phòng (`amenity` + `room_amenity` N-N) -->
+                <div class="home-amenity-filter-bar" id="homeAmenityFilterBar" hidden>
+                    <span class="haf-label"><i class="fa-solid fa-sliders"></i> Lọc tiện ích:</span>
+                    <div class="haf-chips" id="homeAmenityChips"></div>
+                </div>
+            </div>
+
+            <!-- Dải 4 chỉ số uy tín thật của hệ thống (Trust Strip 4 cột thẳng hàng) -->
+            <div class="hero-trust-strip" id="heroTrustStrip">
+                <div class="trust-pill">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <span><strong id="trustMotelCount">0</strong> Khu trọ kiểm duyệt</span>
+                </div>
+                <div class="trust-pill">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span><strong id="trustRoomCount">0</strong> Phòng trọ đa dạng</span>
+                </div>
+                <div class="trust-pill">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                    <span><strong>100%</strong> Chủ trọ xác thực CCCD</span>
+                </div>
+                <div class="trust-pill">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>Thanh toán <strong>VietQR</strong> tự động</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 1: DANH SÁCH KHU TRỌ ĐANG HOẠT ĐỘNG (CHẾ ĐỘ DANH SÁCH / BẢN ĐỒ) ================= -->
+    <section class="data-section" id="motelsSection">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <i class="fa-solid fa-building-wheat section-icon"></i>
+                    <h2 id="motelsSectionHeading">Danh sách Khu trọ đang hoạt động</h2>
+                    <span class="room-result-count" id="motelCountText">(0 khu trọ)</span>
+                </div>
+                <span class="section-note" id="motelsSectionNote">Các khu trọ uy tín đã được kiểm duyệt trên hệ thống</span>
+            </div>
+
+            <!-- KHUNG CHẾ ĐỘ XEM DẠNG BẢN ĐỒ (HIỂN THỊ GHIM VỊ TRÍ KÈM GIÁ PHÒNG) -->
+            <div class="home-map-view-wrap" id="homeMotelsMapWrap" hidden>
+                <div class="home-map-toolbar">
+                    <div class="map-layer-btns">
+                        <button type="button" class="map-layer-btn active" id="homeMapStreetBtn">
+                            <i class="fa-solid fa-map"></i> Bản đồ phố
+                        </button>
+                        <button type="button" class="map-layer-btn" id="homeMapSatelliteBtn">
+                            <i class="fa-solid fa-satellite"></i> Vệ tinh
+                        </button>
+                    </div>
+                    <div class="home-map-meta">
+                        <span id="homeMapPinSummary"><i class="fa-solid fa-location-dot"></i> Đang hiển thị 0 ghim khu trọ trên bản đồ</span>
+                        <button type="button" class="btn-back-list-view" id="backToListViewBtn">
+                            <i class="fa-solid fa-list-ul"></i> Xem dạng danh sách
+                        </button>
+                    </div>
+                </div>
+                <div id="homeMotelsMap" class="home-motels-map-canvas"></div>
+            </div>
+
+            <div id="motelsListContainer">
+                <div class="empty-db-state">
+                    <div class="empty-house-illustration">
+                        <i class="fa-solid fa-city"></i>
+                    </div>
+                    <h3>Chưa có khu trọ nào được đăng tải</h3>
+                    <p>Hiện tại hệ thống chưa có dữ liệu khu trọ. Danh sách các khu trọ sẽ được hiển thị tại đây ngay khi được cập nhật.</p>
+                </div>
+            </div>
+            <div class="sh-pagination" id="motelsPagination" hidden></div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 2: DANH SÁCH PHÒNG TRỌ ================= -->
+    <section class="data-section" id="roomsSection">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <i class="fa-solid fa-door-open section-icon"></i>
+                    <h2>Danh sách Phòng trọ</h2>
+                    <span class="room-result-count" id="roomCountText">(0 phòng)</span>
+                </div>
+                <span class="section-note">Cập nhật liên tục trạng thái phòng Còn trống & Đang bảo trì</span>
+            </div>
+
+            <div id="roomsListContainer">
+                <div class="empty-db-state">
+                    <div class="empty-house-illustration">
+                        <i class="fa-solid fa-bed"></i>
+                    </div>
+                    <h3>Chưa có phòng trọ nào</h3>
+                    <p>Hiện tại chưa có phòng trọ nào trên hệ thống. Bạn có thể quay lại sau hoặc đăng ký nhận thông báo qua Email bên dưới nhé!</p>
+                </div>
+            </div>
+            <div class="sh-pagination" id="roomsPagination" hidden></div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 3: ĐĂNG KÝ NHẬN THÔNG BÁO PHÒNG MỚI (BẢNG `searchalert` - YÊU CẦU ĐĂNG NHẬP) ================= -->
+    <section class="alert-subscription-section" id="alertSubscriptionSection">
+        <div class="container">
+            <div class="subscription-banner">
+                <div class="sub-left">
+                    <span class="sub-eyebrow"><i class="fa-solid fa-envelope-open-text"></i> THÔNG BÁO PHÒNG MỚI TỰ ĐỘNG</span>
+                    <h3>Đăng ký nhận Email ngay khi có phòng trống phù hợp</h3>
+                    <p>
+                        Lưu lại bộ tiêu chí tìm kiếm cá nhân của bạn (Khu vực mong muốn, Giá thuê <strong>bằng hoặc thấp hơn</strong> mức giá trần, Diện tích <strong>bằng hoặc cao hơn</strong> mức tối thiểu). Mỗi khi Quản trị viên phê duyệt khu trọ mới, Chủ trọ thêm mới, <strong>chỉnh sửa thông tin phòng</strong> hoặc cập nhật phòng thành <strong>"Còn trống"</strong> khớp tiêu chí, hệ thống sẽ tự động đẩy thông báo và gửi Email tới tài khoản của bạn.
+                    </p>
+                </div>
+
+                <div class="sub-right">
+                    <!-- TRẠNG THÁI 1: KHI CHƯA ĐĂNG NHẬP -> KHÓA TÍNH NĂNG, YÊU CẦU ĐĂNG NHẬP -->
+                    <div class="sub-locked-box" id="subLockedBox">
+                        <div class="sub-lock-icon">
+                            <i class="fa-solid fa-user-lock"></i>
+                        </div>
+                        <h4>Tính năng dành cho thành viên đã đăng nhập</h4>
+                        <p>Vui lòng đăng nhập tài khoản để hệ thống lưu bộ tiêu chí theo hồ sơ cá nhân và gửi thông báo về email đã xác thực của bạn.</p>
+                        <a href="../auth/login.html" class="btn-sub-login">
+                            <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập để sử dụng
+                        </a>
+                    </div>
+
+                    <!-- TRẠNG THÁI 2: KHI ĐÃ ĐĂNG NHẬP -> MỞ FORM (ĐÚNG 3 CỘT CỦA BẢNG `searchalert`) -->
+                    <form class="sub-form" id="roomAlertForm" hidden novalidate>
+                        <div class="sub-user-notice">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Đang lưu tiêu chí cho tài khoản: <strong id="alertUserDisplay"></strong></span>
+                        </div>
+
+                        <div class="sub-grid">
+                            <!-- searchalert.desiredLocation -->
+                            <div class="sub-field full-width">
+                                <label for="desiredLocation">Khu vực mong muốn</label>
+                                <input
+                                    type="text"
+                                    id="desiredLocation"
+                                    name="desiredLocation"
+                                    placeholder="Nhập tên đường, quận/huyện, khu trọ hoặc tên phòng mong muốn"
+                                    required
+                                >
+                            </div>
+
+                            <!-- searchalert.maxPrice -->
+                            <div class="sub-field">
+                                <label for="maxPrice">Giá trần (≤ VNĐ/tháng)</label>
+                                <input
+                                    type="number"
+                                    id="maxPrice"
+                                    name="maxPrice"
+                                    placeholder="VD: 2900000"
+                                    min="0"
+                                    step="any"
+                                    required
+                                >
+                            </div>
+
+                            <!-- searchalert.minArea -->
+                            <div class="sub-field">
+                                <label for="minArea">Diện tích tối thiểu (≥ m²)</label>
+                                <input
+                                    type="number"
+                                    id="minArea"
+                                    name="minArea"
+                                    placeholder="VD: 25"
+                                    min="0"
+                                    step="any"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-sub-submit" id="submitSearchAlertBtn">
+                            <i class="fa-solid fa-paper-plane"></i> Lưu Bộ Tiêu Chí Nhận Email Tự Động
+                        </button>
+
+                        <!-- Danh sách các bộ tiêu chí `searchalert` người dùng đang đăng ký trong CSDL -->
+                        <div id="mySearchAlertsBox" style="margin-top:16px; padding-top:14px; border-top:1px dashed rgba(255,255,255,0.22);" hidden>
+                            <div style="font-size:0.78rem; font-weight:700; color:#fde68a; margin-bottom:8px;">
+                                <i class="fa-solid fa-bell"></i> Bộ tiêu chí bạn đang đăng ký nhận Email:
+                            </div>
+                            <div id="mySearchAlertsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+
+            <!-- Cột 1: Thương hiệu & Liên hệ -->
+            <div class="footer-brand-col">
+                <a href="index.html" class="brand-logo-wrap footer-logo">
+                    <img src="../../../../img/logo.jpg" alt="SecondHome Logo" class="site-logo-img">
+                    <div class="brand-text">
+                        <span class="brand-title">Second<span>Home</span></span>
+                        <span class="brand-tagline">Quản Lý Chuỗi Nhà Trọ</span>
+                    </div>
+                </a>
+
+                <p class="footer-slogan">Kết Nối Chủ Trọ – Đồng Hành Người Thuê</p>
+                <p class="footer-desc">
+                    Nền tảng quản lý chuỗi nhà trọ trực tuyến hỗ trợ tìm phòng theo vị trí địa lý, quản lý hợp đồng PDF điện tử, xuất hóa đơn tự động qua mã VietQR (SePay) và báo cáo sự cố trực tiếp.
+                </p>
+
+                <div class="hotline-card">
+                    <div class="hotline-icon">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <div class="hotline-info">
+                        <span>Tổng đài hỗ trợ hệ thống</span>
+                        <strong>0962019517</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột 2: Nhóm chức năng Người thuê -->
+            <div class="footer-links-col">
+                <h4>Dành cho Người thuê</h4>
+                <ul>
+                    <li><a href="#searchHeroSection">Tìm kiếm & Lọc phòng trọ</a></li>
+                    <li><a href="#alertSubscriptionSection">Đăng ký nhận thông báo phòng mới</a></li>
+                    <li><a href="../contracts/index.html" data-footer-auth="any">Xem lịch sử Hợp đồng điện tử</a></li>
+                    <li><a href="../invoices/index.html" data-footer-auth="any">Xem & Thanh toán Hóa đơn</a></li>
+                    <li><a href="../tickets/index.html" data-footer-auth="any">Gửi phiếu báo cáo sự cố (Ticket)</a></li>
+                    <li><a href="#motelsSection" id="footerReviewGuideLink">Đánh giá khu trọ (Review 5 sao)</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 3: Nhóm chức năng Chủ trọ -->
+            <div class="footer-links-col">
+                <h4>Dành cho Chủ trọ</h4>
+                <ul>
+                    <li><a href="#upgradeLandlord" id="footerUpgradeLandlordLink">Nâng cấp tài khoản Chủ trọ (CCCD)</a></li>
+                    <li><a href="../landlord/post-motel.html" data-footer-auth="landlord">Quản lý khu trọ & Ghim bản đồ</a></li>
+                    <li><a href="../landlord/post-motel.html" data-footer-auth="landlord">Quản lý phòng trọ (Xóa mềm)</a></li>
+                    <li><a href="../contracts/index.html" data-footer-auth="any">Tạo hợp đồng PDF & Ký online</a></li>
+                    <li><a href="../invoices/index.html" data-footer-auth="any">Tính tiền điện nước & QR tự động</a></li>
+                    <li><a href="../tickets/index.html" data-footer-auth="any">Xử lý sự cố & Bảo trì phòng</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 4: Tài khoản & Bảo mật -->
+            <div class="footer-links-col">
+                <h4>Tài khoản & Hệ thống</h4>
+                <ul id="footerAccountLinksList">
+                    <li><a href="../auth/login.html">Đăng nhập hệ thống</a></li>
+                    <li><a href="../auth/register.html">Đăng ký tài khoản mới</a></li>
+                    <li><a href="../auth/forgot-password.html">Khôi phục mật khẩu</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="container footer-bottom">
+            <p><strong>ĐỀ TÀI: XÂY DỰNG WEBSITE QUẢN LÝ CHUỖI NHÀ TRỌ SECOND HOME</strong> · SVTH: Nguyễn Trung Hải (MSSV: 2224802010805)</p>
+            <p>© 2026 SecondHome. Bảo lưu mọi quyền.</p>
+        </div>
+
+        <!-- Hình bóng ngôi nhà góc phải dưới -->
+        <div class="footer-house-silhouette" aria-hidden="true">
+            <svg viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="35" y="45" width="60" height="145" rx="4" fill="#2D99AE" opacity="0.22"/>
+                <rect x="108" y="15" width="70" height="175" rx="4" fill="#0C5776" opacity="0.18"/>
+                <rect x="190" y="55" width="55" height="135" rx="4" fill="#F8DAD0" opacity="0.55"/>
+                <path d="M55 190 L55 125 L138 78 L220 125 L220 190 Z" fill="#BCFEFE" opacity="0.55"/>
+                <path d="M42 130 L138 72 L234 130" stroke="#0C5776" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+            </svg>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL NÂNG CẤP TÀI KHOẢN LÊN CHỦ TRỌ (KIỂM TRA SĐT + CCCD + QUÉT QR CCCD) ================= -->
+    <div class="modal-backdrop" id="upgradeLandlordModal" hidden>
+        <div class="modal-card upgrade-modal-wide" role="dialog" aria-labelledby="upgradeModalTitle">
+            <button type="button" class="modal-close-btn" id="closeUpgradeModalBtn" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="modal-head">
+                <div class="modal-badge-icon">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <span class="modal-eyebrow">XÁC THỰC ĐỊNH DANH CHỦ TRỌ (BẢNG <code>user</code>)</span>
+                <h3 id="upgradeModalTitle">Nâng Cấp Tài Khoản Lên Chủ Trọ</h3>
+                <p>
+                    Để đảm bảo tính minh bạch, hệ thống yêu cầu tài khoản phải có <strong>Số điện thoại liên hệ</strong>, <strong>Số CCCD</strong> và <strong>Ảnh chụp thẻ CCCD</strong>. Bạn có thể tải ảnh CCCD hoặc mở Camera để <strong>quét mã QR trên CCCD tự động điền toàn bộ thông tin</strong>!
+                </p>
+            </div>
+
+            <form id="upgradeLandlordForm" class="upgrade-form" novalidate>
+                <!-- 1. KHUNG KIỂM TRA SỐ ĐIỆN THOẠI (BẮT BUỘC VỚI TÀI KHOẢN GOOGLE CHƯA CÓ SĐT) -->
+                <div class="upgrade-field">
+                    <div class="field-label-row">
+                        <label for="upgradePhoneInput">1. Số điện thoại liên hệ của bạn <span class="req">*</span></label>
+                        <span class="phone-status-tag" id="phoneStatusTag">Đang kiểm tra...</span>
+                    </div>
+                    <div class="upgrade-input-wrap" id="upgradePhoneBox">
+                        <i class="fa-solid fa-phone"></i>
+                        <input
+                            type="tel"
+                            id="upgradePhoneInput"
+                            name="phone"
+                            placeholder="Nhập số điện thoại liên hệ của bạn (VD: 0909123456)"
+                            required
+                        >
+                    </div>
+                    <small class="field-hint" id="phoneStatusHint"></small>
+                </div>
+
+                <!-- 2. KHUNG QUÉT MÃ QR TRÊN THẺ CCCD (TỪ ẢNH TẢI LÊN HOẶC TỪ CAMERA) -->
+                <div class="qr-scanner-panel">
+                    <div class="qr-panel-top">
+                        <div>
+                            <strong><i class="fa-solid fa-qrcode"></i> Tiện ích Quét Mã QR trên thẻ CCCD gắn chip</strong>
+                            <p>Quét mã QR ở góc trên bên phải thẻ CCCD để tự động trích xuất Số CCCD, Họ tên, Ngày sinh, Giới tính, Quê quán/Thường trú & Ngày cấp.</p>
+                        </div>
+                        <div class="qr-action-btns">
+                            <button type="button" class="btn-qr-camera" id="toggleCameraQrBtn">
+                                <i class="fa-solid fa-camera"></i> Mở Camera quét QR
+                            </button>
+                            <label for="qrOnlyFileInput" class="btn-qr-image-scan" title="Chọn ảnh thẻ CCCD hoặc ảnh chụp cận cảnh mã QR trên CCCD để quét">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Chọn ảnh để quét QR
+                                <input type="file" id="qrOnlyFileInput" accept="image/*" hidden>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Khung Camera trực tiếp (ẩn mặc định, bật khi bấm Mở Camera quét QR) -->
+                    <div class="qr-camera-box" id="qrCameraBox" hidden>
+                        <div id="qrCameraReader" class="qr-camera-reader"></div>
+                        <p class="cam-tip">Đưa góc có mã QR trên mặt trước thẻ CCCD vào giữa khung hình Camera...</p>
+                    </div>
+
+                    <!-- Khung Hiển thị đầy đủ thông tin sau khi quét mã QR CCCD thành công -->
+                    <div class="qr-extracted-card" id="qrExtractedCard" hidden>
+                        <div class="qr-extracted-head">
+                            <span><i class="fa-solid fa-circle-check"></i> ĐÃ ĐỌC THÀNH CÔNG MÃ QR TRÊN THẺ CCCD</span>
+                            <span class="qr-verified-pill">Dữ liệu Chip / QR CCCD</span>
+                        </div>
+                        <div class="qr-info-grid">
+                            <div class="qr-item">
+                                <span>Số CCCD (12 số):</span>
+                                <strong id="qrValCccd">—</strong>
+                            </div>
+                            <div class="qr-item">
+                                <span>Số CMND cũ (9 số):</span>
+                                <strong id="qrValCmnd">—</strong>
+                            </div>
+                            <div class="qr-item">
+                                <span>Họ và tên trên CCCD:</span>
+                                <strong id="qrValName">—</strong>
+                            </div>
+                            <div class="qr-item">
+                                <span>Ngày sinh / Giới tính:</span>
+                                <strong id="qrValDobGender">—</strong>
+                            </div>
+                            <div class="qr-item full-width">
+                                <span>Nơi thường trú:</span>
+                                <strong id="qrValAddress">—</strong>
+                            </div>
+                            <div class="qr-item full-width">
+                                <span>Ngày cấp thẻ CCCD:</span>
+                                <strong id="qrValIssueDate">—</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. SỐ CCCD (TỰ ĐỘNG ĐIỀN KHI QUÉT QR HOẶC NHẬP TAY) -->
+                <div class="upgrade-field">
+                    <label for="upgradeCccdInput">2. Số Căn cước công dân (<code>user.cccd</code>) <span class="req">*</span></label>
+                    <div class="upgrade-input-wrap">
+                        <i class="fa-regular fa-id-card"></i>
+                        <input
+                            type="text"
+                            id="upgradeCccdInput"
+                            name="cccd"
+                            placeholder="Nhập 12 chữ số CCCD (hoặc tự động điền khi quét QR)"
+                            maxlength="12"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- 4. TẢI LÊN ẢNH CHỤP MẶT TRƯỚC THẺ CCCD (TỰ ĐỘNG QUÉT QR KHI CHỌN ẢNH) -->
+                <div class="upgrade-field">
+                    <label for="upgradeCccdFile">3. Tải lên Ảnh chụp mặt trước thẻ CCCD (<code>user.cccdImage</code>) <span class="req">*</span></label>
+                    <label for="upgradeCccdFile" class="upload-license-box" id="uploadCccdLabel">
+                        <input
+                            type="file"
+                            id="upgradeCccdFile"
+                            name="cccdImage"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            hidden
+                        >
+                        <div class="upload-placeholder" id="cccdUploadPlaceholder">
+                            <i class="fa-solid fa-id-card-clip upload-icon"></i>
+                            <span class="upload-main-text" id="cccdFileNameText">Nhấn để chọn ảnh chụp thẻ CCCD từ máy tính</span>
+                            <span class="upload-sub-text">Hệ thống sẽ lưu ảnh để Admin duyệt và tự động dò mã QR trên ảnh (JPG, PNG, WEBP)</span>
+                        </div>
+                        <div class="cccd-preview-wrap" id="cccdPreviewWrap" hidden>
+                            <img id="cccdPreviewImg" src="" alt="Xem trước ảnh CCCD">
+                            <span class="change-img-badge"><i class="fa-solid fa-rotate"></i> Nhấn để đổi ảnh CCCD khác</span>
+                        </div>
+                    </label>
+                </div>
+
+                <input type="hidden" id="upgradeQrSummaryInput" name="qrInfo" value="">
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal-cancel" id="cancelUpgradeModalBtn">Hủy bỏ</button>
+                    <button type="submit" class="btn-modal-submit" id="submitUpgradeFormBtn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Gửi Hồ Sơ Nâng Cấp Chủ Trọ</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= THANH DOCK SO SÁNH PHÒNG NỔI Ở ĐÁY MÀN HÌNH ================= -->
+    <div class="sh-compare-dock" id="roomCompareDock" hidden>
+        <div class="cmp-dock-inner">
+            <div class="cmp-dock-title">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <span>So sánh phòng (<strong id="compareDockCount">0</strong>/3)</span>
+            </div>
+            <div class="cmp-dock-items" id="compareDockItems"></div>
+            <div class="cmp-dock-actions">
+                <button type="button" class="cmp-dock-clear" id="clearCompareBtn">Xóa hết</button>
+                <button type="button" class="cmp-dock-go" id="openCompareModalBtn" disabled>
+                    <i class="fa-solid fa-table-columns"></i> So sánh ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL BẢNG SO SÁNH PHÒNG TRỌ 3 CỘT ================= -->
+    <div class="sh-compare-modal-backdrop" id="roomCompareModal" hidden>
+        <div class="sh-compare-modal-card">
+            <div class="cmp-modal-head">
+                <div>
+                    <h3><i class="fa-solid fa-scale-balanced"></i> So Sánh Phòng Trọ Trực Quan</h3>
+                    <p>Đối chiếu giá thuê, đơn giá/m², diện tích, đánh giá và đầy đủ tiện ích giữa các phòng bạn đang phân vân</p>
+                </div>
+                <button type="button" class="cmp-modal-close" id="closeCompareModalBtn" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="cmp-table-scroll" id="compareModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo nổi -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Thư viện quét mã QR trên thẻ CCCD (jsQR & html5-qrcode) -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Shared Header Controller & Custom Home JS -->
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/home.js?v=20261219goongopt"></script>
+</body>
+</html>

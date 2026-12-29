@@ -1,0 +1,465 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>SecondHome - Hóa Đơn Điện Nước & Thanh Toán VietQR Tự Động</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom Invoices CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/invoices.css?v=20261219batchfix">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261203t2">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body>
+
+    <!-- ================= PERSISTENT TOP HEADER ================= -->
+    <header class="site-header no-print" id="siteHeader"></header>
+    <span id="currentUserName" hidden></span>
+    <span id="currentUserRole" hidden></span>
+    <a id="goLandlordMotelsLink" hidden></a>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main class="invoices-main no-print">
+        <div class="invoices-container">
+
+            <!-- HERO & THỐNG KÊ NHANH -->
+            <section class="invoices-hero">
+                <div>
+                    <span class="eyebrow-tag">QUẢN LÝ HÓA ĐƠN & THANH TOÁN VIETQR TỰ ĐỘNG (BẢNG <code>invoice</code>)</span>
+                    <h1>Hóa Đơn Điện Nước & Thanh Toán VietQR</h1>
+                    <p>Nhập chỉ số điện/nước cũ - mới, phụ phí để hệ thống tự động tính tổng tiền, sinh mã VietQR (hỗ trợ mọi Ngân hàng & ví MoMo) và tự động gạch nợ kèm mã giao dịch đối soát.</p>
+                </div>
+
+                <div class="hero-stats-row">
+                    <div class="h-stat warn">
+                        <strong id="statUnpaidCount">0</strong>
+                        <span>Chưa thanh toán</span>
+                    </div>
+                    <div class="h-stat ok">
+                        <strong id="statPaidCount">0</strong>
+                        <span>Đã thanh toán</span>
+                    </div>
+                    <div class="h-stat momo">
+                        <strong id="statUnpaidSum">0 đ</strong>
+                        <span>Tổng chưa thu / nợ</span>
+                    </div>
+                    <div class="h-stat paid-sum">
+                        <strong id="statPaidSum">0 đ</strong>
+                        <span>Tổng đã thanh toán</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- THANH CHUYỂN CHẾ ĐỘ CHỦ TRỌ / NGƯỜI THUÊ -->
+            <div class="mode-switch-bar">
+                <button type="button" class="mode-btn active" id="tabLandlordMode" data-mode="landlord" hidden>
+                    <i class="fa-solid fa-calculator"></i> Lập & Quản lý Hóa đơn (Chủ trọ)
+                    <span class="m-badge" id="badgeLandlordInvCount">0</span>
+                </button>
+                <button type="button" class="mode-btn" id="tabTenantMode" data-mode="tenant">
+                    <i class="fa-solid fa-qrcode"></i> Hóa đơn & Thanh toán của tôi
+                    <span class="m-badge warn" id="badgeTenantUnpaidCount">0</span>
+                </button>
+                <button type="button" class="btn-open-batch-meter" id="openBatchMeterModalBtn" hidden>
+                    <i class="fa-solid fa-bolt"></i> Chốt điện nước &amp; Lập HĐ hàng loạt
+                </button>
+            </div>
+
+            <!-- ================= PANEL A: CHỦ TRỌ LẬP & QUẢN LÝ HÓA ĐƠN ================= -->
+            <section class="landlord-bank-bar" id="landlordBankBar" hidden>
+                <div class="bank-bar-top">
+                    <div>
+                        <h3><i class="fa-solid fa-building-columns"></i> Tài Khoản Ngân Hàng Nhận Chi Trả (Payout) Của Chủ Trọ</h3>
+                        <p id="landlordBankStatusText">Tiền phòng được thu hộ và gạch nợ tự động 100% qua Cổng thanh toán SecondHome, sau đó đối soát chuyển trả về STK ngân hàng bạn khai báo tại đây.</p>
+                    </div>
+                    <button type="button" class="btn-toggle-bank-form" id="toggleBankFormBtn">
+                        <i class="fa-solid fa-gear"></i> Cài đặt STK nhận chi trả
+                    </button>
+                </div>
+
+                <form id="landlordBankForm" class="landlord-bank-form" hidden novalidate>
+                    <div class="bank-form-grid">
+                        <div class="form-group">
+                            <label for="landlordBankCode">Ngân hàng nhận chi trả <span class="req">*</span></label>
+                            <select id="landlordBankCode" required>
+                                <option value="">-- Chọn ngân hàng --</option>
+                                <option value="MB">MB Bank (Quân Đội)</option>
+                                <option value="VCB">Vietcombank (VCB)</option>
+                                <option value="TPB">TPBank</option>
+                                <option value="ACB">ACB</option>
+                                <option value="BIDV">BIDV</option>
+                                <option value="ICB">VietinBank</option>
+                                <option value="TCB">Techcombank</option>
+                                <option value="VPB">VPBank</option>
+                                <option value="OCB">OCB</option>
+                                <option value="STB">Sacombank</option>
+                                <option value="VIB">VIB</option>
+                                <option value="HDB">HDBank</option>
+                                <option value="MSB">MSB</option>
+                                <option value="SHB">SHB</option>
+                                <option value="AGRIBANK">Agribank</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="landlordAccNumber">Số tài khoản nhận tiền <span class="req">*</span></label>
+                            <input type="text" id="landlordAccNumber" placeholder="VD: 0123456789" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="landlordAccName">Tên chủ tài khoản (Không dấu)</label>
+                            <input type="text" id="landlordAccName" placeholder="VD: NGUYEN TRUNG HAI">
+                        </div>
+                        <div class="form-group bank-save-col">
+                            <button type="submit" class="btn-save-bank" id="saveLandlordBankBtn">
+                                <i class="fa-solid fa-floppy-disk"></i> Lưu STK Chi Trả
+                            </button>
+                        </div>
+                    </div>
+                    <small class="field-hint">💡 Chủ trọ không cần tự cấu hình SePay/Webhook — hệ thống SecondHome tự động thu hộ, đối soát mã giao dịch chống tranh chấp và chi trả định kỳ về STK này.</small>
+                </form>
+            </section>
+
+            <section class="landlord-workspace" id="landlordWorkspace" hidden>
+                <!-- Cột trái: Form nhập chỉ số điện nước & tạm tính trực tiếp -->
+                <div class="invoice-form-card">
+                    <div class="card-head">
+                        <h2 id="invFormHeading"><i class="fa-solid fa-file-circle-plus"></i> Lập Hóa Đơn Điện Nước Mới</h2>
+                        <p>Chọn hợp đồng đang hiệu lực, hệ thống tự điền tiền phòng và chỉ số điện/nước cũ từ kỳ trước.</p>
+                    </div>
+
+                    <form id="invoiceForm" novalidate>
+                        <input type="hidden" id="editingInvoiceId" value="">
+
+                        <div class="form-group">
+                            <label for="invContractSelect">1. Chọn Phòng / Hợp đồng đang hiệu lực <span class="req">*</span></label>
+                            <select id="invContractSelect" required>
+                                <option value="">-- Chọn phòng đang thuê --</option>
+                            </select>
+                            <small class="field-hint" id="invContractHint">Chỉ các hợp đồng đã ký online (Đang hiệu lực) mới xuất hiện tại đây.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="invBillingMonth">2. Kỳ hóa đơn (Tháng / Năm) <span class="req">*</span></label>
+                            <input type="month" id="invBillingMonth" required>
+                        </div>
+
+                        <!-- Khối Chỉ số Điện -->
+                        <div class="meter-box elec">
+                            <div class="meter-head">
+                                <strong><i class="fa-solid fa-bolt"></i> Tiền Điện (kWh)</strong>
+                                <span id="elecUsagePreview">0 kWh = 0 đ</span>
+                            </div>
+                            <div class="form-row-3">
+                                <div class="form-group">
+                                    <label for="oldElecInput">Chỉ số cũ</label>
+                                    <input type="number" id="oldElecInput" min="0" value="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="newElecInput">Chỉ số mới *</label>
+                                    <input type="number" id="newElecInput" min="0" value="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="elecPriceInput">Đơn giá (đ/kWh)</label>
+                                    <input type="number" id="elecPriceInput" min="0" step="100" value="3500" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khối Chỉ số Nước -->
+                        <div class="meter-box water">
+                            <div class="meter-head">
+                                <strong><i class="fa-solid fa-droplet"></i> Tiền Nước (m³ / khối)</strong>
+                                <span id="waterUsagePreview">0 m³ = 0 đ</span>
+                            </div>
+                            <div class="form-row-3">
+                                <div class="form-group">
+                                    <label for="oldWaterInput">Chỉ số cũ</label>
+                                    <input type="number" id="oldWaterInput" min="0" value="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="newWaterInput">Chỉ số mới *</label>
+                                    <input type="number" id="newWaterInput" min="0" value="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="waterPriceInput">Đơn giá (đ/m³)</label>
+                                    <input type="number" id="waterPriceInput" min="0" step="1000" value="15000" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hộp nhắc sự cố phát sinh chưa thu của phòng (tự cộng vào Phụ phí) -->
+                        <div class="ticket-surcharge-box" id="ticketSurchargeBox" hidden>
+                            <div class="tsb-head">
+                                <strong><i class="fa-solid fa-screwdriver-wrench"></i> Sự cố phát sinh chưa gộp hóa đơn</strong>
+                                <span id="ticketSurchargeSummary">0 đ</span>
+                            </div>
+                            <div class="tsb-list" id="ticketSurchargeList"></div>
+                            <small class="tsb-note">Tích chọn sự cố muốn gộp vào kỳ hóa đơn này — hệ thống sẽ tự cộng vào ô Phụ phí bên dưới và đánh dấu đã thu khi xuất hóa đơn.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addChargesInput">Phụ phí khác (Wifi, rác, gửi xe, sửa chữa sự cố... VNĐ)</label>
+                            <input type="number" id="addChargesInput" min="0" step="10000" value="0" placeholder="VD: 120000">
+                        </div>
+
+                        <!-- BẢNG TẠM TÍNH TỔNG TIỀN REAL-TIME -->
+                        <div class="live-calc-box">
+                            <div class="calc-row">
+                                <span>Tiền phòng (theo hợp đồng):</span>
+                                <strong id="calcRentPrice">0 đ</strong>
+                            </div>
+                            <div class="calc-row">
+                                <span>Tiền điện:</span>
+                                <strong id="calcElecTotal">0 đ</strong>
+                            </div>
+                            <div class="calc-row">
+                                <span>Tiền nước:</span>
+                                <strong id="calcWaterTotal">0 đ</strong>
+                            </div>
+                            <div class="calc-row">
+                                <span>Phụ phí:</span>
+                                <strong id="calcAddTotal">0 đ</strong>
+                            </div>
+                            <div class="calc-row grand-total">
+                                <span>TỔNG CỘNG THANH TOÁN:</span>
+                                <strong id="calcGrandTotal">0 đ</strong>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn-cancel-edit" id="cancelInvEditBtn" hidden>Hủy sửa</button>
+                            <button type="submit" class="btn-submit-inv" id="submitInvBtn">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span id="submitInvBtnText">Xuất Hóa Đơn & Tạo mã VietQR</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Cột phải: Danh sách Hóa đơn đã xuất của Chủ trọ -->
+                <div class="invoices-list-panel">
+                    <div class="list-top-bar">
+                        <h2>Danh sách Hóa đơn đã xuất <span id="landlordInvListCount">(0)</span></h2>
+                        <div class="status-filter-pills" id="landlordInvFilter">
+                            <button type="button" class="sf-pill active" data-st="all">Tất cả</button>
+                            <button type="button" class="sf-pill" data-st="unpaid">Chưa thanh toán</button>
+                            <button type="button" class="sf-pill" data-st="paid">Đã thu</button>
+                        </div>
+                    </div>
+
+                    <div class="invoices-cards-stack" id="landlordInvoicesList"></div>
+
+                    <!-- Lịch sử nhận tiền chi trả (Payout) từ Admin SecondHome -->
+                    <div id="landlordPayoutsSection" style="margin-top:26px; padding-top:22px; border-top:1px dashed var(--border-light);">
+                        <div class="list-top-bar" style="margin-bottom:12px;">
+                            <div>
+                                <h2 style="font-size:1.05rem;"><i class="fa-solid fa-money-bill-transfer" style="color:var(--sh-accent-text,#0C5776);"></i> Lịch sử tiền SecondHome đã chi trả cho bạn <span id="landlordPayoutCount">(0)</span></h2>
+                                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Các đợt đối soát tiền thu hộ SePay mà Quản trị viên đã chuyển về tài khoản ngân hàng của bạn.</p>
+                            </div>
+                        </div>
+                        <div id="landlordPayoutsList" class="invoices-cards-stack"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PANEL B: NGƯỜI THUÊ XEM & THANH TOÁN QR MOMO ================= -->
+            <section class="tenant-workspace" id="tenantWorkspace" hidden>
+                <div class="invoices-list-panel full-width">
+                    <div class="list-top-bar">
+                        <div>
+                            <h2>Hóa đơn tiền phòng & điện nước của bạn <span id="tenantInvListCount">(0)</span></h2>
+                            <p>Kiểm tra chi tiết chỉ số điện/nước hàng tháng và quét mã VietQR thanh toán nhanh chóng, tự động cập nhật mã đối soát.</p>
+                        </div>
+                        <div class="status-filter-pills" id="tenantInvFilter">
+                            <button type="button" class="sf-pill active" data-st="all">Tất cả</button>
+                            <button type="button" class="sf-pill" data-st="unpaid">Cần thanh toán</button>
+                            <button type="button" class="sf-pill" data-st="paid">Đã thanh toán</button>
+                        </div>
+                    </div>
+
+                    <div class="invoices-cards-stack" id="tenantInvoicesList"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ================= MODAL 1: THANH TOÁN QUÉT MÃ QR MOMO ================= -->
+    <div class="modal-backdrop no-print" id="momoQrModal" hidden>
+        <div class="modal-card momo-modal-card">
+            <div class="momo-modal-header">
+                <div class="momo-brand-row">
+                    <span class="momo-logo-badge">VietQR</span>
+                    <div>
+                        <h3>Thanh Toán Hóa Đơn Qua VietQR Tự Động</h3>
+                        <p id="momoModalSubtitle">Hóa đơn #0</p>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-x momo-close" id="closeMomoModalBtn" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="momo-modal-body">
+                <div class="momo-qr-frame">
+                    <img id="momoQrImg" src="" alt="Mã QR thanh toán hóa đơn">
+                    <span class="momo-scan-tip"><i class="fa-solid fa-shield-check" style="color:#059669;"></i> Quét bằng <strong>App MoMo hoặc App Ngân hàng</strong> — Cổng thu hộ SecondHome tự động xác nhận sau 2–5 giây!</span>
+                </div>
+
+                <!-- Trạng thái chờ tự động đối soát (không cần bấm nút Đã chuyển) -->
+                <div class="momo-waiting-pill" id="momoWaitingPill" hidden>
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>Đang lắng nghe giao dịch... Tự động cập nhật ngay khi bạn chuyển tiền xong!</span>
+                </div>
+
+                <div class="momo-amount-banner">
+                    <span>Số tiền cần thanh toán</span>
+                    <strong id="momoTotalAmount">0 đ</strong>
+                </div>
+
+                <div class="momo-details-box" id="momoDetailsBox"></div>
+
+                <div class="momo-paid-banner" id="momoAlreadyPaidBanner" hidden>
+                    <i class="fa-solid fa-circle-check"></i>
+                    <div>
+                        <strong>Hóa đơn đã được thanh toán tự động thành công!</strong>
+                        <span id="momoPaidTxInfo">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: XEM & IN HÓA ĐƠN CHUẨN A4 ================= -->
+    <div class="modal-backdrop no-print" id="printInvoiceModal" hidden>
+        <div class="modal-card print-modal-wide">
+            <div class="print-modal-toolbar">
+                <h3><i class="fa-solid fa-file-invoice" style="color:#0C5776;"></i> Phiếu Báo Tiền Phòng & Điện Nước</h3>
+                <div class="print-toolbar-btns">
+                    <button type="button" class="btn-export-pdf" id="triggerPrintInvoiceBtn">
+                        <i class="fa-solid fa-print"></i> Xuất PDF / In Hóa Đơn
+                    </button>
+                    <button type="button" class="modal-close-x" id="closePrintModalBtn" aria-label="Đóng">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="print-preview-scroll">
+                <div class="a4-invoice-sheet" id="a4InvoiceSheet"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: XÁC NHẬN THU TIỀN MẶT (CHỦ TRỌ) ================= -->
+    <div class="modal-backdrop no-print" id="cashCollectModal" hidden>
+        <div class="modal-card" style="max-width:460px; padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; font-size:1.08rem; color:var(--text-main);"><i class="fa-solid fa-money-bill-wave" style="color:#059669;"></i> Xác Nhận Thu Tiền Mặt</h3>
+                <button type="button" class="modal-close-x" id="closeCashModalBtn" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="cashModalSummary" style="font-size:0.86rem; color:var(--text-sub); margin-bottom:14px; line-height:1.5;">—</p>
+            <div class="form-group" style="margin-bottom:14px;">
+                <label for="cashCollectNoteInput" style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:6px;">Ghi chú thu tiền mặt (tùy chọn)</label>
+                <input type="text" id="cashCollectNoteInput" placeholder="VD: Đã nhận đủ tiền mặt trực tiếp tại phòng..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-light); background:var(--bg-soft); color:var(--text-main);">
+            </div>
+            <div style="padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.28); font-size:0.78rem; color:var(--text-sub); margin-bottom:16px;">
+                <i class="fa-solid fa-circle-info" style="color:#059669;"></i> Hóa đơn thu tiền mặt sẽ được ghi vào lịch sử giao dịch (<code>CASH-...</code>) và <strong>không tính vào khoản Admin cần chuyển khoản Payout</strong>.
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn-cancel-edit" id="cancelCashModalBtn">Hủy</button>
+                <button type="button" class="btn-submit-inv" id="confirmCashCollectBtn" style="background:linear-gradient(135deg,#059669,#047857);">
+                    <i class="fa-solid fa-circle-check"></i> Xác Nhận Đã Thu Tiền Mặt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: CHỐT ĐIỆN NƯỚC & LẬP HÓA ĐƠN HÀNG LOẠT (CHỦ TRỌ) ================= -->
+    <div class="modal-backdrop no-print" id="batchMeterModal" hidden>
+        <div class="modal-card batch-meter-modal-card">
+            <div class="bm-header">
+                <div>
+                    <h3><i class="fa-solid fa-bolt"></i> Chốt Chỉ Số Điện Nước &amp; Lập Hóa Đơn Hàng Loạt</h3>
+                    <p>Ghi nhanh điện, nước, phụ phí cho toàn bộ phòng theo từng khu trọ — có thể <strong>Lưu chỉ số tạm</strong> (tự đổ vào form lẻ) hoặc <strong>Xuất hàng loạt 1 chạm</strong>.</p>
+                </div>
+                <button type="button" class="modal-close-x" id="closeBatchMeterModalBtn" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bm-toolbar">
+                <div class="bm-tool-group">
+                    <label for="batchMotelFilterSelect"><i class="fa-solid fa-building"></i> Khu trọ</label>
+                    <select id="batchMotelFilterSelect">
+                        <option value="all">Tất cả khu trọ của tôi</option>
+                    </select>
+                </div>
+                <div class="bm-tool-group">
+                    <label for="batchBillingMonthInput"><i class="fa-regular fa-calendar"></i> Kỳ tháng</label>
+                    <input type="month" id="batchBillingMonthInput">
+                </div>
+                <div class="bm-tool-group bm-price-group">
+                    <label for="batchGlobalElecPrice"><i class="fa-solid fa-plug"></i> Giá điện chung (đ/kWh)</label>
+                    <input type="number" id="batchGlobalElecPrice" min="0" step="100" value="3500">
+                </div>
+                <div class="bm-tool-group bm-price-group">
+                    <label for="batchGlobalWaterPrice"><i class="fa-solid fa-droplet"></i> Giá nước chung (đ/m³)</label>
+                    <input type="number" id="batchGlobalWaterPrice" min="0" step="500" value="15000">
+                </div>
+                <button type="button" class="bm-apply-global-btn" id="batchApplyGlobalPricesBtn" title="Áp dụng đơn giá điện & nước chung xuống tất cả phòng chưa xuất HĐ">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Áp đơn giá chung
+                </button>
+            </div>
+
+            <div class="bm-table-scroll">
+                <table class="bm-table">
+                    <thead>
+                        <tr>
+                            <th style="width:38px; text-align:center;">
+                                <input type="checkbox" id="batchCheckAll" title="Chọn / Bỏ chọn tất cả phòng chưa xuất HĐ">
+                            </th>
+                            <th style="min-width:190px;">Phòng &amp; Người thuê</th>
+                            <th style="min-width:210px;">Chỉ số Điện (Cũ → Mới · Giá)</th>
+                            <th style="min-width:210px;">Chỉ số Nước (Cũ → Mới · Giá)</th>
+                            <th style="min-width:140px;">Phụ phí &amp; Sự cố</th>
+                            <th style="min-width:130px; text-align:right;">Tổng dự kiến</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batchMeterTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="bm-footer">
+                <div class="bm-summary-text" id="batchSummaryText">Chưa chọn phòng nào.</div>
+                <div class="bm-footer-actions">
+                    <button type="button" class="btn-cancel-edit" id="cancelBatchMeterBtn">Đóng</button>
+                    <button type="button" class="bm-btn-save-draft" id="saveBatchDraftsBtn">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu chỉ số tạm
+                    </button>
+                    <button type="button" class="bm-btn-submit-all" id="submitBatchInvoicesBtn">
+                        <i class="fa-solid fa-paper-plane"></i> Xuất hàng loạt (<span id="batchSelectedCountText">0</span> HĐ)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VÙNG IN ẤN CHUẨN A4 -->
+    <div class="print-only-sheet" id="printOnlySheet"></div>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box no-print" id="toastBox" hidden></div>
+
+    <!-- Shared Header & Invoices JS -->
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/invoices.js?v=20261212batch2"></script>
+</body>
+</html>

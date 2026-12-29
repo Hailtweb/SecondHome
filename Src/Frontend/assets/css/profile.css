@@ -1,0 +1,663 @@
+/* ==========================================================================
+   SecondHome - User Profile & Personal Settings Stylesheet
+   File: Src/Frontend/assets/css/profile.css
+   Đồng bộ bảng màu 5 sắc (#001C44 · #0C5776 · #2D99AE · #BCFEFE · #F8DAD0) & Chế độ Sáng/Tối
+   ========================================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.55;
+    min-height: 100vh;
+}
+
+.profile-main {
+    padding: 28px 0 64px;
+}
+
+.profile-container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ================= HERO HỒ SƠ ================= */
+.profile-hero-card {
+    background: linear-gradient(135deg, #001C44 0%, #0C5776 62%, #2D99AE 100%);
+    color: #FFFFFF;
+    border-radius: 22px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    box-shadow: 0 18px 40px rgba(0, 28, 68, 0.22);
+    margin-bottom: 22px;
+}
+
+.profile-hero-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.profile-big-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: #F8DAD0;
+    color: #001C44;
+    border: 3px solid #BCFEFE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(0, 28, 68, 0.28);
+}
+
+.profile-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.p-role-pill {
+    background: #BCFEFE;
+    color: #001C44;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 3px 11px;
+    border-radius: 999px;
+}
+
+.p-status-pill {
+    background: rgba(16, 185, 129, 0.22);
+    color: #A7F3D0;
+    border: 1px solid rgba(167, 243, 208, 0.4);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.p-google-pill {
+    background: rgba(248, 218, 208, 0.2);
+    color: #F8DAD0;
+    border: 1px solid rgba(248, 218, 208, 0.45);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.p-google-pill[hidden] {
+    display: none !important;
+}
+
+.profile-identity h1 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+}
+
+.profile-sub-line {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.profile-hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(115px, 1fr));
+    gap: 10px;
+}
+
+.p-stat-box {
+    background: rgba(0, 28, 68, 0.34);
+    border: 1px solid rgba(188, 254, 254, 0.22);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+}
+
+.p-stat-box i {
+    color: #BCFEFE;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.p-stat-box strong {
+    display: block;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #FFFFFF;
+}
+
+.p-stat-box span {
+    font-size: 0.72rem;
+    color: #F8DAD0;
+}
+
+/* ================= THANH TAB ================= */
+.profile-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.p-tab-btn {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-light);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.p-tab-btn:hover {
+    border-color: #2D99AE;
+    color: var(--text-main);
+}
+
+.p-tab-btn.active {
+    background: linear-gradient(135deg, #001C44 0%, #0C5776 100%);
+    color: #BCFEFE;
+    border-color: #0C5776;
+    box-shadow: 0 6px 16px rgba(0, 28, 68, 0.2);
+}
+
+body.cozy-night-mode .p-tab-btn.active {
+    background: #BCFEFE;
+    color: #001C44;
+    border-color: #BCFEFE;
+}
+
+.profile-tab-panel[hidden] {
+    display: none !important;
+}
+
+/* ================= THẺ NỘI DUNG & BIỂU MẪU ================= */
+.profile-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.profile-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.profile-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--shadow-soft);
+}
+
+.card-head {
+    margin-bottom: 18px;
+}
+
+.card-head.row-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.card-head h3 {
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.card-head h3 i {
+    color: var(--sh-accent-text, #0C5776);
+}
+
+.card-head p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.p-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+}
+
+.p-field .req {
+    color: #ef4444;
+}
+
+.p-field input,
+.p-field select {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border-light);
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.p-field input:focus,
+.p-field select:focus {
+    border-color: #2D99AE;
+}
+
+.p-field input:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.input-with-btn {
+    display: flex;
+    gap: 8px;
+}
+
+.input-with-btn input {
+    flex: 1;
+}
+
+.current-email-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-soft);
+    border: 1px dashed var(--border-rose);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+}
+
+.current-email-strip strong {
+    color: var(--sh-accent-text, #0C5776);
+}
+
+/* Nút hành động */
+.btn-p-primary {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(135deg, #001C44 0%, #0C5776 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-p-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0C5776 0%, #2D99AE 100%);
+    transform: translateY(-1px);
+}
+
+.btn-p-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-p-outline {
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 11px;
+    border: 1.5px solid #2D99AE;
+    background: transparent;
+    color: var(--sh-accent-text, #0C5776);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+}
+
+.btn-p-outline:hover {
+    background: #2D99AE;
+    color: #FFFFFF;
+}
+
+/* Chuyển chế độ xác thực đổi mật khẩu */
+.verify-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: var(--bg-soft);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+}
+
+.v-mode-btn {
+    height: 36px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.v-mode-btn.active {
+    background: #0C5776;
+    color: #BCFEFE;
+}
+
+/* Danh sách bảo mật */
+.security-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.sec-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 13px 15px;
+}
+
+.sec-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(45, 153, 174, 0.16);
+    color: var(--sh-accent-text, #0C5776);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.sec-text strong {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--text-main);
+}
+
+.sec-text span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* CCCD Section */
+.cccd-status-chip {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(45, 153, 174, 0.14);
+    color: var(--sh-accent-text, #0C5776);
+}
+
+.cccd-profile-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 16px 18px;
+}
+
+.cccd-thumb-img {
+    max-width: 240px;
+    max-height: 150px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-light);
+    object-fit: cover;
+}
+
+/* Tiện ích vai trò & Lối tắt */
+.role-shortcuts-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-light);
+}
+
+.shortcut-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.shortcut-chip:hover {
+    background: #0C5776;
+    color: #BCFEFE;
+    border-color: #0C5776;
+}
+
+/* Search Alerts trong Profile */
+.alerts-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.alert-row-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 12px 15px;
+    font-size: 0.86rem;
+}
+
+.btn-del-alert {
+    border: none;
+    background: rgba(239, 68, 68, 0.14);
+    color: #ef4444;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Timeline Hoạt động gần đây */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.activity-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 13px 16px;
+}
+
+.act-action-code {
+    display: inline-block;
+    font-size: 0.73rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: rgba(45, 153, 174, 0.18);
+    color: var(--sh-accent-text, #0C5776);
+    margin-bottom: 5px;
+}
+
+.act-details {
+    font-size: 0.85rem;
+    color: var(--text-main);
+}
+
+.act-meta {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Toast */
+.toast-box {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 2000;
+    background: #001C44;
+    color: #BCFEFE;
+    border: 1px solid #2D99AE;
+    padding: 13px 20px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 28, 68, 0.35);
+    max-width: 420px;
+}
+
+.toast-box[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 960px) {
+    .profile-hero-stats {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+        width: 100%;
+    }
+    .profile-grid-2,
+    .profile-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ================= THANH ĐO ĐỘ MẠNH MẬT KHẨU (5 TIÊU CHÍ) ================= */
+.pwd-strength-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+}
+.pwd-strength-bar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+.pwd-strength-segments {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+}
+.pwd-seg {
+    height: 5px;
+    flex: 1;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.28);
+    transition: background 0.2s ease;
+}
+.pwd-strength-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.pwd-rules-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+}
+.pwd-rule-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+.pwd-rule-item.is-ok {
+    color: #059669;
+    font-weight: 700;
+}
+body.cozy-night-mode .pwd-rule-item.is-ok {
+    color: #4ade80;
+}

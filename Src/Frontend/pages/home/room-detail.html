@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>SecondHome - Chi Tiết Phòng Trọ</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- Custom Detail CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/detail.css?v=20261204db16">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261204db16">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body data-detail-page="room">
+
+    <!-- ================= PERSISTENT TOP HEADER ================= -->
+    <header class="site-header no-print" id="siteHeader"></header>
+
+    <!-- Đường dẫn phụ gọn đẹp bên dưới Header -->
+    <div class="sh-sub-breadcrumb">
+        <nav class="breadcrumb-bar">
+            <a href="index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+            <i class="fa-solid fa-angle-right sep"></i>
+            <a href="index.html" id="breadcrumbParentMotel">Khu trọ</a>
+            <i class="fa-solid fa-angle-right sep"></i>
+            <span class="current" id="breadcrumbCurrent">Đang tải...</span>
+        </nav>
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="detail-main">
+        <div class="detail-container" id="detailRoot">
+            <div class="loading-state" id="detailLoadingState">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p>Đang tải đầy đủ thông tin phòng trọ từ hệ thống...</p>
+            </div>
+
+            <div class="detail-layout" id="detailContentWrap" hidden>
+                <!-- CỘT TRÁI: GALLERY PHÒNG + THÔNG SỐ + MÔ TẢ KHU TRỌ + BẢN ĐỒ + PHÒNG KHÁC -->
+                <div class="detail-left-col">
+
+                    <!-- 1. THƯ VIỆN ẢNH & VIDEO PHÒNG -->
+                    <section class="gallery-card">
+                        <div class="gallery-source-tabs" id="roomGalleryTabs" hidden>
+                            <button type="button" class="g-tab active" data-gsrc="room">
+                                <i class="fa-solid fa-bed"></i> Ảnh riêng của phòng (<span id="roomMediaCountNum">0</span>)
+                            </button>
+                            <button type="button" class="g-tab" data-gsrc="motel">
+                                <i class="fa-solid fa-building"></i> Ảnh chung khu trọ (<span id="motelMediaCountNum">0</span>)
+                            </button>
+                        </div>
+                        <div class="gallery-main-stage" id="galleryMainStage" title="Nhấn để phóng to xem toàn màn hình"></div>
+                        <div class="gallery-thumbs-strip" id="galleryThumbsStrip"></div>
+                    </section>
+
+                    <!-- 2. THÔNG SỐ CHI TIẾT PHÒNG TRỌ -->
+                    <section class="info-card">
+                        <div class="top-badges-row">
+                            <span class="room-status-pill" id="roomStatusPill">—</span>
+                            <span class="badge-id" id="roomIdBadge">Phòng #0</span>
+                        </div>
+
+                        <h1 class="detail-title" id="roomTitle">—</h1>
+
+                        <p class="parent-motel-link-row">
+                            <i class="fa-solid fa-building"></i> Thuộc khu trọ:
+                            <a href="#" id="parentMotelLink">—</a>
+                        </p>
+
+                        <p class="detail-address" id="roomAddress">
+                            <i class="fa-solid fa-location-dot"></i> <span>—</span>
+                        </p>
+
+                        <div class="quick-highlights-grid">
+                            <div class="qh-item">
+                                <span class="qh-label">Giá thuê phòng</span>
+                                <strong class="qh-value price" id="roomPriceVal">—</strong>
+                            </div>
+                            <div class="qh-item">
+                                <span class="qh-label">Diện tích phòng</span>
+                                <strong class="qh-value" id="roomAreaVal">—</strong>
+                            </div>
+                            <div class="qh-item">
+                                <span class="qh-label">Trạng thái hiện tại</span>
+                                <strong class="qh-value ok" id="roomStatusTextVal">—</strong>
+                            </div>
+                        </div>
+
+                        <div class="desc-block" id="roomAmenitiesBlock" hidden>
+                            <h3><i class="fa-solid fa-list-check"></i> Tiện ích trang bị riêng của phòng</h3>
+                            <div class="room-detail-amenities-grid" id="roomDetailAmenitiesGrid"></div>
+                        </div>
+
+                        <div class="desc-block">
+                            <h3><i class="fa-solid fa-circle-info"></i> Thông tin & Tiện ích của khu trọ</h3>
+                            <div class="desc-text" id="roomMotelDescription">—</div>
+                        </div>
+                    </section>
+
+                    <!-- 3. BẢN ĐỒ VỊ TRÍ KHU TRỌ -->
+                    <section class="info-card">
+                        <div class="section-head-row">
+                            <div>
+                                <h2><i class="fa-solid fa-map-location-dot"></i> Vị trí Phòng trọ trên Bản đồ</h2>
+                                <p id="roomCoordsText">Tọa độ: —</p>
+                            </div>
+                            <div class="map-controls-inline">
+                                <button type="button" class="btn-map-layer active" id="detailMapStreetBtn">Bản đồ phố</button>
+                                <button type="button" class="btn-map-layer" id="detailMapSatBtn">Vệ tinh</button>
+                                <a href="#" target="_blank" rel="noopener" class="btn-gmaps-dir" id="googleMapsDirLink">
+                                    <i class="fa-solid fa-diamond-turn-right"></i> Chỉ đường Google Maps
+                                </a>
+                            </div>
+                        </div>
+                        <div id="detailLeafletMap" class="detail-leaflet-map"></div>
+                    </section>
+
+                    <!-- 4. CÁC PHÒNG KHÁC CÙNG KHU TRỌ -->
+                    <section class="info-card" id="otherRoomsSection" hidden>
+                        <div class="section-head-row">
+                            <div>
+                                <h2><i class="fa-solid fa-door-open"></i> Các phòng khác cùng khu trọ</h2>
+                                <p>Bạn có thể tham khảo thêm các phòng khác có diện tích hoặc mức giá phù hợp hơn.</p>
+                            </div>
+                        </div>
+                        <div class="detail-rooms-grid" id="otherRoomsGrid"></div>
+                    </section>
+
+                </div>
+
+                <!-- CỘT PHẢI: THẺ LIÊN HỆ CHỦ TRỌ -->
+                <aside class="detail-right-col">
+                    <div class="landlord-contact-card">
+                        <div class="landlord-head">
+                            <div class="landlord-avatar">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <div>
+                                <span class="verified-landlord-tag"><i class="fa-solid fa-shield-halved"></i> Chủ trọ đã xác thực CCCD</span>
+                                <h3 id="landlordName">—</h3>
+                                <p class="landlord-sub">Liên hệ trực tiếp để xem phòng</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-rows">
+                            <div class="contact-row">
+                                <i class="fa-solid fa-phone"></i>
+                                <div>
+                                    <span>Số điện thoại Chủ trọ</span>
+                                    <strong id="landlordPhone">—</strong>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <i class="fa-solid fa-envelope"></i>
+                                <div>
+                                    <span>Email Chủ trọ</span>
+                                    <strong id="landlordEmail">—</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="contact-cta-group">
+                            <a href="tel:" class="btn-call-now" id="callLandlordBtn">
+                                <i class="fa-solid fa-phone-volume"></i> Gọi ngay cho Chủ trọ
+                            </a>
+                            <button type="button" class="btn-copy-phone" id="copyPhoneBtn">
+                                <i class="fa-regular fa-copy"></i> Sao chép Số điện thoại
+                            </button>
+                            <a href="#" class="btn-jump-rooms" id="viewFullMotelBtn">
+                                <i class="fa-solid fa-building"></i> Xem toàn bộ khu trọ này
+                            </a>
+                        </div>
+
+                        <div class="safety-tip-box">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Hãy liên hệ Chủ trọ để hẹn xem phòng thực tế. Hợp đồng điện tử và hóa đơn sẽ được quản lý minh bạch trên SecondHome.</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= LIGHTBOX PHÓNG TO ẢNH / VIDEO ================= -->
+    <div class="lightbox-backdrop" id="detailLightboxModal" hidden>
+        <button type="button" class="lightbox-close-btn" id="closeDetailLightboxBtn" aria-label="Đóng">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button type="button" class="lightbox-nav-btn prev" id="detailLightboxPrevBtn" aria-label="Ảnh trước">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="lightbox-content">
+            <div class="lightbox-stage" id="detailLightboxStage"></div>
+            <div class="lightbox-footer">
+                <span class="lightbox-caption" id="detailLightboxCaption"></span>
+                <span class="lightbox-counter" id="detailLightboxCounter">1 / 1</span>
+            </div>
+        </div>
+        <button type="button" class="lightbox-nav-btn next" id="detailLightboxNextBtn" aria-label="Ảnh tiếp theo">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Leaflet JS, Shared Header & Detail JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/detail.js?v=20261205rev2"></script>
+</body>
+</html>

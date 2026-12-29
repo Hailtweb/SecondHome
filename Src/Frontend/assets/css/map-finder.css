@@ -1,0 +1,903 @@
+/* ==========================================================================
+   SecondHome - Split-Screen Map Finder & Real-Time Routing Page
+   Bảng màu 5 sắc chuẩn: #001C44, #0C5776, #2D99AE, #BCFEFE, #F8DAD0
+   Hỗ trợ đầy đủ Light Mode & Dark Mode (body.cozy-night-mode)
+   ========================================================================== */
+
+.map-finder-body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #F4F7FA;
+    color: #001C44;
+    overflow: hidden;
+}
+
+.mf-pindrop-banner[hidden],
+.mf-origin-banner[hidden],
+.mf-route-card[hidden],
+.mf-suggestions[hidden],
+.mf-input-clear[hidden] {
+    display: none !important;
+}
+
+.mf-workspace {
+    display: flex;
+    height: calc(100vh - 70px);
+    width: 100%;
+    overflow: hidden;
+}
+
+/* ==================== CỘT TRÁI (SIDEBAR) ==================== */
+.mf-sidebar {
+    width: 440px;
+    min-width: 370px;
+    max-width: 460px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border-right: 1px solid rgba(12, 87, 118, 0.16);
+    box-shadow: 4px 0 24px rgba(0, 28, 68, 0.06);
+    z-index: 20;
+}
+
+.mf-sidebar-head {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid rgba(12, 87, 118, 0.12);
+    background: linear-gradient(180deg, rgba(188, 254, 254, 0.22) 0%, #FFFFFF 100%);
+    flex-shrink: 0;
+}
+
+.mf-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.mf-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #001C44;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mf-title i {
+    color: #2D99AE;
+}
+
+.mf-subtitle {
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.4;
+}
+
+.mf-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(12, 87, 118, 0.1);
+    color: #0C5776;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.mf-back-link:hover {
+    background: #0C5776;
+    color: #BCFEFE;
+}
+
+/* Ô tìm địa điểm bất kỳ */
+.mf-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(12, 87, 118, 0.28);
+    border-radius: 12px;
+    padding: 5px 6px 5px 12px;
+    box-shadow: 0 4px 14px rgba(0, 28, 68, 0.06);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mf-search-box:focus-within {
+    border-color: #2D99AE;
+    box-shadow: 0 0 0 3px rgba(45, 153, 174, 0.18);
+}
+
+.mf-search-icon {
+    color: #0C5776;
+    font-size: 0.88rem;
+    flex-shrink: 0;
+}
+
+.mf-search-box input {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: #001C44;
+    min-width: 0;
+}
+
+.mf-input-clear {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(220, 38, 38, 0.1);
+    color: #DC2626;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mf-input-clear:hover {
+    background: #DC2626;
+    color: #FFFFFF;
+}
+
+.mf-search-go {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 13px;
+    background: linear-gradient(135deg, #001C44 0%, #0C5776 100%);
+    color: #BCFEFE;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.mf-search-go:hover {
+    opacity: 0.92;
+}
+
+.mf-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 270px;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(12, 87, 118, 0.22);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 28, 68, 0.22);
+    z-index: 1500;
+    padding: 5px;
+}
+
+.mf-suggestion-item {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 9px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.mf-suggestion-item:hover {
+    background: rgba(45, 153, 174, 0.12);
+}
+
+.mf-suggestion-item i {
+    color: #0C5776;
+    margin-top: 3px;
+    font-size: 0.86rem;
+    flex-shrink: 0;
+}
+
+.mf-sug-title {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #001C44;
+    line-height: 1.3;
+}
+
+.mf-sug-sub {
+    display: block;
+    font-size: 0.72rem;
+    color: #64748B;
+    margin-top: 2px;
+    line-height: 1.3;
+}
+
+.mf-sug-state {
+    padding: 12px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #64748B;
+}
+
+/* Hàng nút thao tác nhanh */
+.mf-quick-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.mf-action-chip {
+    flex: 1;
+    min-width: 105px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(12, 87, 118, 0.22);
+    background: #F8FAFC;
+    color: #0C5776;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.mf-action-chip:hover {
+    border-color: #2D99AE;
+    background: rgba(45, 153, 174, 0.12);
+}
+
+.mf-action-chip.is-active {
+    background: #0C5776;
+    color: #BCFEFE;
+    border-color: #0C5776;
+    box-shadow: 0 4px 12px rgba(12, 87, 118, 0.26);
+}
+
+.mf-action-reset {
+    flex: 0 0 auto;
+    min-width: auto;
+}
+
+/* Banner mốc đang chọn */
+.mf-origin-banner {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(45, 153, 174, 0.13);
+    border: 1px solid rgba(45, 153, 174, 0.34);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.78rem;
+    color: #001C44;
+}
+
+.mf-origin-banner i {
+    color: #DC2626;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.mf-origin-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mf-origin-text span {
+    font-size: 0.69rem;
+    color: #475569;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.mf-origin-text strong {
+    font-size: 0.82rem;
+    color: #001C44;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Bộ lọc bán kính */
+.mf-controls-card {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: #F8FAFC;
+    border: 1px solid rgba(12, 87, 118, 0.12);
+}
+
+.mf-radius-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.mf-radius-label {
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: #001C44;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mf-radius-label i {
+    color: #2D99AE;
+}
+
+.mf-radius-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(12, 87, 118, 0.12);
+    color: #0C5776;
+}
+
+#mfRadiusSlider {
+    width: 100%;
+    accent-color: #0C5776;
+    cursor: pointer;
+}
+
+#mfRadiusSlider:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.mf-radius-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: #64748B;
+    margin-top: 2px;
+}
+
+.mf-subfilters-row {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(12, 87, 118, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mf-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+}
+
+.mf-check-label input {
+    accent-color: #0C5776;
+}
+
+.mf-result-count {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #0C5776;
+}
+
+/* Danh sách thẻ Khu trọ */
+.mf-list-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.mf-motel-card {
+    display: flex;
+    gap: 11px;
+    padding: 10px;
+    border-radius: 13px;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(12, 87, 118, 0.14);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mf-motel-card:hover {
+    border-color: #2D99AE;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 28, 68, 0.1);
+}
+
+.mf-motel-card.is-selected {
+    border-color: #0C5776;
+    background: rgba(188, 254, 254, 0.16);
+    box-shadow: 0 10px 24px rgba(12, 87, 118, 0.16);
+}
+
+.mf-card-thumb {
+    width: 96px;
+    height: 96px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #E2E8F0;
+}
+
+.mf-card-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mf-card-title {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #001C44;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.mf-card-addr {
+    margin: 0;
+    font-size: 0.74rem;
+    color: #64748B;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.mf-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    margin-top: 2px;
+}
+
+.mf-card-price {
+    font-weight: 800;
+    color: #0C5776;
+}
+
+.mf-card-avail {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+}
+
+.mf-card-avail.is-full {
+    background: rgba(148, 163, 184, 0.2);
+    color: #64748B;
+}
+
+.mf-card-dist {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    background: rgba(45, 153, 174, 0.14);
+    color: #0C5776;
+    width: fit-content;
+}
+
+.mf-card-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.mf-btn-route,
+.mf-btn-view {
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.16s ease;
+}
+
+.mf-btn-route {
+    border: none;
+    background: linear-gradient(135deg, #001C44 0%, #0C5776 100%);
+    color: #BCFEFE;
+}
+
+.mf-btn-route:hover {
+    background: linear-gradient(135deg, #0C5776 0%, #2D99AE 100%);
+    color: #FFFFFF;
+}
+
+.mf-btn-view {
+    border: 1px solid rgba(12, 87, 118, 0.24);
+    background: #FFFFFF;
+    color: #0C5776;
+}
+
+.mf-btn-view:hover {
+    background: rgba(12, 87, 118, 0.08);
+}
+
+.mf-empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: #64748B;
+    font-size: 0.85rem;
+}
+
+.mf-empty-state i {
+    font-size: 1.8rem;
+    color: #2D99AE;
+    margin-bottom: 10px;
+}
+
+/* ==================== CỘT PHẢI (BẢN ĐỒ LEAFLET) ==================== */
+.mf-map-stage {
+    flex: 1;
+    position: relative;
+    height: 100%;
+    min-width: 0;
+}
+
+.mf-leaflet-map {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.mf-leaflet-map.is-pindrop-cursor {
+    cursor: crosshair !important;
+}
+
+/* Banner chấm điểm trên bản đồ */
+.mf-pindrop-banner {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 600;
+    background: #001C44;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #BCFEFE;
+    box-shadow: 0 12px 30px rgba(0, 28, 68, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    max-width: 92%;
+}
+
+.mf-pindrop-banner i {
+    color: #BCFEFE;
+}
+
+.mf-pindrop-banner button {
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Marker giá kiểu Airbnb */
+.mf-price-pin {
+    background: #001C44;
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0, 28, 68, 0.34);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.mf-price-pin:hover,
+.mf-price-pin.is-active {
+    background: #2D99AE;
+    color: #FFFFFF;
+    transform: scale(1.1);
+    z-index: 900 !important;
+}
+
+.mf-origin-pin {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #DC2626;
+    color: #FFFFFF;
+    border: 3px solid #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.26), 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+/* Thẻ nổi hiển thị Tuyến đường thực tế (OSRM) */
+.mf-route-card {
+    position: absolute;
+    left: 18px;
+    bottom: 20px;
+    z-index: 650;
+    width: 360px;
+    max-width: calc(100% - 36px);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(12, 87, 118, 0.24);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 18px 42px rgba(0, 28, 68, 0.24);
+}
+
+.mf-route-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.mf-route-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #0C5776;
+    background: rgba(45, 153, 174, 0.14);
+    padding: 3px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.mf-route-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.08);
+    color: #334155;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mf-route-endpoints {
+    font-size: 0.81rem;
+    font-weight: 700;
+    color: #001C44;
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+
+.mf-route-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.mf-metric-box {
+    background: #F1F5F9;
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+}
+
+.mf-metric-label {
+    display: block;
+    font-size: 0.69rem;
+    color: #64748B;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.mf-metric-box strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0C5776;
+}
+
+.mf-route-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.mf-gmaps-btn,
+.mf-detail-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.mf-gmaps-btn {
+    background: linear-gradient(135deg, #001C44 0%, #0C5776 100%);
+    color: #BCFEFE;
+}
+
+.mf-detail-btn {
+    background: rgba(45, 153, 174, 0.14);
+    color: #0C5776;
+}
+
+/* ==================== DARK MODE (cozy-night-mode) ==================== */
+body.cozy-night-mode.map-finder-body {
+    background: #071324;
+    color: #E2E8F0;
+}
+
+body.cozy-night-mode .mf-sidebar {
+    background: #0B192E;
+    border-right-color: rgba(188, 254, 254, 0.14);
+}
+
+body.cozy-night-mode .mf-sidebar-head {
+    background: linear-gradient(180deg, rgba(12, 87, 118, 0.25) 0%, #0B192E 100%);
+    border-bottom-color: rgba(188, 254, 254, 0.14);
+}
+
+body.cozy-night-mode .mf-title,
+body.cozy-night-mode .mf-card-title,
+body.cozy-night-mode .mf-origin-text strong,
+body.cozy-night-mode .mf-radius-label,
+body.cozy-night-mode .mf-route-endpoints,
+body.cozy-night-mode .mf-sug-title {
+    color: #F8FAFC;
+}
+
+body.cozy-night-mode .mf-subtitle,
+body.cozy-night-mode .mf-card-addr,
+body.cozy-night-mode .mf-check-label,
+body.cozy-night-mode .mf-origin-text span,
+body.cozy-night-mode .mf-radius-ticks,
+body.cozy-night-mode .mf-sug-sub,
+body.cozy-night-mode .mf-metric-label {
+    color: #94A3B8;
+}
+
+body.cozy-night-mode .mf-search-box,
+body.cozy-night-mode .mf-controls-card,
+body.cozy-night-mode .mf-motel-card,
+body.cozy-night-mode .mf-suggestions {
+    background: #10233F;
+    border-color: rgba(188, 254, 254, 0.18);
+}
+
+body.cozy-night-mode .mf-search-box input {
+    color: #F8FAFC;
+}
+
+body.cozy-night-mode .mf-action-chip {
+    background: #10233F;
+    border-color: rgba(188, 254, 254, 0.2);
+    color: #BCFEFE;
+}
+
+body.cozy-night-mode .mf-action-chip.is-active {
+    background: #2D99AE;
+    color: #001C44;
+    border-color: #BCFEFE;
+}
+
+body.cozy-night-mode .mf-card-price,
+body.cozy-night-mode .mf-result-count,
+body.cozy-night-mode .mf-radius-badge,
+body.cozy-night-mode .mf-card-dist,
+body.cozy-night-mode .mf-metric-box strong {
+    color: #BCFEFE;
+}
+
+body.cozy-night-mode .mf-btn-view {
+    background: #0B192E;
+    color: #BCFEFE;
+    border-color: rgba(188, 254, 254, 0.25);
+}
+
+body.cozy-night-mode .mf-route-card {
+    background: rgba(11, 25, 46, 0.96);
+    border-color: rgba(188, 254, 254, 0.24);
+}
+
+body.cozy-night-mode .mf-metric-box {
+    background: #10233F;
+}
+
+body.cozy-night-mode .mf-route-close {
+    background: rgba(255, 255, 255, 0.12);
+    color: #E2E8F0;
+}
+
+body.cozy-night-mode .mf-leaflet-map .leaflet-tile-pane {
+    filter: invert(92%) hue-rotate(180deg) brightness(94%) contrast(90%);
+}
+
+/* ==================== RESPONSIVE MOBILE / TABLET ==================== */
+@media (max-width: 960px) {
+    .map-finder-body {
+        overflow: auto;
+    }
+
+    .mf-workspace {
+        flex-direction: column-reverse;
+        height: auto;
+        overflow: visible;
+    }
+
+    .mf-map-stage {
+        height: 55vh;
+        min-height: 360px;
+    }
+
+    .mf-sidebar {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        height: auto;
+    }
+
+    .mf-list-wrap {
+        overflow: visible;
+    }
+}

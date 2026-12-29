@@ -1,0 +1,1748 @@
+/* ==========================================================================
+   SecondHome - Interactive House Light Auth Stylesheet (FE)
+   - Tách riêng login.html, register.html, forgot-password.html
+   - Khi đèn tắt (light-off): Form ẩn hoàn toàn, chỉ hiện khi bật đèn nhà
+   - Kích thước Form & Font chữ lớn, cân đối với màn hình Desktop
+   ========================================================================== */
+
+:root {
+    --bg-dark: #001029;
+    --bg-card: rgba(0, 28, 68, 0.92);
+    --bg-input: #001638;
+    --border-dark: rgba(188, 254, 254, 0.14);
+    --border-lit: rgba(188, 254, 254, 0.42);
+    --amber-primary: #2D99AE;
+    --amber-bright: #BCFEFE;
+    --amber-deep: #0C5776;
+    --text-primary: #F2FDFF;
+    --text-secondary: #B4D8E6;
+    --text-muted: #7FA4B8;
+    --transition-smooth: 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+    transition: background-color 0.7s ease;
+}
+
+/* ================= HIỆU ỨNG ÁNH SÁNG NỀN TOÀN CẢNH ================= */
+.ambient-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background:
+        radial-gradient(circle at 30% 52%, rgba(45, 153, 174, 0.3) 0%, rgba(12, 87, 118, 0.14) 34%, rgba(0, 16, 41, 0.96) 74%),
+        radial-gradient(circle at 68% 50%, rgba(188, 254, 254, 0.1) 0%, transparent 58%);
+    transition: opacity 0.75s ease;
+}
+
+body.light-on .ambient-glow {
+    opacity: 1;
+}
+
+/* Các hạt bụi sáng lơ lửng khi bật đèn */
+.particles-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+body.light-on .particles-container {
+    opacity: 1;
+}
+
+.warm-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, #BCFEFE 0%, rgba(45, 153, 174, 0) 70%);
+    animation: floatParticle linear infinite;
+}
+
+@keyframes floatParticle {
+    0% {
+        transform: translateY(0) translateX(0) scale(0.8);
+        opacity: 0;
+    }
+    30% {
+        opacity: 0.75;
+    }
+    70% {
+        opacity: 0.65;
+    }
+    100% {
+        transform: translateY(-90px) translateX(22px) scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* ================= THANH TOP BAR ================= */
+.top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 20;
+}
+
+.brand-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(45, 153, 174, 0.45);
+}
+
+.brand-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #e5e7eb;
+}
+
+.brand-name span {
+    color: var(--amber-primary);
+}
+
+.sound-hint {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.25s ease;
+}
+
+.sound-hint:hover {
+    color: var(--amber-bright);
+    border-color: rgba(45, 153, 174, 0.35);
+}
+
+/* ================= BỐ CỤC CHÍNH (2 CỘT LỚN CÂN ĐỐI MÀN HÌNH) ================= */
+.scene-stage {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1160px;
+    padding: 80px 32px 28px;
+    display: grid;
+    grid-template-columns: 1fr 450px;
+    align-items: center;
+    gap: 48px;
+}
+
+/* ================= CỘT TRÁI: CĂN NHÀ & HIỆU ỨNG ĐÈN ================= */
+.house-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    transition: transform var(--transition-smooth);
+}
+
+/* Chùm sáng chiếu xiên từ căn nhà sang thẻ đăng nhập */
+.house-light-beam {
+    position: absolute;
+    width: 680px;
+    height: 520px;
+    left: 22%;
+    top: 2%;
+    background: conic-gradient(
+        from 75deg at 20% 50%,
+        rgba(188, 254, 254, 0) 0deg,
+        rgba(45, 153, 174, 0.16) 25deg,
+        rgba(188, 254, 254, 0.28) 50deg,
+        rgba(45, 153, 174, 0.14) 78deg,
+        rgba(188, 254, 254, 0) 105deg
+    );
+    filter: blur(30px);
+    opacity: 0;
+    transform: scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+body.light-on .house-light-beam {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+.house-figure {
+    position: relative;
+    width: 450px;
+    max-width: 100%;
+    cursor: pointer;
+    transition: transform 0.35s ease;
+}
+
+.house-figure:hover {
+    transform: translateY(-4px);
+}
+
+.house-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+/* Trạng thái màu sắc các chi tiết căn nhà khi TẮT ĐÈN */
+.ground-shadow {
+    fill: rgba(0, 0, 0, 0.65);
+    transition: all 0.5s ease;
+}
+
+.ground-warm-reflection {
+    fill: rgba(45, 153, 174, 0);
+    filter: blur(12px);
+    transition: fill 0.6s ease;
+}
+
+.house-body {
+    fill: url(#wallGrad);
+    stroke: #16456B;
+    stroke-width: 1.5;
+    transition: fill 0.6s ease, stroke 0.6s ease;
+}
+
+.roof-trim-glow {
+    stroke: rgba(188, 254, 254, 0);
+    transition: stroke 0.5s ease, filter 0.5s ease;
+}
+
+.window-frame {
+    fill: #041B3B;
+    stroke: #1D5278;
+    stroke-width: 2;
+}
+
+.window-glass {
+    fill: #00122E;
+    transition: fill 0.45s ease, filter 0.45s ease;
+}
+
+.window-bars {
+    stroke: #0C3559;
+    stroke-width: 2.2;
+    transition: stroke 0.45s ease;
+}
+
+.door-panel {
+    fill: #062044;
+    transition: fill 0.45s ease;
+}
+
+.porch-halo {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+.porch-bulb {
+    fill: #4b5563;
+    transition: fill 0.35s ease, filter 0.35s ease;
+}
+
+/* Trạng thái các chi tiết căn nhà khi BẬT ĐÈN (light-on) */
+body.light-on .ground-warm-reflection {
+    fill: rgba(45, 153, 174, 0.38);
+}
+
+body.light-on .house-body {
+    fill: url(#wallLitGrad);
+    stroke: #2D99AE;
+}
+
+body.light-on .roof-trim-glow {
+    stroke: #BCFEFE;
+    filter: drop-shadow(0 0 8px rgba(188, 254, 254, 0.8));
+}
+
+body.light-on .window-glass {
+    fill: url(#windowWarmGlow);
+    filter: drop-shadow(0 0 15px rgba(188, 254, 254, 0.88));
+}
+
+body.light-on .window-bars {
+    stroke: #001C44;
+}
+
+body.light-on .door-panel {
+    fill: #0C3B5E;
+}
+
+body.light-on .porch-halo {
+    opacity: 1;
+}
+
+body.light-on .porch-bulb {
+    fill: #BCFEFE;
+    filter: drop-shadow(0 0 10px #BCFEFE);
+}
+
+/* Hiệu ứng khói bay lên đúng tâm miệng ống khói (x=269/380 -> 70.8%, y=52/390 -> 13.3%) */
+.chimney-smoke {
+    position: absolute;
+    left: 70.8%;
+    top: 13.3%;
+    transform: translate(-50%, -100%);
+    width: 36px;
+    height: 75px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    z-index: 3;
+}
+
+body.light-on .chimney-smoke {
+    opacity: 1;
+}
+
+.smoke-puff {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    margin-left: -10px;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle, rgba(253, 230, 138, 0.48) 0%, rgba(255, 255, 255, 0) 72%);
+    border-radius: 50%;
+    animation: smokeRise 3.2s infinite ease-out;
+}
+
+.smoke-puff.s2 {
+    animation-delay: 1.1s;
+}
+
+.smoke-puff.s3 {
+    animation-delay: 2.2s;
+}
+
+@keyframes smokeRise {
+    0% {
+        transform: translateY(0) scale(0.6);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateY(-55px) translateX(16px) scale(2.3);
+        opacity: 0;
+    }
+}
+
+/* ================= DÂY KÉO CÔNG TẮC ĐÈN NHÀ ================= */
+.pull-cord-container {
+    position: absolute;
+    top: 182px;
+    right: 40px;
+    width: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: grab;
+    z-index: 10;
+}
+
+.pull-cord-container:active {
+    cursor: grabbing;
+}
+
+.cord-line {
+    width: 3px;
+    height: 92px;
+    background: linear-gradient(to bottom, #6b7280, #0C5776);
+    transition: height 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cord-knob {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #BCFEFE, #b45309);
+    border: 2px solid #fef3c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1f2937;
+    font-size: 0.82rem;
+    box-shadow: 0 0 16px rgba(45, 153, 174, 0.7);
+    animation: knobPulse 2.2s infinite ease-in-out;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pull-cord-container:hover .cord-knob {
+    transform: scale(1.15);
+    box-shadow: 0 0 24px rgba(188, 254, 254, 0.98);
+}
+
+.pull-cord-container.pulling .cord-line {
+    height: 128px;
+}
+
+@keyframes knobPulse {
+    0%, 100% {
+        box-shadow: 0 0 12px rgba(45, 153, 174, 0.55);
+    }
+    50% {
+        box-shadow: 0 0 24px rgba(188, 254, 254, 0.95);
+    }
+}
+
+/* Chú thích trạng thái dưới ngôi nhà */
+.house-caption {
+    margin-top: 14px;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(24, 26, 32, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    transition: all 0.4s ease;
+}
+
+body.light-on .status-pill {
+    border-color: rgba(45, 153, 174, 0.45);
+    color: #BCFEFE;
+    background: rgba(40, 32, 20, 0.82);
+}
+
+.pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #6b7280;
+    transition: all 0.4s ease;
+}
+
+body.light-on .pulse-dot {
+    background: #BCFEFE;
+    box-shadow: 0 0 12px #BCFEFE;
+}
+
+/* ================= CỘT PHẢI: AUTH CARD (BIẾN MẤT KHI CHƯA BẬT ĐÈN) ================= */
+.auth-card-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.auth-card {
+    position: relative;
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border-radius: 22px;
+    padding: 30px 34px 28px;
+    border: 1px solid var(--border-lit);
+    box-shadow:
+        -14px 0 48px rgba(45, 153, 174, 0.15),
+        0 28px 65px rgba(0, 0, 0, 0.75);
+    overflow: hidden;
+    transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.55s ease;
+}
+
+/* KHI CHƯA BẬT ĐÈN: Form biến mất hoàn toàn */
+body.light-off .auth-card {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(32px) scale(0.95);
+}
+
+/* KHI BẬT ĐÈN: Form hiện ra mượt mà */
+body.light-on .auth-card {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+}
+
+/* Header nhỏ "SECOND HOME • YOUR SPACE" */
+.card-eyebrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.eyebrow-text {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 2.4px;
+    color: var(--amber-primary);
+    text-transform: uppercase;
+}
+
+.eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber-primary);
+    box-shadow: 0 0 12px var(--amber-primary);
+}
+
+.card-header {
+    margin-bottom: 18px;
+}
+
+.card-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.4px;
+    margin-bottom: 5px;
+}
+
+.card-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* Thanh Tab Sign In / Sign Up gạch chân vàng */
+.auth-tabs {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    margin-bottom: 18px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    text-decoration: none;
+    padding: 0 4px 10px;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.25s ease;
+}
+
+.tab-btn:hover {
+    color: #e5e7eb;
+}
+
+.tab-btn.active {
+    color: #ffffff;
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--amber-primary);
+    box-shadow: 0 0 12px rgba(45, 153, 174, 0.75);
+}
+
+/* Thông báo Alert */
+.auth-alert {
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-alert[hidden] {
+    display: none !important;
+}
+
+.auth-alert.success {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+}
+
+.auth-alert.error {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+}
+
+.auth-alert.info {
+    background: rgba(45, 153, 174, 0.14);
+    border: 1px solid rgba(45, 153, 174, 0.4);
+    color: #BCFEFE;
+}
+
+/* ================= CÁC FORM TRONG THẺ (FONT LỚN RÕ RÀNG) ================= */
+.auth-form {
+    display: none;
+    animation: fadeForm 0.32s ease;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+@keyframes fadeForm {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: #e5e7eb;
+    margin-bottom: 9px;
+}
+
+.label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.label-row label {
+    margin-bottom: 0;
+}
+
+.forgot-link {
+    background: none;
+    border: none;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--amber-primary);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.forgot-link:hover {
+    color: var(--amber-bright);
+    text-decoration: underline;
+}
+
+.input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.input-box:focus-within {
+    border-color: var(--amber-primary);
+    box-shadow: 0 0 0 3.5px rgba(45, 153, 174, 0.16);
+}
+
+.input-icon {
+    padding-left: 16px;
+    color: var(--text-muted);
+    font-size: 1.02rem;
+    pointer-events: none;
+    transition: color 0.25s ease;
+}
+
+.input-box:focus-within .input-icon {
+    color: var(--amber-primary);
+}
+
+.input-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 14px 15px;
+}
+
+.input-box input::placeholder {
+    color: #575e6e;
+}
+
+.toggle-password {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 0 15px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: color 0.2s ease;
+}
+
+.toggle-password:hover {
+    color: var(--text-primary);
+}
+
+/* Checkbox Remember Me */
+.remember-row {
+    margin: 6px 0 22px;
+}
+
+.custom-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+}
+
+.custom-checkbox input {
+    display: none;
+}
+
+.checkmark {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: var(--bg-input);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.custom-checkbox input:checked + .checkmark {
+    background: var(--amber-primary);
+    border-color: var(--amber-primary);
+}
+
+.custom-checkbox input:checked + .checkmark::after {
+    content: '\f00c';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 0.72rem;
+    color: #111827;
+}
+
+/* Nút bấm chính */
+.primary-submit-btn {
+    width: 100%;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2D99AE 0%, #BCFEFE 100%);
+    color: #001C44;
+    font-family: inherit;
+    font-size: 1.04rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(45, 153, 174, 0.32);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.primary-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(45, 153, 174, 0.45);
+    filter: brightness(1.05);
+}
+
+.primary-submit-btn:active {
+    transform: translateY(0);
+}
+
+/* Đường kẻ OR CONTINUE WITH */
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 24px 0 18px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.divider span {
+    padding: 0 14px;
+}
+
+/* Nút Đăng nhập bằng Google */
+.social-grid {
+    display: flex;
+    gap: 12px;
+}
+
+.social-btn {
+    flex: 1;
+    padding: 13.5px 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.social-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(45, 153, 174, 0.38);
+    transform: translateY(-1px);
+}
+
+/* ================= CAPTCHA BOX (TRANG ĐĂNG KÝ) ================= */
+.captcha-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.captcha-input-box {
+    flex: 1;
+}
+
+.captcha-display-box {
+    display: flex;
+    align-items: center;
+    background: #14161c;
+    border: 1px solid rgba(45, 153, 174, 0.28);
+    border-radius: 12px;
+    padding: 3px 8px 3px 10px;
+    gap: 6px;
+}
+
+#captchaCanvas {
+    border-radius: 6px;
+    display: block;
+}
+
+.refresh-captcha-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    padding: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 6px;
+    transition: color 0.2s ease, transform 0.3s ease;
+}
+
+.refresh-captcha-btn:hover {
+    color: var(--amber-bright);
+    transform: rotate(90deg);
+}
+
+/* ================= GIAO DIỆN OTP & QUÊN MẬT KHẨU ================= */
+.otp-info-banner {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(45, 153, 174, 0.09);
+    border: 1px solid rgba(45, 153, 174, 0.26);
+    margin-bottom: 22px;
+}
+
+.otp-info-banner i {
+    font-size: 1.4rem;
+    color: var(--amber-bright);
+    margin-top: 2px;
+}
+
+.otp-info-banner p {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #d1d5db;
+}
+
+.otp-info-banner strong,
+.otp-info-banner span {
+    color: var(--amber-bright);
+    font-weight: 600;
+}
+
+.otp-inputs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.otp-digit {
+    width: 100%;
+    height: 54px;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--amber-bright);
+    background: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.otp-digit:focus {
+    border-color: var(--amber-primary);
+    box-shadow: 0 0 0 3.5px rgba(45, 153, 174, 0.22);
+}
+
+.back-action-row {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.text-back-btn {
+    background: none;
+    border: none;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.94rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s ease;
+}
+
+.text-back-btn:hover {
+    color: var(--amber-bright);
+}
+
+/* ================= HỘP THOẠI ĐĂNG NHẬP BẰNG GOOGLE (OAUTH 2.0 POPUP) ================= */
+.gg-oauth-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(10, 12, 18, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.gg-oauth-backdrop[hidden] {
+    display: none !important;
+}
+
+.gg-oauth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    color: #1f2937;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.48);
+    position: relative;
+    animation: fadeForm 0.25s ease;
+}
+
+.gg-oauth-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gg-oauth-close:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.gg-oauth-top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.gg-oauth-body {
+    padding: 26px 28px 24px;
+    text-align: center;
+}
+
+.gg-brand-logo-wrap {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 12px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid #e5e7eb;
+    padding: 4px;
+    background: #fff;
+}
+
+.gg-brand-logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.gg-oauth-body h3 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+.gg-oauth-sub {
+    font-size: 0.92rem;
+    color: #4b5563;
+    margin-bottom: 20px;
+}
+
+.gg-account-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.gg-account-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    background: transparent;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    width: 100%;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: background 0.18s ease;
+}
+
+.gg-account-item:hover {
+    background: #f8fafc;
+}
+
+.gg-acc-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.gg-acc-info {
+    flex: 1;
+    overflow: hidden;
+}
+
+.gg-acc-info strong {
+    display: block;
+    font-size: 0.92rem;
+    color: #111827;
+}
+
+.gg-acc-info span {
+    display: block;
+    font-size: 0.8rem;
+    color: #6b7280;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.gg-other-account-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 10px;
+    border: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: transparent;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+.gg-other-account-btn i {
+    font-size: 1.25rem;
+    color: #4b5563;
+    width: 38px;
+    text-align: center;
+}
+
+.gg-other-account-btn:hover {
+    background: #f8fafc;
+}
+
+.gg-custom-form {
+    margin-top: 16px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    text-align: left;
+}
+
+.gg-custom-form[hidden] {
+    display: none !important;
+}
+
+.gg-input-group {
+    margin-bottom: 12px;
+}
+
+.gg-input-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 5px;
+}
+
+.gg-input-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: #111827;
+    background: #ffffff;
+    outline: none;
+}
+
+.gg-input-group input:focus {
+    border-color: #2563eb;
+}
+
+.gg-confirm-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #1a73e8;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.gg-confirm-btn:hover {
+    background: #1557b0;
+}
+
+.gg-privacy-note {
+    margin-top: 16px;
+    font-size: 0.76rem;
+    color: #6b7280;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1024px) {
+    .scene-stage {
+        grid-template-columns: 1fr;
+        max-width: 540px;
+        gap: 28px;
+        padding-top: 76px;
+    }
+
+    .house-figure {
+        width: 320px;
+    }
+
+    .pull-cord-container {
+        top: 130px;
+        right: 28px;
+    }
+
+    .house-light-beam {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .auth-card {
+        padding: 30px 22px;
+    }
+
+    .card-title {
+        font-size: 2.15rem;
+    }
+
+    .form-row-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+/* ================= THANH ĐO ĐỘ MẠNH MẬT KHẨU (5 TIÊU CHÍ) ================= */
+.pwd-strength-box {
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(12, 87, 118, 0.14);
+    border: 1px solid rgba(188, 254, 254, 0.16);
+}
+.pwd-strength-bar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+.pwd-strength-segments {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+}
+.pwd-seg {
+    height: 4px;
+    flex: 1;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    transition: background 0.2s ease;
+}
+.pwd-strength-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+.pwd-rules-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+}
+.pwd-rule-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    color: rgba(226, 232, 240, 0.72);
+    transition: color 0.18s ease;
+}
+.pwd-rule-item i {
+    font-size: 0.72rem;
+    color: rgba(148, 163, 184, 0.65);
+}
+.pwd-rule-item.is-ok {
+    color: #4ade80;
+    font-weight: 600;
+}
+.pwd-rule-item.is-ok i {
+    color: #4ade80;
+}
+
+/* ==========================================================================
+   CHẾ ĐỘ SÁNG BAN NGÀY (DAYLIGHT MODE — SÁNG SẠCH, RÕ NÉT KHI IN BÁO CÁO)
+   Bật khi có class `body.auth-day-mode` (đồng bộ với nút Sáng/Tối toàn web)
+   ========================================================================== */
+.top-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.theme-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.25s ease;
+}
+
+.theme-toggle-pill:hover {
+    color: var(--amber-bright);
+    border-color: rgba(45, 153, 174, 0.45);
+}
+
+body.auth-day-mode {
+    background: linear-gradient(135deg, #E6F4F9 0%, #F4FAFC 50%, #FFFFFF 100%);
+    color: #001C44;
+    --text-primary: #001C44;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --bg-card: #FFFFFF;
+    --bg-input: #F8FAFC;
+    --border-lit: #CBE0EA;
+}
+
+body.auth-day-mode .ambient-glow {
+    background:
+        radial-gradient(circle at 28% 50%, rgba(45, 153, 174, 0.16) 0%, rgba(188, 254, 254, 0.22) 32%, transparent 68%),
+        radial-gradient(circle at 75% 24%, rgba(248, 218, 208, 0.35) 0%, transparent 52%);
+}
+
+body.auth-day-mode .warm-particle {
+    background: radial-gradient(circle, rgba(45, 153, 174, 0.55) 0%, rgba(45, 153, 174, 0) 70%);
+}
+
+body.auth-day-mode .brand-name {
+    color: #001C44;
+}
+
+body.auth-day-mode .brand-name span {
+    color: #0C5776;
+}
+
+body.auth-day-mode .brand-logo {
+    border-color: rgba(12, 87, 118, 0.28);
+    box-shadow: 0 4px 12px rgba(0, 28, 68, 0.1);
+}
+
+body.auth-day-mode .sound-hint,
+body.auth-day-mode .theme-toggle-pill {
+    background: #FFFFFF;
+    color: #0C5776;
+    border: 1.5px solid #CBE0EA;
+    box-shadow: 0 4px 12px rgba(0, 28, 68, 0.06);
+}
+
+body.auth-day-mode .sound-hint:hover,
+body.auth-day-mode .theme-toggle-pill:hover {
+    background: #F0F9FC;
+    color: #001C44;
+    border-color: #2D99AE;
+}
+
+/* Căn nhà SecondHome tông ban ngày rõ nét (kể cả khi in trắng đen) */
+body.auth-day-mode .house-light-beam {
+    background: linear-gradient(90deg, rgba(45, 153, 174, 0.12) 0%, rgba(188, 254, 254, 0.16) 50%, transparent 100%);
+}
+
+body.auth-day-mode .ground-shadow {
+    fill: rgba(0, 28, 68, 0.12);
+}
+
+body.auth-day-mode.light-on .ground-warm-reflection {
+    fill: rgba(45, 153, 174, 0.18);
+}
+
+body.auth-day-mode .house-body {
+    fill: #E6F2F7;
+    stroke: #0C5776;
+    stroke-width: 2;
+}
+
+body.auth-day-mode.light-on .house-body {
+    fill: #FFFFFF;
+    stroke: #0C5776;
+    stroke-width: 2.2;
+}
+
+body.auth-day-mode .house-roof {
+    fill: #0C5776;
+    stroke: #001C44;
+}
+
+body.auth-day-mode.light-on .roof-trim-glow {
+    stroke: #2D99AE;
+    filter: drop-shadow(0 0 6px rgba(45, 153, 174, 0.45));
+}
+
+body.auth-day-mode .window-frame {
+    fill: #0C5776;
+    stroke: #001C44;
+}
+
+body.auth-day-mode .window-glass {
+    fill: #C7E3EE;
+}
+
+body.auth-day-mode.light-on .window-glass {
+    fill: #FEF3C7;
+    filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.45));
+}
+
+body.auth-day-mode .window-bars {
+    stroke: #0C5776;
+}
+
+body.auth-day-mode .door-panel {
+    fill: #0C5776;
+}
+
+body.auth-day-mode.light-on .door-panel {
+    fill: #2D99AE;
+}
+
+body.auth-day-mode .porch-bulb {
+    fill: #94A3B8;
+}
+
+body.auth-day-mode.light-on .porch-bulb {
+    fill: #F59E0B;
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.8));
+}
+
+body.auth-day-mode .chimney rect {
+    fill: #334155;
+    stroke: #001C44;
+}
+
+body.auth-day-mode .smoke-puff {
+    background: radial-gradient(circle, rgba(148, 163, 184, 0.42) 0%, rgba(255, 255, 255, 0) 72%);
+}
+
+body.auth-day-mode .cord-line {
+    background: linear-gradient(to bottom, #64748B, #0C5776);
+}
+
+body.auth-day-mode .cord-knob {
+    background: radial-gradient(circle at 35% 30%, #FEF3C7, #F59E0B);
+    border-color: #0C5776;
+    color: #001C44;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+}
+
+body.auth-day-mode .status-pill {
+    background: #FFFFFF;
+    border: 1.5px solid #CBE0EA;
+    color: #334155;
+    box-shadow: 0 6px 18px rgba(0, 28, 68, 0.07);
+}
+
+body.auth-day-mode.light-on .status-pill {
+    background: #FFFFFF;
+    border-color: #2D99AE;
+    color: #001C44;
+    font-weight: 600;
+}
+
+body.auth-day-mode.light-on .pulse-dot {
+    background: #059669;
+    box-shadow: 0 0 10px rgba(5, 150, 105, 0.55);
+}
+
+/* Thẻ Form nền trắng sắc nét tuyệt đối */
+body.auth-day-mode .auth-card {
+    background: #FFFFFF;
+    border: 1.5px solid #CBE0EA;
+    box-shadow:
+        0 18px 46px rgba(0, 28, 68, 0.10),
+        0 4px 12px rgba(12, 87, 118, 0.06);
+}
+
+body.auth-day-mode .eyebrow-text {
+    color: #0C5776;
+}
+
+body.auth-day-mode .eyebrow-dot {
+    background: #2D99AE;
+    box-shadow: 0 0 8px rgba(45, 153, 174, 0.5);
+}
+
+body.auth-day-mode .card-title {
+    color: #001C44;
+}
+
+body.auth-day-mode .card-subtitle {
+    color: #475569;
+}
+
+body.auth-day-mode .auth-tabs {
+    border-bottom-color: #E2E8F0;
+}
+
+body.auth-day-mode .tab-btn {
+    color: #64748B;
+}
+
+body.auth-day-mode .tab-btn:hover {
+    color: #0C5776;
+}
+
+body.auth-day-mode .tab-btn.active {
+    color: #001C44;
+}
+
+body.auth-day-mode .tab-btn.active::after {
+    background: #0C5776;
+    box-shadow: none;
+}
+
+body.auth-day-mode .form-group label {
+    color: #0F172A;
+    font-weight: 600;
+}
+
+body.auth-day-mode .forgot-link {
+    color: #0C5776;
+}
+
+body.auth-day-mode .forgot-link:hover {
+    color: #001C44;
+}
+
+body.auth-day-mode .input-box {
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+}
+
+body.auth-day-mode .input-box:focus-within {
+    background: #FFFFFF;
+    border-color: #0C5776;
+    box-shadow: 0 0 0 3.5px rgba(12, 87, 118, 0.12);
+}
+
+body.auth-day-mode .input-icon {
+    color: #64748B;
+}
+
+body.auth-day-mode .input-box:focus-within .input-icon {
+    color: #0C5776;
+}
+
+body.auth-day-mode .input-box input {
+    color: #0F172A;
+}
+
+body.auth-day-mode .input-box input::placeholder {
+    color: #94A3B8;
+}
+
+body.auth-day-mode .toggle-password {
+    color: #64748B;
+}
+
+body.auth-day-mode .toggle-password:hover {
+    color: #001C44;
+}
+
+body.auth-day-mode .custom-checkbox {
+    color: #334155;
+}
+
+body.auth-day-mode .checkmark {
+    background: #FFFFFF;
+    border-color: #94A3B8;
+}
+
+body.auth-day-mode .custom-checkbox input:checked + .checkmark {
+    background: #0C5776;
+    border-color: #0C5776;
+}
+
+body.auth-day-mode .custom-checkbox input:checked + .checkmark::after {
+    color: #FFFFFF;
+}
+
+body.auth-day-mode .primary-submit-btn {
+    background: linear-gradient(135deg, #001C44 0%, #0C5776 62%, #2D99AE 100%);
+    color: #FFFFFF;
+    box-shadow: 0 10px 24px rgba(0, 28, 68, 0.22);
+}
+
+body.auth-day-mode .primary-submit-btn:hover {
+    box-shadow: 0 14px 28px rgba(12, 87, 118, 0.3);
+}
+
+body.auth-day-mode .divider {
+    color: #64748B;
+}
+
+body.auth-day-mode .divider::before,
+body.auth-day-mode .divider::after {
+    background: #E2E8F0;
+}
+
+body.auth-day-mode .social-btn {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    color: #0F172A;
+    font-weight: 600;
+}
+
+body.auth-day-mode .social-btn:hover {
+    background: #F8FAFC;
+    border-color: #0C5776;
+}
+
+body.auth-day-mode .captcha-display-box {
+    background: #F1F5F9;
+    border: 1.5px solid #CBD5E1;
+}
+
+body.auth-day-mode .refresh-captcha-btn {
+    color: #0C5776;
+}
+
+body.auth-day-mode .otp-info-banner {
+    background: #F0F9FC;
+    border-color: #BAE6FD;
+}
+
+body.auth-day-mode .otp-info-banner i,
+body.auth-day-mode .otp-info-banner strong,
+body.auth-day-mode .otp-info-banner span {
+    color: #0C5776;
+}
+
+body.auth-day-mode .otp-info-banner p {
+    color: #334155;
+}
+
+body.auth-day-mode .otp-digit {
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    color: #001C44;
+}
+
+body.auth-day-mode .text-back-btn {
+    color: #475569;
+}
+
+body.auth-day-mode .text-back-btn:hover {
+    color: #0C5776;
+}
+
+body.auth-day-mode .auth-alert.success {
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #065F46;
+}
+
+body.auth-day-mode .auth-alert.error {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #B91C1C;
+}
+
+body.auth-day-mode .auth-alert.info {
+    background: #F0F9FC;
+    border-color: #BAE6FD;
+    color: #0C5776;
+}
+
+body.auth-day-mode .pwd-strength-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+}
+
+body.auth-day-mode .pwd-seg {
+    background: #E2E8F0;
+}
+
+body.auth-day-mode .pwd-rule-item {
+    color: #475569;
+}
+
+body.auth-day-mode .pwd-rule-item.is-ok,
+body.auth-day-mode .pwd-rule-item.is-ok i {
+    color: #059669;
+}

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>SecondHome - Đăng Nhập Hệ Thống</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom Auth CSS -->
+    <link rel="stylesheet" href="../../assets/css/auth.css?v=20261220daylight">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body class="light-off">
+
+    <!-- Hiệu ứng ánh sáng nền lan tỏa khi bật đèn căn nhà -->
+    <div class="ambient-glow" id="ambientGlow"></div>
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <!-- Thanh trạng thái / điều khiển nhanh góc trên -->
+    <header class="top-bar">
+        <a href="../home/index.html" class="brand-badge" style="text-decoration:none;" title="Quay về Trang chủ SecondHome">
+            <img src="../../../../img/logo.jpg" alt="SecondHome Logo" class="brand-logo" onerror="this.style.display='none'">
+            <span class="brand-name">Second<span>Home</span></span>
+        </a>
+        <div class="sound-hint" id="soundToggle" title="Bật/tắt âm thanh hiệu ứng">
+            <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+            <span>Âm thanh: Bật</span>
+        </div>
+    </header>
+
+    <!-- Khung chính chia 2 cột: Căn nhà (Trái) & Form Đăng nhập (Phải) -->
+    <main class="scene-stage">
+
+        <!-- CỘT TRÁI: CĂN NHÀ SECOND HOME & DÂY KÉO CÔNG TẮC -->
+        <section class="house-wrapper" id="houseWrapper">
+            <div class="house-light-beam"></div>
+
+            <div class="house-figure" id="houseFigure" role="button" tabindex="0" aria-label="Bật hoặc tắt đèn căn nhà">
+                <div class="chimney-smoke">
+                    <span class="smoke-puff s1"></span>
+                    <span class="smoke-puff s2"></span>
+                    <span class="smoke-puff s3"></span>
+                </div>
+                <svg viewBox="0 0 380 390" class="house-svg" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="windowWarmGlow" cx="50%" cy="50%" r="60%">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="45%" stop-color="#BCFEFE" />
+                            <stop offset="100%" stop-color="#2D99AE" />
+                        </radialGradient>
+                        <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#0C355E" />
+                            <stop offset="100%" stop-color="#001638" />
+                        </linearGradient>
+                        <linearGradient id="wallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#072852" />
+                            <stop offset="100%" stop-color="#001536" />
+                        </linearGradient>
+                        <linearGradient id="wallLitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0E446E" />
+                            <stop offset="100%" stop-color="#04234A" />
+                        </linearGradient>
+                        <radialGradient id="porchLightHalo" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="rgba(188, 254, 254, 0.9)" />
+                            <stop offset="50%" stop-color="rgba(45, 153, 174, 0.42)" />
+                            <stop offset="100%" stop-color="rgba(45, 153, 174, 0)" />
+                        </radialGradient>
+                    </defs>
+
+                    <ellipse cx="185" cy="340" rx="145" ry="18" class="ground-shadow" />
+                    <ellipse cx="185" cy="340" rx="135" ry="15" class="ground-warm-reflection" />
+
+                    <g class="chimney">
+                        <rect x="255" y="58" width="28" height="65" rx="3" fill="#23262f" stroke="#363a47" stroke-width="1.5" />
+                        <rect x="250" y="52" width="38" height="9" rx="3" fill="#2e323d" />
+                    </g>
+
+                    <path d="M75 135 L185 48 L295 135 L295 328 L75 328 Z" class="house-body" />
+                    <rect x="75" y="218" width="220" height="6" fill="#17191f" opacity="0.7" />
+
+                    <path d="M48 145 L185 35 L322 145 L306 156 L185 58 L64 156 Z" fill="url(#roofGrad)" stroke="#434857" stroke-width="1.5" class="house-roof" />
+                    <path d="M64 156 L185 58 L306 156" fill="none" class="roof-trim-glow" stroke-width="2.5" />
+
+                    <!-- Cửa sổ áp mái -->
+                    <g class="window-group attic-window">
+                        <circle cx="185" cy="105" r="21" class="window-frame" />
+                        <circle cx="185" cy="105" r="17" class="window-glass" />
+                        <line x1="185" y1="88" x2="185" y2="122" class="window-bars" />
+                        <line x1="168" y1="105" x2="202" y2="105" class="window-bars" />
+                    </g>
+
+                    <!-- Cửa sổ tầng 2 trái -->
+                    <g class="window-group upper-left-window">
+                        <rect x="102" y="152" width="62" height="48" rx="6" class="window-frame" />
+                        <rect x="107" y="157" width="52" height="38" rx="4" class="window-glass" />
+                        <line x1="133" y1="157" x2="133" y2="195" class="window-bars" />
+                        <line x1="107" y1="176" x2="159" y2="176" class="window-bars" />
+                        <rect x="98" y="198" width="70" height="6" rx="2" fill="#2e323e" />
+                    </g>
+
+                    <!-- Cửa sổ tầng 2 phải -->
+                    <g class="window-group upper-right-window">
+                        <rect x="206" y="152" width="62" height="48" rx="6" class="window-frame" />
+                        <rect x="211" y="157" width="52" height="38" rx="4" class="window-glass" />
+                        <line x1="237" y1="157" x2="237" y2="195" class="window-bars" />
+                        <line x1="211" y1="176" x2="263" y2="176" class="window-bars" />
+                        <rect x="202" y="198" width="70" height="6" rx="2" fill="#2e323e" />
+                    </g>
+
+                    <!-- Cửa sổ tầng 1 trái -->
+                    <g class="window-group lower-left-window">
+                        <rect x="100" y="242" width="68" height="54" rx="6" class="window-frame" />
+                        <rect x="105" y="247" width="58" height="44" rx="4" class="window-glass" />
+                        <line x1="134" y1="247" x2="134" y2="291" class="window-bars" />
+                        <line x1="105" y1="269" x2="163" y2="269" class="window-bars" />
+                        <rect x="96" y="295" width="76" height="7" rx="3" fill="#323644" />
+                    </g>
+
+                    <!-- Cửa chính + Đèn hiên -->
+                    <g class="front-door-group">
+                        <path d="M196 236 L276 236 L282 246 L190 246 Z" fill="#2b2f3a" stroke="#3d4352" stroke-width="1" />
+                        <rect x="208" y="246" width="56" height="82" rx="4" fill="#1e2028" stroke="#373c4b" stroke-width="2" />
+                        <rect x="213" y="251" width="46" height="77" rx="2" class="door-panel" />
+                        <rect x="221" y="259" width="30" height="28" rx="3" class="window-glass door-glass" />
+                        <line x1="236" y1="259" x2="236" y2="287" class="window-bars" />
+                        <line x1="221" y1="273" x2="251" y2="273" class="window-bars" />
+                        <circle cx="251" cy="296" r="3.2" fill="#F8DAD0" />
+
+                        <circle cx="236" cy="230" r="38" fill="url(#porchLightHalo)" class="porch-halo" />
+                        <path d="M230 227 L242 227 L246 235 L226 235 Z" fill="#383d4c" />
+                        <circle cx="236" cy="236" r="5.5" class="porch-bulb" />
+                    </g>
+
+                    <path d="M62 328 Q65 308 82 313 Q92 302 106 315 Q116 312 120 328 Z" fill="#1b2420" class="bush-shape" />
+                    <path d="M275 328 Q282 310 296 315 Q310 306 318 328 Z" fill="#1b2420" class="bush-shape" />
+
+                    <rect x="198" y="326" width="76" height="6" rx="2" fill="#323643" />
+                    <rect x="54" y="328" width="262" height="10" rx="5" fill="#252830" stroke="#393e4c" stroke-width="1" />
+                </svg>
+
+                <!-- Dây kéo bật đèn nhà -->
+                <div class="pull-cord-container" id="pullCord" title="Kéo dây để Bật / Tắt đèn căn nhà">
+                    <div class="cord-line" id="cordLine"></div>
+                    <div class="cord-knob" id="cordKnob">
+                        <i class="fa-solid fa-power-off"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="house-caption">
+                <div class="status-pill" id="houseStatusPill">
+                    <span class="pulse-dot"></span>
+                    <span id="houseStatusText">Đèn nhà đang tắt • Kéo dây hoặc chạm vào nhà để mở cửa</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI: CHỈ HIỂN THỊ KHI ĐÃ BẬT ĐÈN CĂN NHÀ -->
+        <section class="auth-card-wrapper">
+            <div class="auth-card" id="authCard">
+
+                <div class="card-eyebrow">
+                    <span class="eyebrow-text">SECOND HOME • YOUR SPACE</span>
+                    <span class="eyebrow-dot"></span>
+                </div>
+
+                <div class="card-header">
+                    <h1 class="card-title" id="cardTitle">Welcome</h1>
+                    <p class="card-subtitle" id="cardSubtitle">Đăng nhập để tiếp tục quản lý & tìm kiếm phòng trọ</p>
+                </div>
+
+                <!-- Thanh điều hướng giữa trang Đăng nhập và trang Đăng ký riêng -->
+                <div class="auth-tabs" id="authTabs">
+                    <a href="login.html?lit=1&v=2" class="tab-btn active">Đăng nhập</a>
+                    <a href="register.html?lit=1&v=2" class="tab-btn">Đăng ký</a>
+                </div>
+
+                <!-- Thông báo trạng thái -->
+                <div class="auth-alert" id="authAlert" hidden></div>
+
+                <!-- FORM ĐĂNG NHẬP -->
+                <form class="auth-form active" id="signinForm" novalidate>
+                    <div class="form-group">
+                        <label for="loginIdentifier">Tên đăng nhập hoặc Email</label>
+                        <div class="input-box">
+                            <i class="fa-regular fa-user input-icon"></i>
+                            <input type="text" id="loginIdentifier" name="identifier" placeholder="Nhập username hoặc email của bạn" required autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="loginPassword">Mật khẩu</label>
+                            <a href="forgot-password.html?lit=1" class="forgot-link">Quên mật khẩu?</a>
+                        </div>
+                        <div class="input-box">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <input type="password" id="loginPassword" name="password" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+                            <button type="button" class="toggle-password" data-target="loginPassword" aria-label="Hiện/ẩn mật khẩu">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="remember-row">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" id="rememberMe" checked>
+                            <span class="checkmark"></span>
+                            <span class="checkbox-text">Ghi nhớ phiên đăng nhập (5 phút)</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="primary-submit-btn">
+                        <span>Đăng Nhập</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <div class="divider">
+                        <span>HOẶC TIẾP TỤC VỚI</span>
+                    </div>
+
+                    <div class="social-grid">
+                        <button type="button" class="social-btn google-btn" id="googleLoginBtn" title="Đăng nhập nhanh bằng tài khoản Google">
+                            <svg class="google-svg" viewBox="0 0 24 24" width="20" height="20">
+                                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                                <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/>
+                                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+                            </svg>
+                            <span>Đăng nhập bằng Google</span>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="../../assets/js/auth.js?v=20261220daylight"></script>
+</body>
+</html>

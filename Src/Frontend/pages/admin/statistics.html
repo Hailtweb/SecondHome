@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecondHome Admin - Thống Kê & Báo Cáo Tổng Quan</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Base Admin CSS, Statistics CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/admin.css?v=20261203t2">
+    <link rel="stylesheet" href="../../assets/css/statistics.css?v=20261220chartfix">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261207hdr">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body>
+
+    <!-- ================= ADMIN HEADER ================= -->
+    <header class="admin-header">
+        <div class="admin-header-inner">
+            <a href="index.html" class="admin-brand">
+                <img src="../../../../img/logo.jpg" alt="SecondHome Logo" class="admin-logo">
+                <div class="admin-brand-text">
+                    <span class="title">Second<span>Home</span> <small>ADMIN</small></span>
+                    <span class="subtitle">Trung Tâm Quản Trị & Kiểm Duyệt Hệ Thống</span>
+                </div>
+            </a>
+
+            <nav class="admin-top-nav">
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-table-columns"></i> Tổng quan</a>
+                <a href="approve-motel.html" class="nav-link">
+                    <i class="fa-solid fa-building-circle-check"></i> Duyệt trọ
+                    <span class="pending-counter" id="headerPendingMotelCount">0</span>
+                </a>
+                <a href="payouts.html" class="nav-link">
+                    <i class="fa-solid fa-money-bill-transfer"></i> Chi trả
+                </a>
+                <a href="statistics.html" class="nav-link active">
+                    <i class="fa-solid fa-chart-pie"></i> Thống kê
+                </a>
+                <a href="manage-users.html" class="nav-link">
+                    <i class="fa-solid fa-users-gear"></i> Tài khoản
+                </a>
+                <a href="audit-log.html" class="nav-link">
+                    <i class="fa-solid fa-clipboard-list"></i> Lưu vết
+                </a>
+                <a href="backup-system.html" class="nav-link">
+                    <i class="fa-solid fa-database"></i> Sao lưu
+                </a>
+            </nav>
+
+            <div class="admin-header-right">
+                <a href="../home/index.html" class="btn-switch-client">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem Trang Khách
+                </a>
+
+                <div class="admin-profile-badge">
+                    <div class="admin-avatar">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="admin-info">
+                        <span class="hello">Hello, <strong id="adminNameText">Quản trị viên</strong></span>
+                        <span class="role">Role: Admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN: THỐNG KÊ VÀ BÁO CÁO TỔNG QUAN ================= -->
+    <main class="admin-main">
+        <div class="admin-container">
+
+            <!-- Thanh tiêu đề & Bộ công cụ lọc kỳ báo cáo / Chế độ xem thử biểu đồ -->
+            <div class="stats-top-header">
+                <div>
+                    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Quay lại Trang chủ Admin</a>
+                    <h1 class="page-title">Thống Kê & Báo Cáo Tổng Quan Hệ Thống</h1>
+                    <p class="page-desc">
+                        Dashboard trực quan tổng hợp dữ liệu từ các bảng <code>user</code>, <code>motel</code>, <code>room</code>, <code>contract</code>, <code>invoice</code>, <code>ticket</code> và <code>review</code>.
+                    </p>
+                </div>
+
+                <div class="stats-toolbar">
+                    <!-- Bộ chọn Kỳ báo cáo động: Xem theo Tháng / Quý / Năm / Toàn thời gian (Tự động theo năm hiện tại) -->
+                    <div class="filter-period-group">
+                        <div class="filter-period-box">
+                            <label for="periodModeSelect"><i class="fa-regular fa-calendar-days"></i> Xem theo:</label>
+                            <select id="periodModeSelect">
+                                <option value="month" selected>Theo Tháng</option>
+                                <option value="quarter">Theo Quý</option>
+                                <option value="year">Theo Năm</option>
+                                <option value="all">Toàn thời gian</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-period-box" id="monthPickerBox">
+                            <label for="periodMonthSelect">Tháng:</label>
+                            <select id="periodMonthSelect"></select>
+                        </div>
+
+                        <div class="filter-period-box" id="quarterPickerBox" hidden>
+                            <label for="periodQuarterSelect">Quý:</label>
+                            <select id="periodQuarterSelect">
+                                <option value="1">Quý 1 (Th01 - Th03)</option>
+                                <option value="2">Quý 2 (Th04 - Th06)</option>
+                                <option value="3">Quý 3 (Th07 - Th09)</option>
+                                <option value="4">Quý 4 (Th10 - Th12)</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-period-box" id="yearPickerBox">
+                            <label for="periodYearSelect">Năm:</label>
+                            <input
+                                type="number"
+                                id="periodYearSelect"
+                                min="2000"
+                                max="2100"
+                                step="1"
+                                title="Nhập hoặc bấm mũi tên tăng/giảm để chọn bất kỳ năm nào"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Nút Làm mới số liệu từ MySQL -->
+                    <button type="button" class="btn-toggle-demo" id="refreshStatsBtn" title="Tải lại số liệu thống kê mới nhất từ cơ sở dữ liệu MySQL">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Làm mới số liệu</span>
+                    </button>
+
+                    <!-- Nút Xuất báo cáo / In PDF -->
+                    <button type="button" class="btn-export-report" id="exportReportBtn">
+                        <i class="fa-solid fa-file-arrow-down"></i> Xuất Báo Cáo
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= 4 THẺ KPI TRỌNG TÂM (BÁM SÁT ĐẶC TẢ MỤC 4.2) ================= -->
+            <section class="kpi-cards-grid">
+
+                <!-- KPI 1: Tổng số người dùng & Người dùng mới (Bảng user + role) -->
+                <article class="kpi-card">
+                    <div class="kpi-card-top">
+                        <div>
+                            <span class="kpi-label">Người dùng hệ thống (<code>user</code>)</span>
+                            <h2 class="kpi-value" id="kpiTotalUsers">0</h2>
+                        </div>
+                        <div class="kpi-icon blue">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-breakdown">
+                        <span class="pill-item"><strong id="kpiLandlordCount">0</strong> Chủ trọ</span>
+                        <span class="pill-item"><strong id="kpiTenantCount">0</strong> Khách thuê</span>
+                        <span class="pill-item warn"><strong id="kpiPendingUsers">0</strong> Chờ duyệt</span>
+                    </div>
+                </article>
+
+                <!-- KPI 2: Số lượng phòng đang cho thuê / Tổng số phòng (Bảng room) -->
+                <article class="kpi-card">
+                    <div class="kpi-card-top">
+                        <div>
+                            <span class="kpi-label">Phòng đang cho thuê (<code>room</code>)</span>
+                            <h2 class="kpi-value"><span id="kpiRentedRooms">0</span> <small>/ <span id="kpiTotalRooms">0</span> phòng</small></h2>
+                        </div>
+                        <div class="kpi-icon maroon">
+                            <i class="fa-solid fa-door-closed"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-breakdown">
+                        <span class="pill-item ok"><strong id="kpiAvailableRooms">0</strong> Còn trống</span>
+                        <span class="pill-item warn"><strong id="kpiMaintenanceRooms">0</strong> Đang bảo trì</span>
+                    </div>
+                </article>
+
+                <!-- KPI 3: Tỷ lệ lấp đầy toàn hệ thống (Occupancy Rate) -->
+                <article class="kpi-card">
+                    <div class="kpi-card-top">
+                        <div>
+                            <span class="kpi-label">Tỷ lệ lấp đầy phòng trọ</span>
+                            <h2 class="kpi-value" id="kpiOccupancyRate">0%</h2>
+                        </div>
+                        <div class="kpi-icon green">
+                            <i class="fa-solid fa-chart-Simple"></i>
+                            <i class="fa-solid fa-percent"></i>
+                        </div>
+                    </div>
+                    <div class="occupancy-progress-wrap">
+                        <div class="occupancy-progress-bar">
+                            <div class="occupancy-progress-fill" id="kpiOccupancyBar" style="width: 0%;"></div>
+                        </div>
+                        <span class="occupancy-sub" id="kpiOccupancySub">Tính trên tổng số phòng đang hoạt động (<code>deletedAt IS NULL</code>)</span>
+                    </div>
+                </article>
+
+                <!-- KPI 4: Giao dịch hóa đơn theo kỳ báo cáo (Bảng invoice) -->
+                <article class="kpi-card">
+                    <div class="kpi-card-top">
+                        <div>
+                            <span class="kpi-label" id="kpiInvoicePeriodLabel">Giao dịch hóa đơn kỳ chọn</span>
+                            <h2 class="kpi-value" id="kpiMonthlyInvoices">0 <small>hóa đơn</small></h2>
+                        </div>
+                        <div class="kpi-icon amber">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-breakdown">
+                        <span class="pill-item ok"><strong id="kpiPaidInvoices">0</strong> Đã thu</span>
+                        <span class="pill-item err"><strong id="kpiUnpaidInvoices">0</strong> Chưa thu</span>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- ================= HÀNG BIỂU ĐỒ 1: XU HƯỚNG TĂNG TRƯỞNG & TỶ LỆ LẤP ĐẦY PHÒNG ================= -->
+            <section class="charts-row-main">
+
+                <!-- Biểu đồ 1: Tăng trưởng Người dùng mới & Giao dịch hóa đơn theo tháng -->
+                <div class="chart-card wide">
+                    <div class="chart-card-header">
+                        <div>
+                            <h3><i class="fa-solid fa-chart-line"></i> Biểu Đồ Người Dùng Mới & Giao Dịch Hóa Đơn</h3>
+                            <p>Thống kê số lượng tài khoản ghi nhận và số hóa đơn phát sinh theo kỳ đang chọn</p>
+                        </div>
+                        <span class="chart-tag" id="growthChartTag">6 tháng gần nhất</span>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="growthChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ 2: Cơ cấu trạng thái phòng & Tỷ lệ lấp đầy (Bảng room.status) -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <h3><i class="fa-solid fa-chart-pie"></i> Tỷ Lệ Lấp Đầy & Trạng Thái Phòng</h3>
+                            <p>Phân bổ theo cột <code>room.status</code></p>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap doughnut-wrap">
+                        <canvas id="occupancyDoughnutCanvas"></canvas>
+                    </div>
+                    <div class="chart-legend-custom">
+                        <div class="leg-item"><span class="dot rented"></span> Đã thuê (<strong id="legRented">0</strong>)</div>
+                        <div class="leg-item"><span class="dot available"></span> Còn trống (<strong id="legAvailable">0</strong>)</div>
+                        <div class="leg-item"><span class="dot maintenance"></span> Bảo trì (<strong id="legMaintenance">0</strong>)</div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ================= HÀNG BIỂU ĐỒ 2: DOANH THU HÓA ĐƠN & TRẠNG THÁI KHU TRỌ ================= -->
+            <section class="charts-row-secondary">
+
+                <!-- Biểu đồ 3: Doanh thu Hóa đơn Điện - Nước - Tiền phòng (Bảng invoice) -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <h3><i class="fa-solid fa-coins"></i> Giá Trị Giao Dịch Hóa Đơn (<code>invoice.totalAmount</code>)</h3>
+                            <p>So sánh tổng tiền hóa đơn <strong>Đã thanh toán (Paid)</strong> và <strong>Chưa thanh toán (Unpaid)</strong></p>
+                        </div>
+                        <div class="revenue-total-pill">
+                            Tổng thu: <strong id="totalRevenueValue">0 đ</strong>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="invoiceRevenueCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ 4: Trạng thái Kiểm duyệt Khu trọ (Bảng motel.approvalStatus) -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <h3><i class="fa-solid fa-building-shield"></i> Thống Kê Kiểm Duyệt Khu Trọ (<code>motel.approvalStatus</code>)</h3>
+                            <p>Tỷ lệ khu trọ Chờ duyệt (<code>pending</code>), Đã duyệt (<code>approved</code>) và Từ chối (<code>rejected</code>)</p>
+                        </div>
+                        <a href="approve-motel.html" class="link-mini">Đi tới Duyệt khu trọ <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="motelStatusCanvas"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ================= BẢNG TỔNG HỢP CHI TIẾT THEO CẤU TRÚC CSDL ================= -->
+            <section class="report-tables-grid">
+
+                <!-- Bảng 1: Chi tiết trạng thái Khu trọ & Phòng trọ trên hệ thống -->
+                <div class="report-table-card">
+                    <div class="table-card-header">
+                        <h3><i class="fa-solid fa-building"></i> Báo Cáo Các Khu Trọ Trong Hệ Thống (Bảng <code>motel</code>)</h3>
+                        <span class="table-count-badge" id="motelTableCount">0 khu trọ</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-report-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Tên khu trọ (<code>motelName</code>)</th>
+                                    <th>Địa chỉ</th>
+                                    <th>Giá tham khảo</th>
+                                    <th>Tệp (<code>media</code>)</th>
+                                    <th>Trạng thái (<code>approvalStatus</code>)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportMotelTableBody">
+                                <!-- Render bằng JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Bảng 2: Chỉ số vận hành phụ trợ (Hợp đồng, Sự cố Ticket, Đánh giá 5 sao) -->
+                <div class="report-side-summary">
+                    <h3><i class="fa-solid fa-sliders"></i> Chỉ Số Vận Hành Khác Trong CSDL</h3>
+                    <p class="side-desc">Tổng hợp từ các bảng <code>contract</code>, <code>ticket</code>, <code>review</code> và <code>searchalert</code>.</p>
+
+                    <div class="op-metrics-list">
+                        <div class="op-metric-item">
+                            <div class="op-icon"><i class="fa-solid fa-file-signature"></i></div>
+                            <div class="op-info">
+                                <span class="op-name">Hợp đồng điện tử (<code>contract</code>)</span>
+                                <span class="op-sub">Đang hiệu lực / Chờ ký OTP</span>
+                            </div>
+                            <strong class="op-val" id="opContractCount">0</strong>
+                        </div>
+
+                        <div class="op-metric-item">
+                            <div class="op-icon warn"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                            <div class="op-info">
+                                <span class="op-name">Phiếu báo hỏng thiết bị (<code>ticket</code>)</span>
+                                <span class="op-sub">Sự cố đang mở cần xử lý</span>
+                            </div>
+                            <strong class="op-val" id="opTicketCount">0</strong>
+                        </div>
+
+                        <div class="op-metric-item">
+                            <div class="op-icon star"><i class="fa-solid fa-star"></i></div>
+                            <div class="op-info">
+                                <span class="op-name">Đánh giá chất lượng (<code>review</code>)</span>
+                                <span class="op-sub">Điểm trung bình toàn chuỗi (1-5 sao)</span>
+                            </div>
+                            <strong class="op-val" id="opAvgRating">0.0 ★</strong>
+                        </div>
+
+                        <div class="op-metric-item">
+                            <div class="op-icon info"><i class="fa-solid fa-bell"></i></div>
+                            <div class="op-info">
+                                <span class="op-name">Đăng ký nhận Email phòng mới (<code>searchalert</code>)</span>
+                                <span class="op-sub">Khách thuê đang chờ phòng phù hợp</span>
+                            </div>
+                            <strong class="op-val" id="opSearchAlertCount">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Statistics JS -->
+    <script src="../../assets/js/statistics.js?v=20261220chartfix"></script>
+    <script src="../../assets/js/admin-theme.js?v=20261220chartfix"></script>
+</body>
+</html>

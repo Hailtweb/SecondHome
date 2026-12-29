@@ -1,0 +1,1087 @@
+/* ==========================================================================
+   SecondHome - Landlord Post & Manage Motel Stylesheet (FE)
+   File: Src/Frontend/assets/css/post-motel.css
+   ========================================================================== */
+
+:root {
+    --brand-maroon: #0C5776;
+    --brand-maroon-hover: #001C44;
+    --brand-amber: #f59e0b;
+    --bg-page: #f8f6f6;
+    --bg-card: #ffffff;
+    --text-main: #18181b;
+    --text-sub: #52525b;
+    --text-muted: #71717a;
+    --border-light: var(--border-light);
+    --border-rose: #f3d6d9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* ================= HEADER ================= */
+.landlord-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.brand-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.site-logo-img {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: var(--bg-card);
+    border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--brand-maroon);
+    line-height: 1.1;
+}
+
+.brand-title span {
+    color: #d97706;
+}
+
+.brand-tagline {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.breadcrumb-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--text-sub);
+}
+
+.breadcrumb-bar a {
+    text-decoration: none;
+    color: var(--text-sub);
+    font-weight: 600;
+}
+
+.breadcrumb-bar a:hover {
+    color: var(--brand-maroon);
+}
+
+.breadcrumb-bar .sep {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.breadcrumb-bar .current {
+    font-weight: 700;
+    color: var(--brand-maroon);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.btn-back-home {
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+}
+
+.btn-back-home:hover {
+    border-color: var(--brand-maroon);
+    color: var(--brand-maroon);
+}
+
+.landlord-profile-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 14px 5px 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(12, 87, 118, 0.08));
+    border: 1px solid rgba(245, 158, 11, 0.42);
+}
+
+.avatar-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand-maroon), #b91c1c);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+}
+
+.profile-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.hello-line {
+    font-size: 0.84rem;
+    color: var(--text-main);
+}
+
+.hello-line strong {
+    color: var(--brand-maroon);
+}
+
+.role-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #b45309;
+}
+
+/* ================= MAIN WORKSPACE (2 CỘT) ================= */
+.landlord-main {
+    padding: 32px 0 60px;
+}
+
+.workspace-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+/* ================= CỘT TRÁI: FORM ĐĂNG KHU TRỌ ================= */
+.form-panel {
+    background: var(--bg-card);
+    border-radius: 22px;
+    border: 1px solid var(--border-light);
+    padding: 32px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.04);
+}
+
+.panel-header {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--brand-maroon);
+    background: rgba(12, 87, 118, 0.08);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
+.panel-header h1 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text-main);
+}
+
+.panel-header p {
+    font-size: 0.9rem;
+    color: var(--text-sub);
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+}
+
+.req {
+    color: #dc2626;
+}
+
+.input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 0 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-wrap:focus-within,
+textarea:focus {
+    border-color: var(--brand-maroon);
+    box-shadow: 0 0 0 3px rgba(12, 87, 118, 0.1);
+    background: var(--bg-card);
+}
+
+.input-wrap i {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+}
+
+.input-wrap input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 12.5px 0;
+    font-family: inherit;
+    font-size: 0.94rem;
+    color: var(--text-main);
+}
+
+textarea {
+    width: 100%;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: var(--bg-soft);
+    padding: 13px 15px;
+    font-family: inherit;
+    font-size: 0.94rem;
+    color: var(--text-main);
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ================= BẢN ĐỒ TƯƠNG TÁC GHIM TỌA ĐỘ NÂNG CẤP ================= */
+.map-group {
+    background: linear-gradient(180deg, #fffafa 0%, #fdf4f5 100%);
+    border: 1.5px solid var(--border-rose);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(12, 87, 118, 0.05);
+}
+
+.map-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.map-label-row label {
+    margin-bottom: 0;
+    color: var(--brand-maroon);
+    font-size: 0.96rem;
+    font-weight: 800;
+}
+
+.map-top-tools {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.btn-map-style,
+.btn-locate-me {
+    background: var(--bg-card);
+    border: 1px solid rgba(12, 87, 118, 0.2);
+    color: var(--text-sub);
+    padding: 6.5px 13px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-map-style.active {
+    background: var(--brand-maroon);
+    color: #fff;
+    border-color: var(--brand-maroon);
+}
+
+.btn-locate-me {
+    color: var(--brand-maroon);
+    border-color: rgba(12, 87, 118, 0.35);
+}
+
+.btn-locate-me:hover,
+.btn-map-style:hover {
+    background: var(--brand-maroon);
+    color: #fff;
+    border-color: var(--brand-maroon);
+}
+
+/* Thanh tìm kiếm địa điểm trên bản đồ */
+.map-search-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 5px 6px 5px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+}
+
+.pm-map-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 260px;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(12, 87, 118, 0.24);
+    border-radius: 12px;
+    box-shadow: 0 18px 36px rgba(0, 28, 68, 0.2);
+    z-index: 1200;
+    padding: 5px;
+}
+
+.pm-map-suggestions[hidden] {
+    display: none !important;
+}
+
+.pm-sug-item {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 9px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.pm-sug-item:hover {
+    background: rgba(45, 153, 174, 0.12);
+}
+
+.pm-sug-item i {
+    color: #0C5776 !important;
+    margin-top: 3px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.pm-sug-title {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #001C44;
+    line-height: 1.3;
+}
+
+.pm-sug-sub {
+    display: block;
+    font-size: 0.72rem;
+    color: #64748B;
+    margin-top: 2px;
+    line-height: 1.3;
+}
+
+.pm-sug-state {
+    padding: 11px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #64748B;
+}
+
+body.cozy-night-mode .pm-map-suggestions {
+    background: #0F1D33;
+    border-color: rgba(188, 254, 254, 0.26);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+body.cozy-night-mode .pm-sug-item:hover {
+    background: rgba(188, 254, 254, 0.12);
+}
+
+body.cozy-night-mode .pm-sug-item i {
+    color: #BCFEFE !important;
+}
+
+body.cozy-night-mode .pm-sug-title {
+    color: #F8FAFC;
+}
+
+body.cozy-night-mode .pm-sug-sub,
+body.cozy-night-mode .pm-sug-state {
+    color: #94A3B8;
+}
+
+.map-search-bar:focus-within {
+    border-color: var(--brand-maroon);
+}
+
+.map-search-bar i {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.map-search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.86rem;
+    color: var(--text-main);
+    padding: 6px 0;
+}
+
+.btn-map-find {
+    background: rgba(12, 87, 118, 0.1);
+    color: var(--brand-maroon);
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-map-find:hover {
+    background: var(--brand-maroon);
+    color: #fff;
+}
+
+.map-stage-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #ffffff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+    margin-bottom: 12px;
+}
+
+.interactive-map-box {
+    width: 100%;
+    height: 350px;
+    z-index: 1;
+}
+
+/* Custom Marker Ngôi Nhà SecondHome trên Bản đồ */
+.sh-custom-marker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sh-pin-bubble {
+    width: 42px;
+    height: 42px;
+    border-radius: 50% 50% 50% 0;
+    background: linear-gradient(135deg, #0C5776, #dc2626);
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid #fef08a;
+    box-shadow: 0 6px 16px rgba(12, 87, 118, 0.55);
+}
+
+.sh-pin-bubble i {
+    transform: rotate(45deg);
+    color: #fef08a;
+    font-size: 1.05rem;
+}
+
+.sh-pin-pulse {
+    position: absolute;
+    bottom: -8px;
+    width: 22px;
+    height: 10px;
+    background: rgba(220, 38, 38, 0.4);
+    border-radius: 50%;
+    animation: pinPulseAnim 1.8s infinite ease-out;
+}
+
+@keyframes pinPulseAnim {
+    0% {
+        transform: scale(0.7);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+/* Thanh hiển thị địa chỉ tại điểm ghim + Nút "Lấy vị trí này" */
+.map-picked-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--bg-card);
+    border: 1.5px solid rgba(245, 158, 11, 0.45);
+    border-radius: 13px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+}
+
+.picked-address-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.picked-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #b45309;
+    margin-bottom: 2px;
+}
+
+.picked-address-info strong {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+
+.btn-apply-location {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color:var(--text-main);
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 6px 16px rgba(245, 158, 11, 0.32);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-apply-location:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 9px 20px rgba(245, 158, 11, 0.45);
+}
+
+.coords-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.coord-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+}
+
+.coord-box span {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.coord-box input {
+    border: none;
+    outline: none;
+    background: transparent;
+    text-align: right;
+    font-family: monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--brand-maroon);
+    width: 130px;
+}
+
+/* ================= TẢI NHIỀU HÌNH ẢNH MINH HỌA ================= */
+.multi-upload-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 26px 20px;
+    border: 2px dashed var(--border-rose);
+    border-radius: 16px;
+    background: #fdf8f8;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.multi-upload-zone:hover {
+    border-color: var(--brand-maroon);
+    background: #fff3f4;
+}
+
+.multi-upload-zone i {
+    font-size: 2rem;
+    color: var(--brand-maroon);
+}
+
+.multi-upload-zone strong {
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+.multi-upload-zone span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.image-previews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.preview-item {
+    position: relative;
+    height: 115px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--border-light);
+    background: #111827;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.preview-item.is-thumbnail {
+    border-color: var(--brand-amber);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+}
+
+.preview-item img,
+.preview-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.thumb-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    background: rgba(17, 24, 39, 0.84);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 6px;
+    border-radius: 6px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.thumb-badge.video-badge {
+    background: rgba(220, 38, 38, 0.9);
+    color: #ffffff;
+}
+
+.preview-item.is-thumbnail .thumb-badge {
+    background: var(--brand-amber);
+    color:var(--text-main);
+}
+
+.btn-remove-img {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(220, 38, 38, 0.9);
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Nút Gửi khu trọ */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.btn-cancel-edit {
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-cancel-edit[hidden] {
+    display: none !important;
+}
+
+.btn-submit-motel {
+    flex: 1;
+    padding: 15px 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand-maroon), #a31621);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 22px rgba(12, 87, 118, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-submit-motel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(12, 87, 118, 0.35);
+}
+
+/* ================= CỘT PHẢI: DANH SÁCH KHU TRỌ CỦA CHỦ TRỌ ================= */
+.list-panel {
+    background: var(--bg-card);
+    border-radius: 22px;
+    border: 1px solid var(--border-light);
+    padding: 28px 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.04);
+}
+
+.list-panel-header {
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.list-panel-header h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.list-panel-header h2 span {
+    color: var(--brand-maroon);
+}
+
+.list-panel-header p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
+.my-motels-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.empty-motel-box {
+    text-align: center;
+    padding: 42px 20px;
+    background: var(--bg-soft);
+    border: 1.5px dashed var(--border-light);
+    border-radius: 16px;
+    color: var(--text-muted);
+}
+
+.empty-motel-box i {
+    font-size: 2.2rem;
+    color: var(--brand-maroon);
+    opacity: 0.65;
+    margin-bottom: 10px;
+}
+
+.empty-motel-box h4 {
+    font-size: 1rem;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+
+.empty-motel-box p {
+    font-size: 0.84rem;
+}
+
+/* Thẻ Khu trọ đã gửi */
+.motel-item-card {
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 16px;
+    background: var(--bg-card);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.motel-item-card:hover {
+    border-color: var(--border-rose);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+}
+
+.motel-card-top {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.motel-card-thumb {
+    width: 88px;
+    height: 88px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #f3f4f6;
+    flex-shrink: 0;
+    border: 1px solid var(--border-light);
+}
+
+.motel-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.approval-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+.approval-badge.pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.approval-badge.approved {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.approval-badge.rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.motel-card-info h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+}
+
+.motel-card-address {
+    font-size: 0.82rem;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+}
+
+.motel-card-coords {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: monospace;
+}
+
+.motel-card-desc {
+    font-size: 0.83rem;
+    color: var(--text-sub);
+    background: var(--bg-soft);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.motel-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+}
+
+.motel-card-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.media-count-tag {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.btn-manage-motel {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-manage-motel:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.36);
+}
+
+.btn-edit-motel {
+    background: rgba(12, 87, 118, 0.08);
+    color: var(--brand-maroon);
+    border: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-edit-motel:hover {
+    background: var(--brand-maroon);
+    color: #fff;
+}
+
+/* Toast thông báo */
+.toast-box {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2000;
+    background: #18181b;
+    color: #fff;
+    border-left: 4px solid var(--brand-amber);
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+}
+
+.toast-box[hidden] {
+    display: none !important;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1024px) {
+    .workspace-container {
+        grid-template-columns: 1fr;
+    }
+    .breadcrumb-bar {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-row-2,
+    .coords-row {
+        grid-template-columns: 1fr;
+    }
+    .form-panel {
+        padding: 22px 18px;
+    }
+}

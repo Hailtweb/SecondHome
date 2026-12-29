@@ -1,0 +1,682 @@
+/* ==========================================================================
+   SecondHome Admin - Landlord Payouts Page CSS
+   File: Src/Frontend/assets/css/payouts.css
+   Đồng bộ bảng màu 5 sắc (#001C44, #0C5776, #2D99AE, #BCFEFE, #F8DAD0) & Chế độ tối
+   ========================================================================== */
+
+.payout-top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--sh-accent-text, #0C5776);
+    text-decoration: none;
+    margin-bottom: 8px;
+}
+
+.page-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0 0 6px;
+}
+
+.page-desc {
+    font-size: 0.88rem;
+    color: var(--text-sub);
+    max-width: 780px;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.btn-refresh-payout {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-refresh-payout:hover {
+    border-color: #2D99AE;
+    color: var(--sh-accent-text, #0C5776);
+}
+
+/* 4 KPI Cards */
+.payout-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.p-kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-soft);
+}
+
+.p-kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.p-kpi-card.pending .p-kpi-icon { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+.p-kpi-card.done .p-kpi-icon { background: rgba(16, 185, 129, 0.16); color: #059669; }
+.p-kpi-card.fee .p-kpi-icon { background: rgba(45, 153, 174, 0.18); color: var(--sh-accent-text, #0C5776); }
+.p-kpi-card.cash .p-kpi-icon { background: rgba(139, 92, 246, 0.16); color: #7c3aed; }
+
+.p-kpi-val {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.p-kpi-lbl {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Toolbar Tabs + Search */
+.payout-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.payout-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.p-tab {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.p-tab.active {
+    background: linear-gradient(135deg, #001C44, #0C5776);
+    border-color: #0C5776;
+    color: #FFFFFF;
+}
+
+body.cozy-night-mode .p-tab.active {
+    background: #BCFEFE;
+    border-color: #BCFEFE;
+    color: #001C44;
+}
+
+.p-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: #f59e0b;
+    color: #ffffff;
+}
+
+.p-badge.ok {
+    background: #059669;
+}
+
+.payout-search-box {
+    position: relative;
+    min-width: 280px;
+    flex: 1;
+    max-width: 380px;
+}
+
+.payout-search-box i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+}
+
+.payout-search-box input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px 0 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.86rem;
+}
+
+/* Table Panel */
+.payout-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+}
+
+.payout-panel[hidden] {
+    display: none !important;
+}
+
+.payout-table-wrap {
+    overflow-x: auto;
+}
+
+.payout-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+}
+
+.payout-table thead th {
+    text-align: left;
+    padding: 14px 16px;
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+}
+
+.payout-table tbody td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-main);
+    vertical-align: middle;
+}
+
+.payout-table th.num,
+.payout-table td.num {
+    text-align: right;
+}
+
+.payout-table th.act,
+.payout-table td.act {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.empty-cell {
+    text-align: center !important;
+    padding: 40px 16px !important;
+    color: var(--text-muted) !important;
+}
+
+.bank-chip {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(12, 87, 118, 0.08);
+    border: 1px solid rgba(45, 153, 174, 0.25);
+    font-size: 0.8rem;
+}
+
+body.cozy-night-mode .bank-chip {
+    background: rgba(45, 153, 174, 0.16);
+    border-color: rgba(188, 254, 254, 0.28);
+}
+
+.bank-missing-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #d97706;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+.btn-pay-now {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #0C5776, #2D99AE);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.btn-pay-now:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.btn-remind-bank {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+body.cozy-night-mode .btn-remind-bank {
+    color: #fde68a;
+}
+
+.btn-view-bill {
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-soft);
+    color: var(--sh-accent-text, #0C5776);
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Modal Chi trả VietQR */
+.payout-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 28, 68, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.payout-modal-backdrop[hidden] {
+    display: none !important;
+}
+
+.payout-modal-card {
+    width: 100%;
+    max-width: 920px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.pm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    background: linear-gradient(135deg, #001C44, #0C5776);
+    color: #ffffff;
+}
+
+.pm-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #BCFEFE;
+}
+
+.pm-header h2 {
+    margin: 4px 0 0;
+    font-size: 1.18rem;
+    color: #ffffff;
+}
+
+.pm-close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.pm-body-grid {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 22px;
+    padding: 22px 24px;
+}
+
+/* Giấy QR luôn giữ nền trắng chữ đậm để App Ngân hàng quét chuẩn 100% cả ở Chế độ tối */
+.pm-qr-paper {
+    background: #ffffff;
+    color: #001C44;
+    border: 2px solid #2D99AE;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+}
+
+.pm-qr-head strong {
+    display: block;
+    font-size: 0.84rem;
+    color: #0C5776;
+    letter-spacing: 0.04em;
+}
+
+.pm-qr-head span {
+    display: block;
+    font-size: 0.78rem;
+    color: #475569;
+    margin-top: 3px;
+}
+
+.pm-qr-paper img {
+    width: 245px;
+    height: 245px;
+    object-fit: contain;
+    margin: 10px auto;
+    display: block;
+    border-radius: 10px;
+}
+
+.pm-qr-amount {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #059669;
+    margin-bottom: 6px;
+}
+
+.pm-qr-des {
+    font-size: 0.8rem;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.pm-qr-des code {
+    background: #e0f2fe;
+    color: #001C44;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+}
+
+.pm-qr-bank-meta {
+    font-size: 0.78rem;
+    color: #475569;
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 8px;
+    line-height: 1.5;
+}
+
+.pm-qr-hint {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin: 10px 0 0;
+    line-height: 1.5;
+}
+
+.pm-invoices-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+
+.pm-box-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--sh-accent-text, #0C5776);
+    margin-bottom: 8px;
+}
+
+.pm-invoices-list {
+    max-height: 135px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pm-inv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.8rem;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed var(--border-light);
+}
+
+.pm-inv-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.pm-calc-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pm-calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+    color: var(--text-main);
+}
+
+.pm-fee-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pm-fee-control input {
+    width: 68px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-weight: 700;
+    text-align: right;
+}
+
+.pm-calc-row.net-row {
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-light);
+    font-size: 0.96rem;
+    font-weight: 800;
+}
+
+.pm-calc-row.net-row strong {
+    color: #059669;
+    font-size: 1.12rem;
+}
+
+.pm-field {
+    margin-bottom: 12px;
+}
+
+.pm-field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+}
+
+.pm-field input[type="text"],
+.pm-field input[type="file"] {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-size: 0.84rem;
+    box-sizing: border-box;
+}
+
+.pm-receipt-preview {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pm-receipt-preview[hidden] {
+    display: none !important;
+}
+
+.pm-receipt-preview img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+}
+
+.pm-receipt-preview button {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.btn-pm-cancel {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-pm-confirm {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-pm-confirm:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.bill-viewer-card {
+    position: relative;
+    max-width: 640px;
+    width: 100%;
+    background: var(--bg-card);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+}
+
+.bill-viewer-card img {
+    max-width: 100%;
+    max-height: 75vh;
+    border-radius: 10px;
+}
+
+.bill-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0, 28, 68, 0.8);
+}
+
+.bill-caption {
+    margin-top: 10px;
+    font-size: 0.84rem;
+    color: var(--text-sub);
+}
+
+@media (max-width: 960px) {
+    .payout-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pm-body-grid {
+        grid-template-columns: 1fr;
+    }
+}

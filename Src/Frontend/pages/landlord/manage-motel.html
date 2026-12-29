@@ -1,0 +1,250 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>SecondHome - Quản Lý Trọ & Phòng Trọ (Chủ Trọ)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom Manage Motel CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/manage-motel.css?v=20261204db16">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261204db16">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body>
+
+    <!-- ================= PERSISTENT TOP HEADER ================= -->
+    <header class="site-header no-print" id="siteHeader"></header>
+    <span id="landlordNameDisplay" hidden></span>
+
+    <div class="sh-sub-breadcrumb">
+        <div class="breadcrumb-bar">
+            <a href="../home/index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+            <i class="fa-solid fa-angle-right sep"></i>
+            <a href="post-motel.html">Khu trọ của tôi</a>
+            <i class="fa-solid fa-angle-right sep"></i>
+            <span class="current" id="breadcrumbMotelName">Quản lý trọ</span>
+        </div>
+    </div>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main class="manage-main">
+        <div class="manage-container">
+
+            <!-- BANNER THÔNG TIN KHU TRỌ & THỐNG KÊ NHANH -->
+            <section class="motel-hero-card" id="motelHeroCard">
+                <div class="motel-hero-left">
+                    <img src="../../../../img/logo.jpg" alt="Ảnh khu trọ" class="motel-hero-thumb" id="motelHeroThumb">
+                    <div class="motel-hero-info">
+                        <span class="approved-pill"><i class="fa-solid fa-circle-check"></i> Khu trọ đã phê duyệt công khai</span>
+                        <h1 id="motelHeroTitle">Đang tải thông tin khu trọ...</h1>
+                        <p class="motel-hero-addr" id="motelHeroAddr"><i class="fa-solid fa-location-dot"></i> —</p>
+                        <p class="motel-hero-price" id="motelHeroPrice"><i class="fa-solid fa-coins"></i> Giá tham khảo khu trọ: <strong>—</strong></p>
+                    </div>
+                </div>
+
+                <div class="motel-stats-grid">
+                    <div class="stat-pill">
+                        <span class="stat-num" id="statTotalRooms">0</span>
+                        <span class="stat-label">Tổng số phòng</span>
+                    </div>
+                    <div class="stat-pill ok">
+                        <span class="stat-num" id="statAvailableRooms">0</span>
+                        <span class="stat-label">Còn trống</span>
+                    </div>
+                    <div class="stat-pill blue">
+                        <span class="stat-num" id="statOccupiedRooms">0</span>
+                        <span class="stat-label">Đã thuê</span>
+                    </div>
+                    <div class="stat-pill warn">
+                        <span class="stat-num" id="statMaintenanceRooms">0</span>
+                        <span class="stat-label">Đang bảo trì</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LƯỚI 2 CỘT: TRÁI (THÊM / SỬA PHÒNG) - PHẢI (DANH SÁCH PHÒNG TRONG KHU TRỌ) -->
+            <div class="manage-grid">
+
+                <!-- CỘT TRÁI: FORM THÊM / SỬA PHÒNG TRỌ -->
+                <section class="room-form-panel">
+                    <div class="panel-header">
+                        <span class="eyebrow-tag">QUẢN LÝ PHÒNG TRỌ</span>
+                        <h2 id="roomFormHeading">Thêm Phòng Trọ Mới</h2>
+                        <p>Chủ động thêm từng phòng cho khu trọ. Tiền phòng được gợi ý sẵn theo giá khu trọ (nếu có) và bạn có thể tự do chỉnh sửa cùng diện tích & hình ảnh riêng cho từng phòng.</p>
+                    </div>
+
+                    <form id="roomForm" novalidate>
+                        <input type="hidden" id="editingRoomId" value="">
+
+                        <div class="form-group">
+                            <label for="roomNameInput">Tên / Số phòng <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-door-closed"></i>
+                                <input
+                                    type="text"
+                                    id="roomNameInput"
+                                    placeholder="VD: Phòng 101, Phòng 202 (Có ban công)..."
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="roomPriceInput">Tiền phòng (VNĐ/tháng) <span class="req">*</span></label>
+                                <div class="input-wrap">
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                    <input
+                                        type="number"
+                                        id="roomPriceInput"
+                                        min="0"
+                                        step="50000"
+                                        placeholder="VD: 3000000"
+                                        required
+                                    >
+                                </div>
+                                <small class="field-hint" id="roomPriceHint"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="roomAreaInput">Diện tích phòng (m²) <span class="req">*</span></label>
+                                <div class="input-wrap">
+                                    <i class="fa-solid fa-ruler-combined"></i>
+                                    <input
+                                        type="number"
+                                        id="roomAreaInput"
+                                        min="1"
+                                        step="0.5"
+                                        placeholder="VD: 25"
+                                        required
+                                    >
+                                </div>
+                                <small class="field-hint">Mỗi phòng có thể nhập diện tích khác nhau</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roomStatusSelect">Trạng thái phòng hiện tại</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-tag"></i>
+                                <select id="roomStatusSelect">
+                                    <option value="available">Còn trống (Sẵn sàng cho thuê)</option>
+                                    <option value="maintenance">Đang bảo trì / Sửa chữa</option>
+                                    <option value="occupied">Đã cho thuê</option>
+                                </select>
+                            </div>
+                            <small class="field-hint" id="roomStatusLockHint" hidden></small>
+                        </div>
+
+                        <!-- TIỆN ÍCH TRANG BỊ TRONG PHÒNG (`amenity` + `room_amenity`) -->
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-list-check" style="color:var(--sh-accent-text,#0C5776);"></i> Tiện ích có sẵn trong phòng</label>
+                            <div class="amenity-checkbox-grid" id="roomAmenitiesPicker"></div>
+                            <small class="field-hint">Chọn các tiện ích của phòng để người thuê dễ dàng lọc và tìm kiếm trên Trang chủ</small>
+                        </div>
+
+                        <!-- TẢI LÊN NHIỀU ẢNH / VIDEO RIÊNG CHO PHÒNG -->
+                        <div class="form-group">
+                            <label>Ảnh & Video thực tế riêng của phòng (Tùy chọn)</label>
+                            <label for="roomMediaInput" class="room-upload-zone">
+                                <input
+                                    type="file"
+                                    id="roomMediaInput"
+                                    accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov"
+                                    multiple
+                                    hidden
+                                >
+                                <i class="fa-solid fa-camera-retro"></i>
+                                <strong>Nhấn để chọn nhiều Ảnh hoặc Video cho phòng này</strong>
+                                <span>Hỗ trợ JPG, PNG, WEBP, MP4... (Nhấp vào ảnh đã chọn để đặt làm ★ Ảnh đại diện phòng)</span>
+                            </label>
+
+                            <div class="room-media-previews" id="roomMediaPreviews"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn-cancel-edit" id="cancelRoomEditBtn" hidden>Hủy sửa</button>
+                            <button type="submit" class="btn-submit-room" id="submitRoomBtn">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <span id="submitRoomBtnText">Thêm Phòng Vào Khu Trọ</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- CỘT PHẢI: DANH SÁCH PHÒNG TRONG KHU TRỌ -->
+                <section class="room-list-panel">
+                    <div class="room-list-top">
+                        <div>
+                            <h2>Danh sách Phòng trọ <span id="roomsListCount">(0)</span></h2>
+                            <p>Quản lý giá thuê, diện tích, hình ảnh riêng từng phòng, đổi trạng thái hoặc xóa mềm / khôi phục.</p>
+                        </div>
+
+                        <div class="room-search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="roomSearchInput" placeholder="Tìm tên phòng...">
+                        </div>
+                    </div>
+
+                    <div class="room-filter-tabs" id="roomFilterTabs">
+                        <button type="button" class="r-tab active" data-filter="all">
+                            Tất cả <span class="r-count" id="tabCountAll">0</span>
+                        </button>
+                        <button type="button" class="r-tab" data-filter="available">
+                            Còn trống <span class="r-count ok" id="tabCountAvailable">0</span>
+                        </button>
+                        <button type="button" class="r-tab" data-filter="occupied">
+                            Đã thuê <span class="r-count blue" id="tabCountOccupied">0</span>
+                        </button>
+                        <button type="button" class="r-tab" data-filter="maintenance">
+                            Bảo trì <span class="r-count warn" id="tabCountMaintenance">0</span>
+                        </button>
+                        <button type="button" class="r-tab trash" data-filter="deleted">
+                            <i class="fa-solid fa-trash-can-arrow-up"></i> Thùng rác <span class="r-count err" id="tabCountDeleted">0</span>
+                        </button>
+                    </div>
+
+                    <div class="rooms-cards-grid" id="roomsCardsGrid"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= MODAL LIGHTBOX PHÓNG TO XEM ẢNH PHÒNG ================= -->
+    <div class="lightbox-backdrop" id="roomLightboxModal" hidden>
+        <button type="button" class="lightbox-close-btn" id="closeRoomLightboxBtn" aria-label="Đóng">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button type="button" class="lightbox-nav-btn prev" id="roomLightboxPrevBtn" aria-label="Ảnh trước">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="lightbox-content">
+            <div class="lightbox-stage" id="roomLightboxStage"></div>
+            <div class="lightbox-footer">
+                <span class="lightbox-caption" id="roomLightboxCaption"></span>
+                <span class="lightbox-counter" id="roomLightboxCounter">1 / 1</span>
+            </div>
+        </div>
+        <button type="button" class="lightbox-nav-btn next" id="roomLightboxNextBtn" aria-label="Ảnh tiếp theo">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- Toast thông báo nổi -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Shared Header & Manage Motel JS -->
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/manage-motel.js?v=20261204db16"></script>
+</body>
+</html>

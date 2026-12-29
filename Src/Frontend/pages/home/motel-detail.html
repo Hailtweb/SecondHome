@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>SecondHome - Chi Tiết Khu Trọ</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- Custom Detail CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/detail.css?v=20261207reply">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261204db16">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body data-detail-page="motel">
+
+    <!-- ================= PERSISTENT TOP HEADER ================= -->
+    <header class="site-header no-print" id="siteHeader"></header>
+
+    <!-- Đường dẫn phụ gọn đẹp bên dưới Header -->
+    <div class="sh-sub-breadcrumb">
+        <nav class="breadcrumb-bar">
+            <a href="index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+            <i class="fa-solid fa-angle-right sep"></i>
+            <span>Khu trọ</span>
+            <i class="fa-solid fa-angle-right sep"></i>
+            <span class="current" id="breadcrumbCurrent">Đang tải...</span>
+        </nav>
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="detail-main">
+        <div class="detail-container" id="detailRoot">
+            <div class="loading-state" id="detailLoadingState">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p>Đang tải đầy đủ thông tin khu trọ từ hệ thống...</p>
+            </div>
+
+            <div class="detail-layout" id="detailContentWrap" hidden>
+                <!-- CỘT TRÁI: GALLERY + THÔNG TIN + PHÒNG TRỌ + BẢN ĐỒ + ĐÁNH GIÁ -->
+                <div class="detail-left-col">
+
+                    <!-- 1. THƯ VIỆN ẢNH & VIDEO -->
+                    <section class="gallery-card">
+                        <div class="gallery-main-stage" id="galleryMainStage" title="Nhấn để phóng to xem toàn màn hình"></div>
+                        <div class="gallery-thumbs-strip" id="galleryThumbsStrip"></div>
+                    </section>
+
+                    <!-- 2. THÔNG TIN TỔNG QUAN KHU TRỌ -->
+                    <section class="info-card">
+                        <div class="top-badges-row">
+                            <span class="badge-verified"><i class="fa-solid fa-circle-check"></i> Đã kiểm duyệt công khai</span>
+                            <span class="badge-id" id="motelIdBadge">#0</span>
+                            <span class="badge-rating" id="motelRatingBadge" hidden></span>
+                        </div>
+
+                        <h1 class="detail-title" id="motelTitle">—</h1>
+
+                        <p class="detail-address" id="motelAddress">
+                            <i class="fa-solid fa-location-dot"></i> <span>—</span>
+                        </p>
+
+                        <div class="quick-highlights-grid">
+                            <div class="qh-item">
+                                <span class="qh-label">Mức giá tham khảo</span>
+                                <strong class="qh-value price" id="motelPriceRange">—</strong>
+                            </div>
+                            <div class="qh-item">
+                                <span class="qh-label">Phòng còn trống</span>
+                                <strong class="qh-value ok" id="motelAvailRoomsCount">0 phòng</strong>
+                            </div>
+                            <div class="qh-item">
+                                <span class="qh-label">Tổng số phòng</span>
+                                <strong class="qh-value" id="motelTotalRoomsCount">0 phòng</strong>
+                            </div>
+                        </div>
+
+                        <div class="desc-block">
+                            <h3><i class="fa-solid fa-align-left"></i> Mô tả & Tiện ích khu trọ</h3>
+                            <div class="desc-text" id="motelDescription">—</div>
+                        </div>
+                    </section>
+
+                    <!-- 3. DANH SÁCH PHÒNG TRỌ THUỘC KHU TRỌ NÀY -->
+                    <section class="info-card" id="motelRoomsSection">
+                        <div class="section-head-row">
+                            <div>
+                                <h2><i class="fa-solid fa-door-open"></i> Danh sách Phòng trọ tại khu này <span id="motelRoomsHeadingCount">(0)</span></h2>
+                                <p>Nhấn vào từng phòng để xem chi tiết giá thuê, diện tích, ảnh thực tế riêng của phòng.</p>
+                            </div>
+                            <div class="mini-filter-tabs" id="motelRoomsFilterTabs">
+                                <button type="button" class="m-tab active" data-rfilter="all">Tất cả</button>
+                                <button type="button" class="m-tab" data-rfilter="available">Còn trống</button>
+                                <button type="button" class="m-tab" data-rfilter="maintenance">Bảo trì</button>
+                                <button type="button" class="m-tab" data-rfilter="occupied">Đã thuê</button>
+                            </div>
+                        </div>
+
+                        <div class="detail-rooms-grid" id="motelRoomsGrid"></div>
+                    </section>
+
+                    <!-- 4. BẢN ĐỒ VỊ TRÍ CHÍNH XÁC -->
+                    <section class="info-card">
+                        <div class="section-head-row">
+                            <div>
+                                <h2><i class="fa-solid fa-map-location-dot"></i> Vị trí Khu trọ trên Bản đồ</h2>
+                                <p id="motelCoordsText">Tọa độ: —</p>
+                            </div>
+                            <div class="map-controls-inline">
+                                <button type="button" class="btn-map-layer active" id="detailMapStreetBtn">Bản đồ phố</button>
+                                <button type="button" class="btn-map-layer" id="detailMapSatBtn">Vệ tinh</button>
+                                <a href="#" target="_blank" rel="noopener" class="btn-gmaps-dir" id="googleMapsDirLink">
+                                    <i class="fa-solid fa-diamond-turn-right"></i> Chỉ đường Google Maps
+                                </a>
+                            </div>
+                        </div>
+                        <div id="detailLeafletMap" class="detail-leaflet-map"></div>
+                    </section>
+
+                    <!-- 5. ĐÁNH GIÁ TỪ NGƯỜI THUÊ -->
+                    <section class="info-card" id="reviewsSection">
+                        <div class="section-head-row">
+                            <div>
+                                <h2><i class="fa-solid fa-star" style="color:#f59e0b;"></i> Đánh giá từ Người thuê <span id="reviewsCountText">(0)</span></h2>
+                                <p>Nhận xét thực tế từ người đã từng thuê phòng tại khu trọ này.</p>
+                            </div>
+                        </div>
+
+                        <!-- Tóm tắt điểm sao trung bình -->
+                        <div class="reviews-summary-box" id="reviewsSummaryBox" hidden>
+                            <div class="rs-score-big">
+                                <strong id="reviewsAvgBig">5.0</strong>
+                                <span>/ 5.0</span>
+                            </div>
+                            <div class="rs-meta">
+                                <div class="rs-stars" id="reviewsAvgStars">★★★★★</div>
+                                <p id="reviewsAvgCountDesc">Dựa trên 0 lượt đánh giá</p>
+                            </div>
+                        </div>
+
+                        <!-- Form viết đánh giá 5 sao (Khi đã đăng nhập) -->
+                        <div class="review-form-box" id="reviewFormWrap" hidden>
+                            <h4 id="reviewFormTitle"><i class="fa-solid fa-pen-nib"></i> Viết đánh giá của bạn</h4>
+                            <form id="motelReviewForm" novalidate>
+                                <div class="star-picker-wrap">
+                                    <div class="star-picker-row" id="starPickerRow" role="radiogroup" aria-label="Chọn số sao">
+                                        <button type="button" class="star-pick-btn active" data-star="1" aria-label="1 sao"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" class="star-pick-btn active" data-star="2" aria-label="2 sao"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" class="star-pick-btn active" data-star="3" aria-label="3 sao"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" class="star-pick-btn active" data-star="4" aria-label="4 sao"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" class="star-pick-btn active" data-star="5" aria-label="5 sao"><i class="fa-solid fa-star"></i></button>
+                                    </div>
+                                    <span class="star-picker-label" id="starPickerLabel">5 sao — Tuyệt vời</span>
+                                </div>
+
+                                <textarea
+                                    id="reviewCommentInput"
+                                    rows="3"
+                                    placeholder="Chia sẻ trải nghiệm thực tế của bạn về phòng ốc, an ninh, giá điện nước và chủ trọ..."
+                                    required
+                                ></textarea>
+
+                                <div class="review-form-actions">
+                                    <button type="submit" class="btn-submit-review" id="submitReviewBtn">
+                                        <i class="fa-solid fa-paper-plane"></i> <span id="submitReviewBtnText">Gửi Đánh Giá</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Gợi ý đăng nhập (Khi chưa đăng nhập) -->
+                        <div class="review-login-prompt" id="reviewLoginPrompt" hidden>
+                            <i class="fa-solid fa-user-lock"></i>
+                            <span>Vui lòng <a href="../auth/login.html">Đăng nhập tài khoản</a> để gửi đánh giá 5 sao cho khu trọ này.</span>
+                        </div>
+
+                        <div id="motelReviewsList" class="reviews-list"></div>
+                    </section>
+
+                </div>
+
+                <!-- CỘT PHẢI: THẺ THÔNG TIN CHỦ TRỌ & LIÊN HỆ -->
+                <aside class="detail-right-col">
+                    <div class="landlord-contact-card">
+                        <div class="landlord-head">
+                            <div class="landlord-avatar">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <div>
+                                <span class="verified-landlord-tag"><i class="fa-solid fa-shield-halved"></i> Chủ trọ đã xác thực CCCD</span>
+                                <h3 id="landlordName">—</h3>
+                                <p class="landlord-sub">Quản lý trực tiếp khu trọ</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-rows">
+                            <div class="contact-row">
+                                <i class="fa-solid fa-phone"></i>
+                                <div>
+                                    <span>Số điện thoại liên hệ</span>
+                                    <strong id="landlordPhone">—</strong>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <i class="fa-solid fa-envelope"></i>
+                                <div>
+                                    <span>Email Chủ trọ</span>
+                                    <strong id="landlordEmail">—</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="contact-cta-group">
+                            <a href="tel:" class="btn-call-now" id="callLandlordBtn">
+                                <i class="fa-solid fa-phone-volume"></i> Gọi ngay cho Chủ trọ
+                            </a>
+                            <button type="button" class="btn-copy-phone" id="copyPhoneBtn">
+                                <i class="fa-regular fa-copy"></i> Sao chép Số điện thoại
+                            </button>
+                            <a href="#motelRoomsSection" class="btn-jump-rooms">
+                                <i class="fa-solid fa-door-open"></i> Xem danh sách phòng trọ
+                            </a>
+                            <button type="button" class="btn-report-motel" id="reportMotelBtn">
+                                <i class="fa-regular fa-flag"></i> Báo cáo khu trọ vi phạm
+                            </button>
+                        </div>
+
+                        <div class="safety-tip-box">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Thông tin khu trọ và định danh CCCD Chủ trọ đã được Quản trị viên SecondHome kiểm duyệt. Hãy kiểm tra phòng thực tế trước khi ký hợp đồng đặt cọc.</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= LIGHTBOX PHÓNG TO ẢNH / VIDEO ================= -->
+    <div class="lightbox-backdrop" id="detailLightboxModal" hidden>
+        <button type="button" class="lightbox-close-btn" id="closeDetailLightboxBtn" aria-label="Đóng">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button type="button" class="lightbox-nav-btn prev" id="detailLightboxPrevBtn" aria-label="Ảnh trước">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="lightbox-content">
+            <div class="lightbox-stage" id="detailLightboxStage"></div>
+            <div class="lightbox-footer">
+                <span class="lightbox-caption" id="detailLightboxCaption"></span>
+                <span class="lightbox-counter" id="detailLightboxCounter">1 / 1</span>
+            </div>
+        </div>
+        <button type="button" class="lightbox-nav-btn next" id="detailLightboxNextBtn" aria-label="Ảnh tiếp theo">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- ================= MODAL BÁO CÁO VI PHẠM (KHU TRỌ / BÌNH LUẬN) ================= -->
+    <div class="report-modal-backdrop" id="reportContentModal" hidden>
+        <div class="report-modal-card">
+            <div class="rm-head">
+                <div>
+                    <h3 id="reportModalTitle"><i class="fa-solid fa-flag" style="color:#dc2626;"></i> Báo Cáo Vi Phạm</h3>
+                    <p id="reportModalSubtitle">—</p>
+                </div>
+                <button type="button" class="rm-close-x" id="closeReportModalBtn" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="reportContentForm" novalidate>
+                <div class="rm-field">
+                    <label for="reportReasonSelect">Lý do báo cáo <span style="color:#dc2626;">*</span></label>
+                    <select id="reportReasonSelect" required></select>
+                </div>
+                <div class="rm-field">
+                    <label for="reportDetailsInput">Chi tiết bổ sung (không bắt buộc)</label>
+                    <textarea id="reportDetailsInput" rows="3" placeholder="Mô tả thêm bằng chứng hoặc chi tiết vi phạm để Quản trị viên xác minh nhanh hơn..."></textarea>
+                </div>
+                <div class="rm-actions">
+                    <button type="button" class="rm-btn-cancel" id="cancelReportModalBtn">Hủy bỏ</button>
+                    <button type="submit" class="rm-btn-submit" id="submitReportBtn">
+                        <i class="fa-solid fa-paper-plane"></i> Gửi Báo Cáo Tới Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Leaflet JS, Shared Header & Detail JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/detail.js?v=20261207reply"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecondHome Admin - Sao Lưu & Phục Hồi Hệ Thống (.SQL)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Base Admin CSS, Backup System CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/admin.css?v=20261203t2">
+    <link rel="stylesheet" href="../../assets/css/backup-system.css?v=20261203t2">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261207hdr">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body>
+
+    <!-- ================= ADMIN HEADER ================= -->
+    <header class="admin-header">
+        <div class="admin-header-inner">
+            <a href="index.html" class="admin-brand">
+                <img src="../../../../img/logo.jpg" alt="SecondHome Logo" class="admin-logo">
+                <div class="admin-brand-text">
+                    <span class="title">Second<span>Home</span> <small>ADMIN</small></span>
+                    <span class="subtitle">Trung Tâm Quản Trị & Kiểm Duyệt Hệ Thống</span>
+                </div>
+            </a>
+
+            <nav class="admin-top-nav">
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-table-columns"></i> Tổng quan</a>
+                <a href="approve-motel.html" class="nav-link">
+                    <i class="fa-solid fa-building-circle-check"></i> Duyệt trọ
+                    <span class="pending-counter" id="headerPendingMotelCount">0</span>
+                </a>
+                <a href="payouts.html" class="nav-link">
+                    <i class="fa-solid fa-money-bill-transfer"></i> Chi trả
+                </a>
+                <a href="statistics.html" class="nav-link">
+                    <i class="fa-solid fa-chart-pie"></i> Thống kê
+                </a>
+                <a href="manage-users.html" class="nav-link">
+                    <i class="fa-solid fa-users-gear"></i> Tài khoản
+                </a>
+                <a href="audit-log.html" class="nav-link">
+                    <i class="fa-solid fa-clipboard-list"></i> Lưu vết
+                </a>
+                <a href="backup-system.html" class="nav-link active">
+                    <i class="fa-solid fa-database"></i> Sao lưu
+                </a>
+            </nav>
+
+            <div class="admin-header-right">
+                <a href="../home/index.html" class="btn-switch-client">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem Trang Khách
+                </a>
+
+                <div class="admin-profile-badge">
+                    <div class="admin-avatar">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="admin-info">
+                        <span class="hello">Hello, <strong id="adminNameText">Quản trị viên</strong></span>
+                        <span class="role">Role: Admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN: SAO LƯU & PHỤC HỒI DỮ LIỆU HỆ THỐNG (.SQL) ================= -->
+    <main class="admin-main">
+        <div class="admin-container">
+
+            <!-- Tiêu đề trang & Nút Sao lưu tức thời -->
+            <div class="backup-top-header">
+                <div>
+                    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Quay lại Trang chủ Admin</a>
+                    <h1 class="page-title">Sao Lưu Tự Động & Phục Hồi Cơ Sở Dữ Liệu (<code>.sql</code>)</h1>
+                    <p class="page-desc">
+                        Quản lý lịch trình tự động kết xuất CSDL <code>secondhomenew</code> (17 bảng MariaDB/MySQL) thành tệp <code>.sql</code> lưu trữ định kỳ trên máy chủ, hỗ trợ tải bản sao lưu về máy tính và khôi phục khi gặp sự cố.
+                    </p>
+                </div>
+
+                <div class="backup-top-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn-b-act" id="refreshBackupsBtn" style="padding:10px 16px; border-radius:10px; font-weight:700;">
+                        <i class="fa-solid fa-rotate"></i> Làm mới
+                    </button>
+                    <button type="button" class="btn-create-backup" id="createManualBackupBtn">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Tạo Bản Sao Lưu Ngay (.SQL)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Thẻ Trạng thái CSDL & Lịch trình Sao lưu -->
+            <section class="backup-status-cards">
+                <div class="b-stat-card">
+                    <div class="b-icon green"><i class="fa-solid fa-database"></i></div>
+                    <div>
+                        <span class="b-val" id="statDbTableCount">17 Bảng</span>
+                        <span class="b-lbl">CSDL <code>secondhomenew</code></span>
+                    </div>
+                </div>
+                <div class="b-stat-card">
+                    <div class="b-icon blue"><i class="fa-solid fa-file-shield"></i></div>
+                    <div>
+                        <span class="b-val" id="statBackupCount">0 bản</span>
+                        <span class="b-lbl">Bản sao lưu lưu trữ</span>
+                    </div>
+                </div>
+                <div class="b-stat-card">
+                    <div class="b-icon amber"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div>
+                        <span class="b-val" id="statLastBackupTime">Chưa có</span>
+                        <span class="b-lbl">Lần sao lưu gần nhất</span>
+                    </div>
+                </div>
+                <div class="b-stat-card">
+                    <div class="b-icon purple"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div>
+                        <span class="b-val" id="statScheduleStatus">Đang bật</span>
+                        <span class="b-lbl" id="statScheduleSub">Hàng ngày lúc 00:00</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LƯỚI 2 CỘT: CẤU HÌNH LỊCH TỰ ĐỘNG & KHÔI PHỤC TỪ FILE .SQL -->
+            <section class="backup-config-grid">
+
+                <!-- Cột Trái: Thiết lập Lịch trình Sao lưu Tự động định kỳ -->
+                <div class="backup-panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <h3><i class="fa-solid fa-clock"></i> 1. Cấu Hình Lịch Trình Sao Lưu Tự Động</h3>
+                            <p>Hệ thống tự động xuất toàn bộ 17 bảng thành tệp <code>.sql</code> theo chu kỳ đã chọn.</p>
+                        </div>
+                        <label class="switch-toggle" title="Bật / Tắt tự động sao lưu">
+                            <input type="checkbox" id="autoBackupSwitch" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <form id="scheduleConfigForm" class="schedule-form">
+                        <div class="form-row-2">
+                            <div class="f-group">
+                                <label for="scheduleFrequency">Chu kỳ sao lưu định kỳ</label>
+                                <select id="scheduleFrequency">
+                                    <option value="Hàng ngày" selected>Hàng ngày (Daily Backup)</option>
+                                    <option value="Hàng tuần (Chủ nhật)">Hàng tuần (Weekly Backup)</option>
+                                    <option value="Hàng tháng (Ngày 01)">Hàng tháng (Monthly Backup)</option>
+                                </select>
+                            </div>
+
+                            <div class="f-group">
+                                <label for="scheduleTime">Thời điểm thực thi trên máy chủ</label>
+                                <input type="time" id="scheduleTime" value="00:00">
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="f-group">
+                                <label for="retentionCopies">Số bản sao lưu giữ lại tối đa</label>
+                                <select id="retentionCopies">
+                                    <option value="7">Giữ 7 bản gần nhất</option>
+                                    <option value="14" selected>Giữ 14 bản gần nhất</option>
+                                    <option value="30">Giữ 30 bản gần nhất</option>
+                                </select>
+                            </div>
+
+                            <div class="f-group">
+                                <label for="storageFolder">Thư mục lưu trên máy chủ</label>
+                                <input type="text" id="storageFolder" value="Data/backups/" readonly>
+                            </div>
+                        </div>
+
+                        <div class="tables-included-box">
+                            <span>Các bảng được sao lưu trong <code>secondhomenew.sql</code> (17/17 bảng):</span>
+                            <div class="table-chips">
+                                <code>role</code>
+                                <code>user</code>
+                                <code>landlord_bank</code>
+                                <code>landlord_payout</code>
+                                <code>amenity</code>
+                                <code>motel</code>
+                                <code>room</code>
+                                <code>room_amenity</code>
+                                <code>media</code>
+                                <code>contract</code>
+                                <code>invoice</code>
+                                <code>payment_transaction</code>
+                                <code>ticket</code>
+                                <code>searchalert</code>
+                                <code>review</code>
+                                <code>notification</code>
+                                <code>auditlog</code>
+                            </div>
+                        </div>
+
+                        <div class="panel-actions">
+                            <button type="submit" class="btn-save-schedule">
+                                <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình Lịch Tự Động
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Cột Phải: Phục hồi dữ liệu (Restore) từ tệp .sql tải lên -->
+                <div class="backup-panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <h3><i class="fa-solid fa-rotate-left"></i> 2. Phục Hồi Dữ Liệu Hệ Thống (Restore <code>.sql</code>)</h3>
+                            <p>Tải tệp sao lưu <code>.sql</code> từ máy tính của Quản trị viên lên để khôi phục dữ liệu khi gặp sự cố.</p>
+                        </div>
+                    </div>
+
+                    <div class="restore-upload-zone" id="restoreDropZone">
+                        <input type="file" id="restoreSqlFileInput" accept=".sql" hidden>
+                        <div class="upload-icon-circle">
+                            <i class="fa-solid fa-file-import"></i>
+                        </div>
+                        <h4 id="restoreFileNameText">Nhấn để chọn tệp <code>.sql</code> hoặc kéo thả vào đây</h4>
+                        <p>Hỗ trợ định dạng chuẩn MariaDB / MySQL Dump (<code>secondhomenew_*.sql</code>)</p>
+                        <button type="button" class="btn-pick-sql" id="pickSqlFileBtn">
+                            <i class="fa-solid fa-folder-open"></i> Chọn tệp .SQL từ máy tính
+                        </button>
+                    </div>
+
+                    <div class="restore-warning-note">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div>
+                            <strong>Lưu ý an toàn khi Phục hồi (Restore):</strong>
+                            <p>Quá trình phục hồi sẽ ghi đè dữ liệu từ bản sao lưu <code>.sql</code> vào CSDL hiện hành và tự động ghi vết vào bảng <code>auditlog</code>.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel-actions">
+                        <button type="button" class="btn-execute-restore" id="executeRestoreFileBtn" disabled>
+                            <i class="fa-solid fa-bolt"></i> Thực Thi Phục Hồi Dữ Liệu Từ Tệp Đã Chọn
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- DANH SÁCH LỊCH SỬ CÁC BẢN SAO LƯU (.SQL) TRÊN MÁY CHỦ -->
+            <section class="backup-history-section">
+                <div class="history-head">
+                    <div>
+                        <h2><i class="fa-solid fa-box-archive"></i> Danh Sách Các Bản Sao Lưu Trên Máy Chủ</h2>
+                        <p>Quản trị viên có thể <strong>Xem nội dung SQL</strong>, <strong>Tải tệp <code>.sql</code> về máy tính</strong> hoặc <strong>Khôi phục trực tiếp</strong> từ bất kỳ phiên bản nào bên dưới.</p>
+                    </div>
+                </div>
+
+                <div class="backup-table-wrap">
+                    <table class="backup-admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã bản sao lưu</th>
+                                <th>Tên tệp (<code>.sql</code>)</th>
+                                <th>Thời gian tạo</th>
+                                <th>Loại sao lưu</th>
+                                <th>Dung lượng / Số bảng</th>
+                                <th>Trạng thái</th>
+                                <th style="text-align: right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backupHistoryTableBody">
+                            <!-- Render bằng JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ================= MODAL XEM TRƯỚC NỘI DUNG FILE .SQL ================= -->
+    <div class="admin-modal-backdrop" id="previewSqlModal" hidden>
+        <div class="admin-modal-card sql-modal-wide">
+            <button type="button" class="modal-close-x" id="closeSqlModalBtn" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="sql-modal-header">
+                <span class="sql-badge"><i class="fa-solid fa-code"></i> MARIADB / MYSQL DUMP SCRIPT</span>
+                <h3 id="sqlModalFileName">secondhomenew_backup.sql</h3>
+                <p id="sqlModalMeta"></p>
+            </div>
+
+            <pre class="sql-code-viewer" id="sqlCodeViewerPre"></pre>
+
+            <div class="modal-actions-row" style="margin-top: 16px;">
+                <button type="button" class="btn-modal-cancel" id="closeSqlBottomBtn">Đóng</button>
+                <button type="button" class="btn-download-sql-modal" id="downloadFromModalBtn">
+                    <i class="fa-solid fa-download"></i> Tải Tệp .SQL Này Về Máy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Custom Backup System JS -->
+    <script src="../../assets/js/backup-system.js?v=20261203v2"></script>
+    <script src="../../assets/js/admin-theme.js?v=20261209sec"></script>
+</body>
+</html>

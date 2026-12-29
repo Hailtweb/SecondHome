@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>SecondHome - Báo Cáo Sự Cố & Bảo Trì Phòng (Ticket)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom Tickets CSS & Global Palette Theme -->
+    <link rel="stylesheet" href="../../assets/css/tickets.css?v=20261205tkbill">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261203t2">
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg?v=2">
+    <link rel="apple-touch-icon" href="../../../../img/logo.jpg?v=2">
+</head>
+<body>
+
+    <!-- ================= PERSISTENT TOP HEADER ================= -->
+    <header class="site-header no-print" id="siteHeader"></header>
+    <span id="currentUserName" hidden></span>
+    <span id="currentUserRole" hidden></span>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main class="tickets-main">
+        <div class="tickets-container">
+
+            <!-- HERO & THỐNG KÊ NHANH -->
+            <section class="tickets-hero">
+                <div>
+                    <span class="eyebrow-tag">PHIẾU BÁO CÁO SỰ CỐ & SỬA CHỮA (BẢNG <code>ticket</code>)</span>
+                    <h1>Báo Cáo Sự Cố & Xử Lý Bảo Trì</h1>
+                    <p>Người thuê gửi phiếu báo hỏng thiết bị kèm ảnh chụp hiện trường; Chủ trọ tiếp nhận, phản hồi phương án xử lý, xác định bên chịu chi phí và cập nhật tiến độ sửa chữa.</p>
+                </div>
+
+                <div class="hero-stats-row">
+                    <div class="h-stat err">
+                        <strong id="statOpenTickets">0</strong>
+                        <span>Mới gửi / Chờ xử lý</span>
+                    </div>
+                    <div class="h-stat warn">
+                        <strong id="statInProgressTickets">0</strong>
+                        <span>Đang sửa chữa</span>
+                    </div>
+                    <div class="h-stat ok">
+                        <strong id="statResolvedTickets">0</strong>
+                        <span>Đã hoàn thành</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- THANH CHUYỂN CHẾ ĐỘ NGƯỜI THUÊ / CHỦ TRỌ -->
+            <div class="mode-switch-bar">
+                <button type="button" class="mode-btn active" id="tabTenantMode" data-mode="tenant">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Gửi & Theo dõi Sự cố của tôi
+                    <span class="m-badge" id="badgeTenantTickets">0</span>
+                </button>
+                <button type="button" class="mode-btn" id="tabLandlordMode" data-mode="landlord" hidden>
+                    <i class="fa-solid fa-toolbox"></i> Tiếp nhận & Xử lý Sự cố (Chủ trọ)
+                    <span class="m-badge err" id="badgeLandlordOpen">0</span>
+                </button>
+            </div>
+
+            <!-- ================= PANEL A: NGƯỜI THUÊ GỬI BÁO CÁO SỰ CỐ ================= -->
+            <section class="tenant-workspace" id="tenantWorkspace" hidden>
+                <!-- Cột trái: Form gửi phiếu sự cố -->
+                <div class="ticket-form-card">
+                    <div class="card-head">
+                        <h2><i class="fa-solid fa-paper-plane"></i> Gửi Phiếu Báo Cáo Sự Cố Mới</h2>
+                        <p>Chọn phòng bạn đang thuê, mô tả rõ sự cố và đính kèm ảnh chụp thực tế để Chủ trọ hỗ trợ nhanh nhất.</p>
+                    </div>
+
+                    <form id="createTicketForm" novalidate>
+                        <div class="form-group">
+                            <label for="ticketRoomSelect">1. Phòng bạn đang thuê <span class="req">*</span></label>
+                            <select id="ticketRoomSelect" required>
+                                <option value="">-- Chọn phòng đang có hợp đồng hiệu lực --</option>
+                            </select>
+                            <small class="field-hint" id="ticketRoomHint">Chỉ hiện các phòng bạn đang có Hợp đồng hiệu lực.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ticketTitleInput">2. Tiêu đề sự cố <span class="req">*</span></label>
+                            <input
+                                type="text"
+                                id="ticketTitleInput"
+                                placeholder="VD: Máy lạnh không mát / Rò rỉ ống nước bồn rửa..."
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ticketDetailsInput">3. Mô tả chi tiết tình trạng <span class="req">*</span></label>
+                            <textarea
+                                id="ticketDetailsInput"
+                                rows="4"
+                                placeholder="Mô tả thời điểm phát sinh, mức độ hư hỏng, khung giờ thuận tiện để thợ qua kiểm tra..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>4. Ảnh / Video chụp hiện trường (Tùy chọn)</label>
+                            <label for="ticketMediaInput" class="ticket-upload-zone">
+                                <input
+                                    type="file"
+                                    id="ticketMediaInput"
+                                    accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov"
+                                    multiple
+                                    hidden
+                                >
+                                <i class="fa-solid fa-camera"></i>
+                                <strong>Nhấn để chọn ảnh / video hiện trường sự cố</strong>
+                                <span>Hỗ trợ JPG, PNG, WEBP, MP4 (có thể chọn nhiều ảnh)</span>
+                            </label>
+                            <div class="ticket-previews-grid" id="ticketPreviewsGrid"></div>
+                        </div>
+
+                        <button type="submit" class="btn-submit-ticket" id="submitTicketBtn">
+                            <i class="fa-solid fa-wrench"></i> Gửi Phiếu Báo Sự Cố Tới Chủ Trọ
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Cột phải: Danh sách phiếu sự cố Người thuê đã gửi -->
+                <div class="tickets-list-panel">
+                    <div class="list-top-bar">
+                        <h2>Phiếu sự cố bạn đã gửi <span id="tenantTicketsCount">(0)</span></h2>
+                        <div class="status-filter-pills" id="tenantTicketFilter">
+                            <button type="button" class="sf-pill active" data-st="all">Tất cả</button>
+                            <button type="button" class="sf-pill" data-st="open">Mới gửi</button>
+                            <button type="button" class="sf-pill" data-st="in_progress">Đang sửa</button>
+                            <button type="button" class="sf-pill" data-st="resolved">Hoàn thành</button>
+                        </div>
+                    </div>
+                    <div class="tickets-cards-stack" id="tenantTicketsList"></div>
+                </div>
+            </section>
+
+            <!-- ================= PANEL B: CHỦ TRỌ TIẾP NHẬN & PHẢN HỒI SỰ CỐ ================= -->
+            <section class="landlord-workspace" id="landlordWorkspace" hidden>
+                <div class="tickets-list-panel full-width">
+                    <div class="list-top-bar">
+                        <div>
+                            <h2>Danh sách Sự cố từ các khu trọ của bạn <span id="landlordTicketsCount">(0)</span></h2>
+                            <p>Xem ảnh chụp hiện trường, phản hồi lịch sửa chữa, xác định bên chịu chi phí và cập nhật trạng thái xử lý.</p>
+                        </div>
+                        <div class="status-filter-pills" id="landlordTicketFilter">
+                            <button type="button" class="sf-pill active" data-st="all">Tất cả</button>
+                            <button type="button" class="sf-pill" data-st="open">Chờ tiếp nhận</button>
+                            <button type="button" class="sf-pill" data-st="in_progress">Đang sửa chữa</button>
+                            <button type="button" class="sf-pill" data-st="resolved">Đã hoàn thành</button>
+                        </div>
+                    </div>
+                    <div class="tickets-cards-stack" id="landlordTicketsList"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ================= MODAL 1: CHỦ TRỌ PHẢN HỒI & CẬP NHẬT XỬ LÝ SỰ CỐ ================= -->
+    <div class="modal-backdrop" id="replyTicketModal" hidden>
+        <div class="modal-card reply-modal-card">
+            <button type="button" class="modal-close-x" id="closeReplyModalBtn" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="reply-modal-head">
+                <div class="reply-icon-badge"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <h3>Phản Hồi & Cập Nhật Xử Lý Sự Cố</h3>
+                <p id="replyTicketSummary">Sự cố #0</p>
+            </div>
+
+            <form id="replyTicketForm" novalidate>
+                <input type="hidden" id="replyTargetTicketId" value="">
+
+                <div class="form-group">
+                    <label for="replyStatusSelect">1. Trạng thái xử lý <span class="req">*</span></label>
+                    <select id="replyStatusSelect">
+                        <option value="open">Đã tiếp nhận (Chờ lịch sửa)</option>
+                        <option value="in_progress">Đang sửa chữa / Đã gọi thợ</option>
+                        <option value="resolved">Đã hoàn thành sửa chữa</option>
+                    </select>
+                </div>
+
+                <!-- Thông báo khi chưa hoàn thành sửa chữa -->
+                <div class="reply-cost-pending-hint" id="replyCostPendingHint">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Chi phí sửa chữa chỉ được chốt sau khi bạn chuyển trạng thái sang <strong>Đã hoàn thành sửa chữa</strong>.</span>
+                </div>
+
+                <!-- Khu vực chốt chi phí (chỉ hiện khi Đã hoàn thành sửa chữa) -->
+                <div class="reply-cost-section" id="replyCostSection" hidden>
+                    <div class="reply-billed-lock-note" id="replyBilledLockNote" hidden>
+                        <i class="fa-solid fa-lock"></i>
+                        <span id="replyBilledLockText">Phiếu sự cố này đã được gộp vào hóa đơn nên chi phí đã được khóa đối soát.</span>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="replyCostBearerSelect">2. Bên chịu chi phí sửa chữa</label>
+                            <select id="replyCostBearerSelect">
+                                <option value="none">Không phát sinh chi phí</option>
+                                <option value="landlord">Chủ trọ chịu (100%)</option>
+                                <option value="tenant">Người thuê chịu (100%)</option>
+                                <option value="shared">Chia theo tỷ lệ thỏa thuận</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="replyRepairCostInput">3. Tổng chi phí sửa chữa (VNĐ)</label>
+                            <input type="number" id="replyRepairCostInput" min="0" step="10000" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Tỷ lệ % người thuê chịu khi chọn Chia theo tỷ lệ thỏa thuận -->
+                    <div class="reply-share-wrap" id="replySharePercentWrap" hidden>
+                        <label for="replyTenantShareInput">Tỷ lệ % Người thuê chịu (phần còn lại Chủ trọ chịu)</label>
+                        <div class="reply-share-row">
+                            <div class="share-input-box">
+                                <input type="number" id="replyTenantShareInput" min="1" max="99" step="1" value="50">
+                                <span>%</span>
+                            </div>
+                            <div class="share-quick-chips" id="shareQuickChips">
+                                <button type="button" class="share-chip" data-pct="30">30%</button>
+                                <button type="button" class="share-chip" data-pct="40">40%</button>
+                                <button type="button" class="share-chip active" data-pct="50">50%</button>
+                                <button type="button" class="share-chip" data-pct="60">60%</button>
+                                <button type="button" class="share-chip" data-pct="70">70%</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tóm tắt chia tiền real-time -->
+                    <div class="reply-cost-preview" id="replyCostPreviewBox" hidden></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="replyTextInput">4. Phản hồi gửi Người thuê <span class="req">*</span></label>
+                    <textarea
+                        id="replyTextInput"
+                        rows="4"
+                        placeholder="Mô tả phương án xử lý, thời gian dự kiến hoàn thành, hướng dẫn thanh toán chi phí (nếu có)..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="reply-modal-actions">
+                    <button type="button" class="btn-modal-cancel" id="cancelReplyModalBtn">Hủy bỏ</button>
+                    <button type="submit" class="btn-confirm-reply" id="confirmReplyBtn">
+                        <i class="fa-solid fa-check"></i> Lưu Phản Hồi & Gửi Thông Báo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: LIGHTBOX PHÓNG TO ẢNH SỰ CỐ ================= -->
+    <div class="lightbox-backdrop" id="ticketLightboxModal" hidden>
+        <button type="button" class="lightbox-close-btn" id="closeTicketLightboxBtn" aria-label="Đóng">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="lightbox-stage" id="ticketLightboxStage"></div>
+    </div>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box" id="toastBox" hidden></div>
+
+    <!-- Shared Header & Tickets JS -->
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/tickets.js?v=20261205tkbill"></script>
+</body>
+</html>

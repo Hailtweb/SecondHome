@@ -1,0 +1,11 @@
+# Chặn thực thi mã nguồn PHP / script trong thư mục chứa ảnh tải lên (chống Webshell)
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php|phtml|phar|php[3-8]|cgi|pl|py|sh|exe)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

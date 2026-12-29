@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản Đồ Tìm Trọ &amp; Chỉ Đường Thực Tế | SecondHome</title>
+    <link rel="icon" type="image/jpeg" href="../../../../img/logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../../assets/css/home.css?v=20261209map2">
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=20261209map4">
+    <link rel="stylesheet" href="../../assets/css/map-finder.css?v=20261209map3">
+</head>
+<body class="map-finder-body">
+    <!-- Header thống nhất toàn hệ thống do shared-header.js?v=20261209sec2 gắn vào -->
+    <header class="site-header" id="siteHeader"></header>
+
+    <!-- Không gian chia đôi màn hình: Trái = Tìm kiếm & Danh sách | Phải = Bản đồ Leaflet -->
+    <main class="mf-workspace">
+        <!-- CỘT TRÁI: TÌM ĐỊA ĐIỂM BẤT KỲ, BÁN KÍNH & DANH SÁCH KHU TRỌ -->
+        <aside class="mf-sidebar" id="mfSidebar">
+            <div class="mf-sidebar-head">
+                <div class="mf-head-row">
+                    <div>
+                        <h1 class="mf-title"><i class="fa-solid fa-map-location-dot"></i> Bản đồ &amp; Chỉ đường</h1>
+                        <p class="mf-subtitle">Nhập trường ĐH, công ty hoặc chấm bất kỳ điểm nào trên bản đồ để tìm trọ gần nhất.</p>
+                    </div>
+                    <a href="index.html" class="mf-back-link" title="Quay về Trang chủ">
+                        <i class="fa-solid fa-arrow-left"></i> Trang chủ
+                    </a>
+                </div>
+
+                <!-- Ô tìm địa điểm tự do (OpenStreetMap Nominatim + Photon) -->
+                <div class="mf-search-box" id="mfSearchBox">
+                    <i class="fa-solid fa-magnifying-glass mf-search-icon"></i>
+                    <input
+                        type="text"
+                        id="mfPlaceInput"
+                        placeholder="Nhập tên trường ĐH, công ty, địa chỉ bất kỳ..."
+                        autocomplete="off"
+                    >
+                    <button type="button" class="mf-input-clear" id="mfClearOriginBtn" title="Xóa điểm mốc" hidden>
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <button type="button" class="mf-search-go" id="mfSearchGoBtn" title="Tìm địa điểm">
+                        Tìm
+                    </button>
+                    <div class="mf-suggestions" id="mfSuggestions" hidden></div>
+                </div>
+
+                <!-- Hàng nút thao tác nhanh -->
+                <div class="mf-quick-actions">
+                    <button type="button" class="mf-action-chip" id="mfGpsBtn">
+                        <i class="fa-solid fa-crosshairs"></i> Vị trí GPS
+                    </button>
+                    <button type="button" class="mf-action-chip" id="mfPinDropBtn" aria-pressed="false">
+                        <i class="fa-solid fa-map-pin"></i> Chấm trên bản đồ
+                    </button>
+                    <button type="button" class="mf-action-chip mf-action-reset" id="mfResetBtn">
+                        <i class="fa-solid fa-rotate-left"></i> Đặt lại
+                    </button>
+                </div>
+
+                <!-- Trạng thái điểm mốc đang chọn -->
+                <div class="mf-origin-banner" id="mfOriginBanner" hidden>
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div class="mf-origin-text">
+                        <span>Mốc tìm kiếm:</span>
+                        <strong id="mfOriginLabel">—</strong>
+                    </div>
+                </div>
+
+                <!-- Bộ lọc bán kính & phòng trống -->
+                <div class="mf-controls-card">
+                    <div class="mf-radius-row">
+                        <label for="mfRadiusSlider" class="mf-radius-label">
+                            <i class="fa-solid fa-circle-dot"></i> Bán kính tìm kiếm
+                        </label>
+                        <span class="mf-radius-badge" id="mfRadiusValueText">Không giới hạn</span>
+                    </div>
+                    <input
+                        type="range"
+                        id="mfRadiusSlider"
+                        min="1"
+                        max="26"
+                        step="1"
+                        value="26"
+                        disabled
+                    >
+                    <div class="mf-radius-ticks">
+                        <span>1 km</span>
+                        <span>5 km</span>
+                        <span>10 km</span>
+                        <span>20 km</span>
+                        <span>Tất cả</span>
+                    </div>
+
+                    <div class="mf-subfilters-row">
+                        <label class="mf-check-label">
+                            <input type="checkbox" id="mfOnlyAvailableCheck">
+                            <span>Chỉ hiện khu còn phòng trống</span>
+                        </label>
+                        <span class="mf-result-count" id="mfResultCount">Đang tải khu trọ...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách Khu trọ sắp xếp từ gần đến xa -->
+            <div class="mf-list-wrap" id="mfMotelList">
+                <div class="mf-empty-state">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <p>Đang tải dữ liệu khu trọ trên bản đồ...</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CỘT PHẢI: BẢN ĐỒ LEAFLET TƯƠNG TÁC + VẼ TUYẾN ĐƯỜNG THỰC TẾ -->
+        <section class="mf-map-stage">
+            <div id="mfLeafletMap" class="mf-leaflet-map"></div>
+
+            <!-- Banner hướng dẫn khi bật chế độ chấm điểm trên bản đồ -->
+            <div class="mf-pindrop-banner" id="mfPinDropBanner" hidden>
+                <i class="fa-solid fa-hand-pointer"></i>
+                <span>Nhấp vào <strong>bất kỳ vị trí nào trên bản đồ</strong> (trường học, công ty, ngã tư...) để đặt làm mốc tìm trọ</span>
+                <button type="button" id="mfCancelPinDropBtn" title="Hủy chế độ chấm điểm">Hủy</button>
+            </div>
+
+            <!-- Thẻ nổi hiển thị Quãng đường & Thời gian chạy xe thực tế (OSRM) -->
+            <div class="mf-route-card" id="mfRouteCard" hidden>
+                <div class="mf-route-head">
+                    <span class="mf-route-badge"><i class="fa-solid fa-route"></i> Tuyến đường thực tế</span>
+                    <button type="button" class="mf-route-close" id="mfCloseRouteBtn" title="Đóng tuyến đường">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="mf-route-endpoints" id="mfRouteEndpoints">—</div>
+                <div class="mf-route-metrics">
+                    <div class="mf-metric-box">
+                        <span class="mf-metric-label">Quãng đường</span>
+                        <strong id="mfRouteDistText">—</strong>
+                    </div>
+                    <div class="mf-metric-box">
+                        <span class="mf-metric-label"><i class="fa-solid fa-motorcycle"></i> Xe máy (~)</span>
+                        <strong id="mfRouteBikeText">—</strong>
+                    </div>
+                    <div class="mf-metric-box">
+                        <span class="mf-metric-label"><i class="fa-solid fa-car"></i> Ô tô (~)</span>
+                        <strong id="mfRouteCarText">—</strong>
+                    </div>
+                </div>
+                <div class="mf-route-actions">
+                    <a href="#" target="_blank" rel="noopener" class="mf-gmaps-btn" id="mfOpenGoogleMapsBtn">
+                        <i class="fa-solid fa-diamond-turn-right"></i> Mở Google Maps dẫn đường
+                    </a>
+                    <a href="#" class="mf-detail-btn" id="mfRouteDetailBtn">
+                        Xem khu trọ <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast thông báo -->
+    <div class="toast-box" id="mfToastBox" hidden></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../../assets/js/shared-header.js?v=20261209sec2"></script>
+    <script src="../../assets/js/map-finder.js?v=20261219goongopt"></script>
+</body>
+</html>
