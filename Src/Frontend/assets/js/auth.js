@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
             body.classList.remove('light-off');
             body.classList.add('light-on');
             if (houseStatusText) {
-                houseStatusText.textContent = 'SecondHome đã sáng đèn • Bạn có thể thao tác biểu mẫu bên phải';
+                houseStatusText.textContent = 'SecondHome đã sáng đèn • Bạn có thể thao tác trên biểu mẫu';
             }
             setTimeout(() => {
                 const firstInput = document.querySelector('.auth-form.active input');
