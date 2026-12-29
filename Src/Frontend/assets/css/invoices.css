@@ -1390,3 +1390,48 @@ body.cozy-night-mode .bm-btn-submit-all {
     background: linear-gradient(135deg, #2D99AE 0%, #BCFEFE 100%);
     color: #001C44;
 }
+
+/* Chế độ tối: làm rõ nét thanh lịch sử giao dịch SePay (.ic-tx-bar), mã GD & tổng tiền hóa đơn */
+body.cozy-night-mode .ic-item strong.total {
+    color: #BCFEFE !important;
+}
+
+body.cozy-night-mode .ic-tx-bar {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(52, 211, 153, 0.36);
+    color: #D1FAE5;
+}
+
+body.cozy-night-mode .ic-tx-bar strong {
+    color: #FFFFFF;
+}
+
+body.cozy-night-mode .ic-tx-bar code {
+    background: rgba(0, 28, 68, 0.72);
+    color: #BCFEFE !important;
+    border: 1px solid rgba(188, 254, 254, 0.28);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 700;
+    word-break: break-all;
+}
+
+body.cozy-night-mode .ic-tx-bar span[style*="#059669"] {
+    color: #34D399 !important;
+}
+
+body.cozy-night-mode .ic-tx-bar span[style*="#d97706"] {
+    color: #FBBF24 !important;
+}
+
+body.cozy-night-mode .inv-status-chip.paid {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #6EE7B7 !important;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+body.cozy-night-mode .ic-linked-tickets {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(251, 191, 36, 0.35);
+    color: #FDE68A;
+}
