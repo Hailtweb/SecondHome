@@ -1,0 +1,16 @@
+.git
+.gitignore
+tailieu
+GEMINI.md
+WORKLOG.md
+Src/Backend/config/secrets.local.php
+Data/backups
+Data/*.log
+Data/backup_schedule.json
+Data/geocode_cache.json
+Data/meter_drafts.json
+Data/otp_store.json
+Data/rate_limits.json
+Data/.db_seed.lock
+img/uploads/cccd/*.jpg
+img/uploads/cccd/*.png

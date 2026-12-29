@@ -21,6 +21,7 @@ Data/geocode_cache.json
 Data/meter_drafts.json
 Data/otp_store.json
 Data/rate_limits.json
+Data/.db_seed.lock
 
 # Bảo vệ ảnh giấy tờ CCCD cá nhân không đẩy công khai lên GitHub
 img/uploads/cccd/*

@@ -25,5 +25,19 @@ if (!defined('GOOGLE_CLIENT_SECRET')) {
     define('GOOGLE_CLIENT_SECRET', getenv('GOOGLE_CLIENT_SECRET') ?: '');
 }
 if (!defined('GOOGLE_REDIRECT_URI')) {
-    define('GOOGLE_REDIRECT_URI', 'http://localhost/SecondHome/Src/Backend/api/auth.php?action=google_callback');
+    $envRedirect = getenv('GOOGLE_REDIRECT_URI') ?: '';
+    if ($envRedirect !== '') {
+        define('GOOGLE_REDIRECT_URI', $envRedirect);
+    } else {
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+        $scheme = $isHttps ? 'https' : 'http';
+        $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+        $basePath = preg_replace('#/Src/Backend/api/.*$#i', '', $scriptName);
+        if ($basePath === $scriptName) {
+            $basePath = ($host === 'localhost' || str_starts_with($host, '127.0.0.1')) ? '/SecondHome' : '';
+        }
+        define('GOOGLE_REDIRECT_URI', "{$scheme}://{$host}{$basePath}/Src/Backend/api/auth.php?action=google_callback");
+    }
 }

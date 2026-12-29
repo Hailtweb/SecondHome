@@ -143,9 +143,16 @@ function dispatchRoomSearchAlerts(PDO $pdo, int $roomID, bool $isRoomInfoUpdated
         return 0;
     }
 
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+    $scheme = $isHttps ? 'https' : 'http';
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $roomUrl = "{$scheme}://{$host}/SecondHome/Src/Frontend/pages/home/room-detail.html?roomID={$roomID}";
+    $scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    $basePath = preg_replace('#/Src/Backend/api/.*$#i', '', $scriptName);
+    if ($basePath === $scriptName) {
+        $basePath = ($host === 'localhost' || str_starts_with($host, '127.0.0.1')) ? '/SecondHome' : '';
+    }
+    $roomUrl = "{$scheme}://{$host}{$basePath}/Src/Frontend/pages/home/room-detail.html?roomID={$roomID}";
 
     $priceFmt = number_format((float)$room['price'], 0, ',', '.') . ' đ/tháng';
     $areaFmt = $room['area'] . ' m²';

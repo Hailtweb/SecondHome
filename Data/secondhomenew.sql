@@ -1,138 +1,79 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Máy chủ: 127.0.0.1:3308
--- Thời gian đã tạo: Th10 03, 2026 lúc 09:09 AM
--- Phiên bản máy phục vụ: 10.4.32-MariaDB
--- Phiên bản PHP: 8.0.30
-
+-- SecondHome Clean Demo SQL Dump (MySQL 8 / MariaDB compatible)
+-- Generated: 2026-12-29 15:14:39
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `role`;
+CREATE TABLE `role` (
+  `roleID` int(11) NOT NULL AUTO_INCREMENT,
+  `roleName` varchar(50) NOT NULL,
+  PRIMARY KEY (`roleID`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `role` (`roleID`, `roleName`) VALUES
+(1, 'Admin'),
+(2, 'Landlord'),
+(3, 'Tenant');
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+DROP TABLE IF EXISTS `user`;
+CREATE TABLE `user` (
+  `userID` int(11) NOT NULL AUTO_INCREMENT,
+  `roleID` int(11) NOT NULL,
+  `username` varchar(100) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `fullName` varchar(150) NOT NULL,
+  `phone` varchar(20) DEFAULT NULL,
+  `email` varchar(150) NOT NULL,
+  `cccd` varchar(20) DEFAULT NULL,
+  `cccdImage` varchar(255) DEFAULT NULL,
+  `googleID` varchar(255) DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'pending',
+  PRIMARY KEY (`userID`),
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `email` (`email`),
+  KEY `fk_user_role` (`roleID`),
+  CONSTRAINT `fk_user_role` FOREIGN KEY (`roleID`) REFERENCES `role` (`roleID`) ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `user` (`userID`, `roleID`, `username`, `password`, `fullName`, `phone`, `email`, `cccd`, `cccdImage`, `googleID`, `status`) VALUES
+(1, 1, 'admin', '$2y$10$yoLp3eByTu4DvMOen3re.OEYyhWurk.3JWg13E4dx9DUCMoMWBm4y', 'Quản Trị Viên SecondHome', '0901000111', 'admin@secondhome.vn', NULL, NULL, NULL, 'active'),
+(2, 2, 'hai0', '$2y$10$.e/gmYUber4udVqMBppvkug6pWRDFnlUdo40SkxmhTaNBrnmZBLM2', 'Ngyễn Trung Hải', '0962019517', 'tmtv1312@gmail.com', '074204009999', NULL, NULL, 'active'),
+(3, 3, 'hai1', '$2y$10$WGJthk.JS1qgF8zt3EURSOiUYRtj5El1EYp30p/IvKblPn7sxyOwW', 'Nguyễn Một Hải', '0123456789', 'hailmao131204@gmail.com', NULL, NULL, 'gg_eb5df0f440df8d618a8c9', 'active'),
+(4, 3, 'hai2', '$2y$10$nQrKJR8oa6uCCM.8Lp716egLXg1b5UCeuOrC1z5Yd3tVdPaoIRq4O', 'Ngyễn Hai Hải', '0223456789', 'haitrung051@gmail.com', NULL, NULL, NULL, 'active'),
+(5, 3, 'minh1', '$2y$10$WK3/8NiSAY9xCamKHcOTEO.QBwXtf1FklIETzXQmgeRPbwkNftldu', 'Nguyễn Một Minh', '0987654321', 'minhlmao112201@gmail.com', NULL, NULL, NULL, 'active'),
+(6, 2, '2224802010805', '$2y$10$Uy0y/.MyVpRELvwFOf6kh.lxNp.saAoGBOdReFSuNl.Tp5Kr2Dp6a', 'Hải Nguyễn Trung', '0987654321', '2224802010805@student.tdmu.edu.vn', '074204009999', NULL, '107047095339031294529', 'active'),
+(7, 2, 'chutro_khoi', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Trần Minh Khôi', '0908112233', 'khoi.landlord@secondhome.vn', '079092004512', NULL, NULL, 'active'),
+(8, 2, 'chutro_lananh', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Lê Thị Lan Anh', '0919223344', 'lananh.landlord@secondhome.vn', '079194008821', NULL, NULL, 'active'),
+(9, 2, 'chutro_tuan', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Phạm Quốc Tuấn', '0938334455', 'tuan.landlord@secondhome.vn', '074090003318', NULL, NULL, 'active'),
+(10, 3, 'sv_an', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Nguyễn Hoàng An', '0971112201', 'hoangan.sv@secondhome.vn', NULL, NULL, NULL, 'active'),
+(11, 3, 'sv_vy', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Trần Thảo Vy', '0971112202', 'thaovy.sv@secondhome.vn', NULL, NULL, NULL, 'active'),
+(12, 3, 'sv_khoa', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Lê Đăng Khoa', '0971112203', 'dangkhoa.sv@secondhome.vn', NULL, NULL, NULL, 'active'),
+(13, 3, 'sv_linh', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Phạm Mỹ Linh', '0971112204', 'mylinh.sv@secondhome.vn', NULL, NULL, NULL, 'active'),
+(14, 3, 'sv_duc', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Võ Minh Đức', '0971112205', 'minhduc.sv@secondhome.vn', NULL, NULL, NULL, 'active'),
+(15, 3, 'sv_ngoc', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Huỳnh Bảo Ngọc', '0971112206', 'baongoc.sv@secondhome.vn', NULL, NULL, NULL, 'active'),
+(16, 3, 'sv_huy', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Đặng Gia Huy', '0971112207', 'giahuy.sv@secondhome.vn', NULL, NULL, NULL, 'active'),
+(17, 3, 'sv_nhi', '$2y$10$EV8PxcvbYsDX2Dr21sKFAOY.abkyMTxDGxJcKCjciMjJ4/TwgfQqG', 'Bùi Yến Nhi', '0971112208', 'yennhi.sv@secondhome.vn', '079202006677', NULL, NULL, 'active');
 
---
--- Cơ sở dữ liệu: `secondhomenew`
---
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `amenity`
---
-
-CREATE TABLE `amenity` (
-  `amenityID` int(11) NOT NULL,
-  `amenityName` varchar(100) NOT NULL,
-  `iconClass` varchar(80) NOT NULL DEFAULT 'fa-solid fa-circle-check',
-  `sortOrder` int(11) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Đang đổ dữ liệu cho bảng `amenity`
---
-
-INSERT INTO `amenity` (`amenityID`, `amenityName`, `iconClass`, `sortOrder`) VALUES
-(1, 'Máy lạnh', 'fa-solid fa-snowflake', 1),
-(2, 'Gác lửng', 'fa-solid fa-layer-group', 2),
-(3, 'WC riêng', 'fa-solid fa-bath', 3),
-(4, 'Kệ bếp nấu ăn', 'fa-solid fa-kitchen-set', 4),
-(5, 'Wifi tốc độ cao', 'fa-solid fa-wifi', 5),
-(6, 'Máy giặt', 'fa-solid fa-soap', 6),
-(7, 'Tủ lạnh', 'fa-solid fa-temperature-low', 7),
-(8, 'Ban công / Cửa sổ', 'fa-solid fa-wind', 8),
-(9, 'Chỗ để xe rộng', 'fa-solid fa-motorcycle', 9),
-(10, 'Giờ giấc tự do', 'fa-solid fa-clock', 10);
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `auditlog`
---
-
-CREATE TABLE `auditlog` (
-  `logID` int(11) NOT NULL,
-  `userID` int(11) DEFAULT NULL,
-  `action` varchar(100) NOT NULL,
-  `ipAddress` varchar(45) DEFAULT NULL,
-  `changeDetails` text DEFAULT NULL,
-  `timestamp` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `contract`
---
-
-CREATE TABLE `contract` (
-  `contractID` int(11) NOT NULL,
-  `roomID` int(11) NOT NULL,
-  `landlordID` int(11) NOT NULL,
-  `tenantID` int(11) NOT NULL,
-  `deposit` decimal(15,2) NOT NULL,
-  `rentPrice` decimal(15,2) NOT NULL,
-  `paymentCycle` int(11) NOT NULL DEFAULT 1,
-  `dayStart` date NOT NULL,
-  `dayEnd` date DEFAULT NULL,
-  `otpCode` varchar(20) DEFAULT NULL,
-  `pdfUrl` varchar(255) DEFAULT NULL,
-  `status` varchar(50) DEFAULT 'pending'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `invoice`
---
-
-CREATE TABLE `invoice` (
-  `invoiceID` int(11) NOT NULL,
-  `contractID` int(11) NOT NULL,
-  `billingMonth` varchar(20) NOT NULL,
-  `oldElectricity` int(11) NOT NULL DEFAULT 0,
-  `newElectricity` int(11) NOT NULL DEFAULT 0,
-  `electricityPrice` decimal(15,2) NOT NULL DEFAULT 0.00,
-  `oldWater` int(11) NOT NULL DEFAULT 0,
-  `newWater` int(11) NOT NULL DEFAULT 0,
-  `waterPrice` decimal(15,2) NOT NULL DEFAULT 0.00,
-  `additionalCharges` decimal(15,2) DEFAULT 0.00,
-  `totalAmount` decimal(15,2) NOT NULL DEFAULT 0.00,
-  `qrMomoUrl` varchar(255) DEFAULT NULL,
-  `transactionCode` varchar(100) DEFAULT NULL,
-  `paidAt` datetime DEFAULT NULL,
-  `status` varchar(50) DEFAULT 'unpaid'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `landlord_bank`
---
-
+DROP TABLE IF EXISTS `landlord_bank`;
 CREATE TABLE `landlord_bank` (
-  `bankConfigID` int(11) NOT NULL,
+  `bankConfigID` int(11) NOT NULL AUTO_INCREMENT,
   `landlordID` int(11) NOT NULL,
   `bankCode` varchar(30) NOT NULL,
   `accountNumber` varchar(50) NOT NULL,
   `accountName` varchar(150) NOT NULL DEFAULT '',
-  `updatedAt` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `updatedAt` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`bankConfigID`),
+  UNIQUE KEY `uq_landlord_bank_owner` (`landlordID`),
+  CONSTRAINT `fk_landlord_bank_user` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `landlord_bank` (`bankConfigID`, `landlordID`, `bankCode`, `accountNumber`, `accountName`, `updatedAt`) VALUES
+(1, 2, 'MB', '0962019511', 'NGUYEN TRUNG HAI', '2026-12-04 12:28:29'),
+(3, 7, 'VCB', '1018899221', 'TRAN MINH KHOI', '2026-12-05 21:11:30'),
+(4, 8, 'TCB', '190366778899', 'LE THI LAN ANH', '2026-12-05 21:11:30'),
+(5, 9, 'ACB', '8899221100', 'PHAM QUOC TUAN', '2026-12-05 21:11:30');
 
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `landlord_payout`
---
-
+DROP TABLE IF EXISTS `landlord_payout`;
 CREATE TABLE `landlord_payout` (
-  `payoutID` int(11) NOT NULL,
+  `payoutID` int(11) NOT NULL AUTO_INCREMENT,
   `landlordID` int(11) NOT NULL,
   `billingMonth` varchar(20) NOT NULL,
   `invoiceIds` text NOT NULL,
@@ -149,34 +90,56 @@ CREATE TABLE `landlord_payout` (
   `note` text DEFAULT NULL,
   `paidByAdminID` int(11) DEFAULT NULL,
   `paidAt` datetime DEFAULT current_timestamp(),
-  `status` varchar(30) NOT NULL DEFAULT 'completed'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `status` varchar(30) NOT NULL DEFAULT 'completed',
+  PRIMARY KEY (`payoutID`),
+  KEY `fk_payout_landlord` (`landlordID`),
+  KEY `fk_payout_admin` (`paidByAdminID`),
+  KEY `idx_payout_month` (`billingMonth`),
+  CONSTRAINT `fk_payout_admin` FOREIGN KEY (`paidByAdminID`) REFERENCES `user` (`userID`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_payout_landlord` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `landlord_payout` (`payoutID`, `landlordID`, `billingMonth`, `invoiceIds`, `invoiceCount`, `grossAmount`, `feePercent`, `feeAmount`, `netAmount`, `bankCode`, `accountNumber`, `accountName`, `transferRef`, `receiptImage`, `note`, `paidByAdminID`, `paidAt`, `status`) VALUES
+(1, 2, '2026-12', '[8]', 1, '3000.00', '0.00', '0.00', '3000.00', 'MB', '0962019511', 'NGUYEN TRUNG HAI', 'PAYOUT-20261205194610-L2', NULL, NULL, 1, '2026-12-05 19:46:10', 'completed'),
+(2, 7, '2026-07', '[11,17,47]', 3, '9229500.00', '2.00', '184590.00', '9044910.00', 'VCB', '1018899221', 'TRAN MINH KHOI', 'PAYOUT-202607-L7', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-07', 1, '2026-07-25 16:00:00', 'completed'),
+(3, 7, '2026-08', '[12,18]', 2, '6747500.00', '2.00', '134950.00', '6612550.00', 'VCB', '1018899221', 'TRAN MINH KHOI', 'PAYOUT-202608-L7', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-08', 1, '2026-08-25 16:00:00', 'completed'),
+(4, 7, '2026-09', '[13,49]', 2, '5726500.00', '2.00', '114530.00', '5611970.00', 'VCB', '1018899221', 'TRAN MINH KHOI', 'PAYOUT-202609-L7', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-09', 1, '2026-09-25 16:00:00', 'completed'),
+(5, 7, '2026-11', '[15,21,51]', 3, '9553500.00', '2.00', '191070.00', '9362430.00', 'VCB', '1018899221', 'TRAN MINH KHOI', 'PAYOUT-202611-L7', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-11', 1, '2026-11-25 16:00:00', 'completed'),
+(6, 7, '2026-10', '[20,50]', 2, '6459000.00', '2.00', '129180.00', '6329820.00', 'VCB', '1018899221', 'TRAN MINH KHOI', 'PAYOUT-202610-L7', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-10', 1, '2026-10-25 16:00:00', 'completed'),
+(7, 8, '2026-07', '[23]', 1, '4714500.00', '2.00', '94290.00', '4620210.00', 'TCB', '190366778899', 'LE THI LAN ANH', 'PAYOUT-202607-L8', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-07', 1, '2026-07-25 16:00:00', 'completed'),
+(8, 8, '2026-09', '[25,31,55]', 3, '15259000.00', '2.00', '305180.00', '14953820.00', 'TCB', '190366778899', 'LE THI LAN ANH', 'PAYOUT-202609-L8', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-09', 1, '2026-09-25 16:00:00', 'completed'),
+(9, 8, '2026-10', '[26,32,56]', 3, '15227500.00', '2.00', '304550.00', '14922950.00', 'TCB', '190366778899', 'LE THI LAN ANH', 'PAYOUT-202610-L8', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-10', 1, '2026-10-25 16:00:00', 'completed'),
+(10, 8, '2026-11', '[27]', 1, '4797500.00', '2.00', '95950.00', '4701550.00', 'TCB', '190366778899', 'LE THI LAN ANH', 'PAYOUT-202611-L8', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-11', 1, '2026-11-25 16:00:00', 'completed'),
+(11, 8, '2026-08', '[30,54]', 2, '10461500.00', '2.00', '209230.00', '10252270.00', 'TCB', '190366778899', 'LE THI LAN ANH', 'PAYOUT-202608-L8', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-08', 1, '2026-08-25 16:00:00', 'completed'),
+(12, 9, '2026-07', '[35,41]', 2, '6429000.00', '2.00', '128580.00', '6300420.00', 'ACB', '8899221100', 'PHAM QUOC TUAN', 'PAYOUT-202607-L9', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-07', 1, '2026-07-25 16:00:00', 'completed'),
+(13, 9, '2026-08', '[36,42]', 2, '6433000.00', '2.00', '128660.00', '6304340.00', 'ACB', '8899221100', 'PHAM QUOC TUAN', 'PAYOUT-202608-L9', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-08', 1, '2026-08-25 16:00:00', 'completed'),
+(14, 9, '2026-09', '[37]', 1, '2633000.00', '2.00', '52660.00', '2580340.00', 'ACB', '8899221100', 'PHAM QUOC TUAN', 'PAYOUT-202609-L9', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-09', 1, '2026-09-25 16:00:00', 'completed'),
+(15, 9, '2026-11', '[39,45]', 2, '6477500.00', '2.00', '129550.00', '6347950.00', 'ACB', '8899221100', 'PHAM QUOC TUAN', 'PAYOUT-202611-L9', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-11', 1, '2026-11-25 16:00:00', 'completed'),
+(16, 9, '2026-10', '[44]', 1, '3726000.00', '2.00', '74520.00', '3651480.00', 'ACB', '8899221100', 'PHAM QUOC TUAN', 'PAYOUT-202610-L9', NULL, 'Tất toán tiền phòng thu hộ tháng 2026-10', 1, '2026-10-25 16:00:00', 'completed');
 
--- --------------------------------------------------------
+DROP TABLE IF EXISTS `amenity`;
+CREATE TABLE `amenity` (
+  `amenityID` int(11) NOT NULL AUTO_INCREMENT,
+  `amenityName` varchar(100) NOT NULL,
+  `iconClass` varchar(80) NOT NULL DEFAULT 'fa-solid fa-circle-check',
+  `sortOrder` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`amenityID`),
+  UNIQUE KEY `uq_amenity_name` (`amenityName`)
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `amenity` (`amenityID`, `amenityName`, `iconClass`, `sortOrder`) VALUES
+(1, 'Máy lạnh', 'fa-solid fa-snowflake', 1),
+(2, 'Gác lửng', 'fa-solid fa-layer-group', 2),
+(3, 'WC riêng', 'fa-solid fa-bath', 3),
+(4, 'Kệ bếp nấu ăn', 'fa-solid fa-kitchen-set', 4),
+(5, 'Wifi tốc độ cao', 'fa-solid fa-wifi', 5),
+(6, 'Máy giặt', 'fa-solid fa-soap', 6),
+(7, 'Tủ lạnh', 'fa-solid fa-temperature-low', 7),
+(8, 'Ban công / Cửa sổ', 'fa-solid fa-wind', 8),
+(9, 'Chỗ để xe rộng', 'fa-solid fa-motorcycle', 9),
+(10, 'Giờ giấc tự do', 'fa-solid fa-clock', 10);
 
---
--- Cấu trúc bảng cho bảng `media`
---
-
-CREATE TABLE `media` (
-  `mediaID` int(11) NOT NULL,
-  `motelID` int(11) DEFAULT NULL,
-  `roomID` int(11) DEFAULT NULL,
-  `ticketID` int(11) DEFAULT NULL,
-  `fileType` varchar(50) NOT NULL,
-  `fileUrl` varchar(255) NOT NULL,
-  `isThumbnail` tinyint(1) DEFAULT 0,
-  `uploadedAt` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `motel`
---
-
+DROP TABLE IF EXISTS `motel`;
 CREATE TABLE `motel` (
-  `motelID` int(11) NOT NULL,
+  `motelID` int(11) NOT NULL AUTO_INCREMENT,
   `landlordID` int(11) NOT NULL,
   `motelName` varchar(200) NOT NULL,
   `address` varchar(255) NOT NULL,
@@ -184,32 +147,554 @@ CREATE TABLE `motel` (
   `longitude` decimal(11,8) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `approvalStatus` varchar(50) DEFAULT 'pending',
-  `rejectReason` text DEFAULT NULL
+  `rejectReason` text DEFAULT NULL,
+  PRIMARY KEY (`motelID`),
+  KEY `fk_motel_landlord` (`landlordID`),
+  KEY `idx_motel_approval_status` (`approvalStatus`),
+  KEY `idx_motel_coords` (`latitude`,`longitude`),
+  CONSTRAINT `fk_motel_landlord` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `motel` (`motelID`, `landlordID`, `motelName`, `address`, `latitude`, `longitude`, `description`, `approvalStatus`, `rejectReason`) VALUES
+(1, 2, 'Nhà trọ Bất động', 'Chợ Thông Dụng, Đường D3, Khu phố 3, Phường An Phú, Thành phố Hồ Chí Minh', '10.93596030', '106.74479490', '[Giá tham khảo: 2.300.000]\nPhòng có sẵn tủ quần áo, máy lạnh\r\nĐiện 3k5/kwh\r\nNước 70k/người\r\nPhí dịch vụ 120k\r\nMáy giặt chung, wifi, camera an ninh 24/24\r\nKhông nuôi thú cưng, không nhận xe điện', 'approved', NULL),
+(2, 2, 'PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA', 'Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh', '10.97555370', '106.66909140', '[Giá tham khảo: 2.000.000]\nPhòng trọ sinh viên giá siêu rẻ, ngay mặt tiền đường Ngô Gia Tự, kdc Chánh Nghĩa\r\nYên tĩnh, an ninh, sạch sẽ\r\nĐẦU THÁNG MỚI CÓ PHÒNG TRỐNG NHA.\r\n3 KHÔNG ❌❌❌\r\n❌ KHÔNG Karaoke\r\n❌ KHÔNG tụ tập ăn nhậu\r\n❌ KHÔNG nuôi mèo chó', 'approved', NULL),
+(3, 2, 'Trọ làng đại học dĩ', 'Đường Đào Sư Tích, Khu phố Nội Hóa 1, Phường Đông Hòa, Thành phố Hồ Chí Minh', '10.89075030', '106.80190214', '[Giá tham khảo: 3.000.000]\n- Vị trí: Gần Ga Metro Đại học Quốc gia, Suối Tiên, Khu Công nghệ cao. Thuận tiện di chuyển ra ĐT743A, Quốc lộ 1K, Xa lộ Hà Nội.\r\n- Tiện nghi phòng: Phòng riêng thiết kế thoáng sáng, có cửa sổ. Trang bị sẵn máy lạnh, giường tầng, tủ quần áo, bàn ghế, kệ bếp và thiết bị vệ sinh đầy đủ. Có thể trang bị thêm nệm, tủ lạnh, máy nước nóng, bếp điện tùy nhu cầu.\r\n- Tiện ích chung: Khu vực nhà xe siêu rộng, có máy giặt chung, hành lang thoáng đãng.\r\n- Không gian phù hợp cho 2 người ở thoải mái, đầy đủ tiện nghi.', 'approved', NULL),
+(4, 6, 'test', 'Hoà Lân 2, Phường Thuận Giao, Thành phố Hồ Chí Minh', '10.94683515', '106.71431052', '[Giá tham khảo: 3.000.000]\nD22CNTT02\r\nNguyễn Trung hải', 'approved', NULL),
+(5, 7, 'Khu Trọ Xanh Làng Đại Học — Cơ Sở 1', 'Đường Võ Trường Toản, Phường Linh Trung, TP. Thủ Đức, TP. Hồ Chí Minh', '10.87520000', '106.80120000', '[Giá tham khảo: 2.400.000 - 3.600.000 đ]\nKhu trọ mới xây 4 tầng cách ĐH Bách Khoa & ĐH CNTT chỉ 5 phút đi xe. Có hầm gửi xe rộng, khóa vân tay 24/7, camera an ninh từng tầng, giờ giấc tự do không chung chủ.', 'approved', NULL),
+(6, 8, 'SecondHome Studio Bình Thạnh', 'Đường Nguyễn Gia Trí (D2), Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh', '10.80350000', '106.71450000', '[Giá tham khảo: 3.800.000 - 5.200.000 đ]\nCăn hộ dịch vụ mini trung tâm Bình Thạnh gần ĐH HUTECH, ĐH Giao Thông Vận Tải. Thang máy tốc độ cao, nội thất gỗ hiện đại, ban công đón nắng sáng, bảo vệ trực 24/24.', 'approved', NULL),
+(7, 9, 'Nhà Trọ Cao Cấp Thủ Dầu Một Center', 'Đường Phú Lợi, Phường Phú Hòa, TP. Thủ Dầu Một, Bình Dương', '10.98040000', '106.67420000', '[Giá tham khảo: 2.200.000 - 3.200.000 đ]\nCách ĐH Thủ Dầu Một chỉ 300m, hẻm nhựa xe hơi sạch sẽ yên tĩnh. Phòng lát gạch sáng bóng, có gác đúc chắc chắn, kệ bếp đá hoa cương, wifi cáp quang mạnh từng lầu.', 'approved', NULL),
+(8, 7, 'Dãy Trọ Sinh Viên Gác Lửng Dĩ An', 'Đường Nguyễn An Ninh, Phường Dĩ An, TP. Dĩ An, Bình Dương', '10.90560000', '106.77180000', '[Giá tham khảo: 1.900.000 - 2.800.000 đ]\nKhu trọ giá sinh viên sạch đẹp gần chợ Dĩ An và tuyến xe buýt đi Làng Đại học. Có sân phơi chung rộng, máy giặt dùng chung, khu để xe riêng an toàn.', 'approved', NULL),
+(9, 8, 'Mini House Gần ĐH Tôn Đức Thắng Q7', 'Đường Lê Văn Lương, Phường Tân Phong, Quận 7, TP. Hồ Chí Minh', '10.73240000', '106.70150000', '[Giá tham khảo: 3.500.000 - 4.800.000 đ]\nTòa nhà căn hộ mini cao cấp gần Lotte Mart Quận 7 & ĐH Tôn Đức Thắng. Full nội thất cao cấp, dọn vào ở ngay, hành lang rộng thoáng có cây xanh.', 'approved', NULL),
+(10, 9, 'Trọ An Yên Khu Công Nghệ Cao Thủ Đức', 'Đường Lê Văn Việt, Phường Tăng Nhơn Phú A, TP. Thủ Đức, TP. Hồ Chí Minh', '10.84580000', '106.78650000', '[Giá tham khảo: 2.500.000 - 3.400.000 đ]\nVị trí thuận tiện cho sinh viên FPT, HUTECH Khu CNC và nhân viên văn phòng. Khu dân cư văn minh, điện nước giá nhà nước, quản lý chuyên nghiệp.', 'approved', NULL),
+(11, 7, 'Nhà Trọ Mới Gần Ga Metro Suối Tiên', 'Đường Tân Lập, Phường Đông Hòa, TP. Dĩ An, Bình Dương', '10.86650000', '106.80250000', '[Giá tham khảo: 2.700.000 - 3.500.000 đ]\nKhu trọ mới hoàn thiện cách Ga Metro số 1 chỉ 700m, đang gửi hồ sơ chờ Quản trị viên SecondHome kiểm duyệt công khai.', 'pending', NULL),
+(12, 8, 'Căn Hộ Mini Sân Bay Tân Bình', 'Đường Cộng Hòa, Phường 12, Quận Tân Bình, TP. Hồ Chí Minh', '10.80180000', '106.65520000', '[Giá tham khảo: 4.200.000 - 5.500.000 đ]\nCăn hộ mini full nội thất gần sân bay Tân Sơn Nhất, khóa từ, thang máy, đang chờ Admin kiểm duyệt.', 'approved', NULL);
+
+DROP TABLE IF EXISTS `room`;
+CREATE TABLE `room` (
+  `roomID` int(11) NOT NULL AUTO_INCREMENT,
+  `motelID` int(11) NOT NULL,
+  `roomName` varchar(100) NOT NULL,
+  `price` decimal(15,2) NOT NULL,
+  `area` float NOT NULL,
+  `status` varchar(50) DEFAULT 'available',
+  `deletedAt` datetime DEFAULT NULL,
+  PRIMARY KEY (`roomID`),
+  KEY `fk_room_motel` (`motelID`),
+  KEY `idx_room_status` (`status`),
+  KEY `idx_room_deleted_at` (`deletedAt`),
+  KEY `idx_room_price` (`price`),
+  KEY `idx_room_area` (`area`),
+  CONSTRAINT `fk_room_motel` FOREIGN KEY (`motelID`) REFERENCES `motel` (`motelID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `room` (`roomID`, `motelID`, `roomName`, `price`, `area`, `status`, `deletedAt`) VALUES
+(1, 3, 'phòng 1', '3000000.00', 25, 'occupied', NULL),
+(2, 3, 'phòng 2', '3000000.00', 20, 'available', NULL),
+(3, 2, 'Phòng 1', '2500000.00', 25, 'available', NULL),
+(4, 4, 'Phòng', '3000000.00', 30, 'occupied', NULL),
+(5, 2, 'Phòng 2', '3000000.00', 25, 'available', NULL),
+(6, 1, 'phòng 1', '5300000.00', 40, 'available', NULL),
+(7, 5, 'Phòng 101 (Gác lửng)', '2600000.00', 22, 'occupied', NULL),
+(8, 5, 'Phòng 102 (Cửa sổ thoáng)', '2400000.00', 20, 'available', NULL),
+(9, 5, 'Phòng 201 (Ban công lớn)', '3200000.00', 26, 'occupied', NULL),
+(10, 5, 'Phòng 302 (Full nội thất)', '3600000.00', 28, 'available', NULL),
+(11, 6, 'Studio S201', '4200000.00', 30, 'occupied', NULL),
+(12, 6, 'Studio S202', '3800000.00', 27, 'available', NULL),
+(13, 6, 'Studio VIP 401', '5200000.00', 36, 'occupied', NULL),
+(14, 6, 'Studio 305', '4500000.00', 32, 'maintenance', NULL),
+(15, 7, 'Phòng A01', '2200000.00', 20, 'occupied', NULL),
+(16, 7, 'Phòng A02', '2500000.00', 23, 'available', NULL),
+(17, 7, 'Phòng B01 (Có máy lạnh)', '2900000.00', 25, 'available', NULL),
+(18, 7, 'Phòng B02 (Góc 2 mặt thoáng)', '3200000.00', 28, 'occupied', NULL),
+(19, 8, 'Phòng D1', '1900000.00', 16, 'available', NULL),
+(20, 8, 'Phòng D2', '2100000.00', 18, 'occupied', NULL),
+(21, 8, 'Phòng D3 (Máy lạnh)', '2600000.00', 22, 'available', NULL),
+(22, 8, 'Phòng D4', '2800000.00', 24, 'available', NULL),
+(23, 9, 'Phòng Q7-101', '3500000.00', 25, 'available', NULL),
+(24, 9, 'Phòng Q7-202', '4100000.00', 29, 'occupied', NULL),
+(25, 9, 'Phòng Q7-301 (Ban công)', '4800000.00', 34, 'available', NULL),
+(26, 9, 'Phòng Q7-302', '3900000.00', 27, 'maintenance', NULL),
+(27, 10, 'Phòng K101', '2500000.00', 21, 'available', NULL),
+(28, 10, 'Phòng K201', '2900000.00', 24, 'available', NULL),
+(29, 10, 'Phòng K301', '3400000.00', 28, 'available', NULL),
+(30, 4, 'phòng 2', '4000000.00', 35, 'available', NULL);
+
+DROP TABLE IF EXISTS `room_amenity`;
+CREATE TABLE `room_amenity` (
+  `roomID` int(11) NOT NULL,
+  `amenityID` int(11) NOT NULL,
+  PRIMARY KEY (`roomID`,`amenityID`),
+  KEY `fk_ra_amenity` (`amenityID`),
+  CONSTRAINT `fk_ra_amenity` FOREIGN KEY (`amenityID`) REFERENCES `amenity` (`amenityID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_ra_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `room_amenity` (`roomID`, `amenityID`) VALUES
+(1, 1),
+(1, 3),
+(1, 5),
+(1, 9),
+(1, 10),
+(2, 1),
+(2, 2),
+(2, 3),
+(2, 4),
+(2, 5),
+(2, 8),
+(2, 9),
+(3, 2),
+(3, 3),
+(3, 5),
+(3, 6),
+(3, 9),
+(3, 10),
+(4, 1),
+(4, 3),
+(4, 5),
+(4, 9),
+(4, 10),
+(5, 1),
+(5, 2),
+(5, 3),
+(5, 4),
+(5, 5),
+(5, 8),
+(5, 9),
+(6, 1),
+(6, 2),
+(6, 3),
+(6, 4),
+(6, 5),
+(6, 6),
+(6, 7),
+(6, 8),
+(6, 9),
+(6, 10),
+(7, 1),
+(7, 2),
+(7, 3),
+(7, 4),
+(7, 5),
+(7, 9),
+(7, 10),
+(8, 1),
+(8, 3),
+(8, 5),
+(8, 8),
+(8, 9),
+(8, 10),
+(9, 1),
+(9, 2),
+(9, 3),
+(9, 4),
+(9, 5),
+(9, 6),
+(9, 8),
+(9, 9),
+(9, 10),
+(10, 1),
+(10, 2),
+(10, 3),
+(10, 4),
+(10, 5),
+(10, 6),
+(10, 7),
+(10, 8),
+(10, 9),
+(10, 10),
+(11, 1),
+(11, 3),
+(11, 4),
+(11, 5),
+(11, 6),
+(11, 7),
+(11, 8),
+(11, 9),
+(11, 10),
+(12, 1),
+(12, 3),
+(12, 4),
+(12, 5),
+(12, 7),
+(12, 8),
+(12, 9),
+(12, 10),
+(13, 1),
+(13, 2),
+(13, 3),
+(13, 4),
+(13, 5),
+(13, 6),
+(13, 7),
+(13, 8),
+(13, 9),
+(13, 10),
+(14, 1),
+(14, 3),
+(14, 4),
+(14, 5),
+(14, 6),
+(14, 7),
+(14, 8),
+(14, 9),
+(15, 2),
+(15, 3),
+(15, 4),
+(15, 5),
+(15, 9),
+(15, 10),
+(16, 1),
+(16, 2),
+(16, 3),
+(16, 4),
+(16, 5),
+(16, 9),
+(16, 10),
+(17, 1),
+(17, 2),
+(17, 3),
+(17, 4),
+(17, 5),
+(17, 8),
+(17, 9),
+(17, 10),
+(18, 1),
+(18, 2),
+(18, 3),
+(18, 4),
+(18, 5),
+(18, 6),
+(18, 8),
+(18, 9),
+(18, 10),
+(19, 2),
+(19, 3),
+(19, 5),
+(19, 9),
+(19, 10),
+(20, 2),
+(20, 3),
+(20, 4),
+(20, 5),
+(20, 6),
+(20, 9),
+(20, 10),
+(21, 1),
+(21, 2),
+(21, 3),
+(21, 4),
+(21, 5),
+(21, 6),
+(21, 9),
+(21, 10),
+(22, 1),
+(22, 2),
+(22, 3),
+(22, 4),
+(22, 5),
+(22, 8),
+(22, 9),
+(22, 10),
+(23, 1),
+(23, 3),
+(23, 4),
+(23, 5),
+(23, 7),
+(23, 9),
+(23, 10),
+(24, 1),
+(24, 3),
+(24, 4),
+(24, 5),
+(24, 6),
+(24, 7),
+(24, 8),
+(24, 9),
+(24, 10),
+(25, 1),
+(25, 2),
+(25, 3),
+(25, 4),
+(25, 5),
+(25, 6),
+(25, 7),
+(25, 8),
+(25, 9),
+(25, 10),
+(26, 1),
+(26, 3),
+(26, 4),
+(26, 5),
+(26, 7),
+(26, 8),
+(26, 9),
+(27, 1),
+(27, 2),
+(27, 3),
+(27, 5),
+(27, 9),
+(27, 10),
+(28, 1),
+(28, 2),
+(28, 3),
+(28, 4),
+(28, 5),
+(28, 8),
+(28, 9),
+(28, 10),
+(29, 1),
+(29, 2),
+(29, 3),
+(29, 4),
+(29, 5),
+(29, 6),
+(29, 7),
+(29, 8),
+(29, 9),
+(29, 10),
+(30, 1),
+(30, 2),
+(30, 3),
+(30, 4),
+(30, 5),
+(30, 6),
+(30, 7),
+(30, 8),
+(30, 9),
+(30, 10);
 
--- --------------------------------------------------------
+DROP TABLE IF EXISTS `media`;
+CREATE TABLE `media` (
+  `mediaID` int(11) NOT NULL AUTO_INCREMENT,
+  `motelID` int(11) DEFAULT NULL,
+  `roomID` int(11) DEFAULT NULL,
+  `ticketID` int(11) DEFAULT NULL,
+  `fileType` varchar(50) NOT NULL,
+  `fileUrl` varchar(255) NOT NULL,
+  `isThumbnail` tinyint(1) DEFAULT 0,
+  `uploadedAt` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`mediaID`),
+  KEY `fk_media_motel` (`motelID`),
+  KEY `fk_media_room` (`roomID`),
+  KEY `fk_media_ticket` (`ticketID`),
+  CONSTRAINT `fk_media_motel` FOREIGN KEY (`motelID`) REFERENCES `motel` (`motelID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_media_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_media_ticket` FOREIGN KEY (`ticketID`) REFERENCES `ticket` (`ticketID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=98 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `media` (`mediaID`, `motelID`, `roomID`, `ticketID`, `fileType`, `fileUrl`, `isThumbnail`, `uploadedAt`) VALUES
+(1, 1, NULL, NULL, 'image', 'img/uploads/motels/motel_1_1795301213_0.png', 1, '2026-11-22 05:46:53'),
+(2, 1, NULL, NULL, 'image', 'img/uploads/motels/motel_1_1795301213_1.png', 0, '2026-11-22 05:46:53'),
+(3, 1, NULL, NULL, 'image', 'img/uploads/motels/motel_1_1795301213_2.png', 0, '2026-11-22 05:46:53'),
+(4, 1, NULL, NULL, 'image', 'img/uploads/motels/motel_1_1795301213_3.png', 0, '2026-11-22 05:46:53'),
+(5, 2, NULL, NULL, 'image', 'img/uploads/motels/motel_2_1795301598_0.png', 1, '2026-11-22 05:53:18'),
+(6, 2, NULL, NULL, 'image', 'img/uploads/motels/motel_2_1795301598_1.png', 0, '2026-11-22 05:53:18'),
+(7, 2, NULL, NULL, 'image', 'img/uploads/motels/motel_2_1795301598_2.png', 0, '2026-11-22 05:53:18'),
+(8, 2, NULL, NULL, 'image', 'img/uploads/motels/motel_2_1795301598_3.png', 0, '2026-11-22 05:53:18'),
+(9, 3, NULL, NULL, 'image', 'img/uploads/motels/motel_3_1795304833_0.png', 1, '2026-11-22 06:47:13'),
+(10, 3, NULL, NULL, 'image', 'img/uploads/motels/motel_3_1795304833_1.png', 0, '2026-11-22 06:47:13'),
+(11, 3, NULL, NULL, 'image', 'img/uploads/motels/motel_3_1795304833_2.png', 0, '2026-11-22 06:47:13'),
+(12, 3, NULL, NULL, 'image', 'img/uploads/motels/motel_3_1795304833_3.png', 0, '2026-11-22 06:47:13'),
+(13, 3, NULL, NULL, 'image', 'img/uploads/motels/motel_3_1795304833_4.png', 0, '2026-11-22 06:47:13'),
+(14, NULL, 1, NULL, 'image', 'img/uploads/rooms/room_r1_1795305993_0_8ed6a5.png', 1, '2026-11-22 07:06:33'),
+(15, NULL, 1, NULL, 'image', 'img/uploads/rooms/room_r1_1795305993_1_3d43f8.png', 0, '2026-11-22 07:06:33'),
+(16, NULL, 1, NULL, 'image', 'img/uploads/rooms/room_r1_1795305993_2_c7f2ed.png', 0, '2026-11-22 07:06:33'),
+(17, NULL, 1, NULL, 'image', 'img/uploads/rooms/room_r1_1795305993_3_14f50c.png', 0, '2026-11-22 07:06:33'),
+(18, NULL, 2, NULL, 'image', 'img/uploads/rooms/room_r2_1795306040_0_67bbf0.png', 0, '2026-11-22 07:07:20'),
+(19, NULL, 2, NULL, 'image', 'img/uploads/rooms/room_r2_1795306040_1_1c3bc8.png', 0, '2026-11-22 07:07:20'),
+(20, NULL, 2, NULL, 'image', 'img/uploads/rooms/room_r2_1795306040_2_c3ff64.png', 1, '2026-11-22 07:07:20'),
+(21, NULL, 3, NULL, 'image', 'img/uploads/rooms/room_r3_1795306213_0_242496.png', 1, '2026-11-22 07:10:13'),
+(22, NULL, 3, NULL, 'image', 'img/uploads/rooms/room_r3_1795306213_1_bf24a9.png', 0, '2026-11-22 07:10:13'),
+(23, NULL, 3, NULL, 'image', 'img/uploads/rooms/room_r3_1795306213_2_5ac74a.png', 0, '2026-11-22 07:10:13'),
+(24, 4, NULL, NULL, 'image', 'img/uploads/motels/motel_4_1795352222_0.png', 1, '2026-11-22 19:57:02'),
+(25, 4, NULL, NULL, 'image', 'img/uploads/motels/motel_4_1795352222_1.png', 0, '2026-11-22 19:57:02'),
+(26, 4, NULL, NULL, 'image', 'img/uploads/motels/motel_4_1795352222_2.png', 0, '2026-11-22 19:57:02'),
+(27, 4, NULL, NULL, 'image', 'img/uploads/motels/motel_4_1795352222_3.png', 0, '2026-11-22 19:57:02'),
+(28, 4, NULL, NULL, 'image', 'img/uploads/motels/motel_4_1795352222_4.png', 0, '2026-11-22 19:57:02'),
+(29, NULL, 4, NULL, 'image', 'img/uploads/rooms/room_r4_1795352359_0_0c248e.png', 0, '2026-11-22 19:59:19'),
+(30, NULL, 4, NULL, 'image', 'img/uploads/rooms/room_r4_1795352359_1_c9ab7b.png', 1, '2026-11-22 19:59:19'),
+(31, NULL, NULL, 1, 'image', 'img/uploads/tickets/ticket_t1_1796204548_0_515129.png', 0, '2026-12-02 16:42:28'),
+(32, NULL, 5, NULL, 'image', 'img/uploads/rooms/room_r5_1796208737_0_c7dad4.png', 1, '2026-12-02 17:52:17'),
+(33, NULL, 5, NULL, 'image', 'img/uploads/rooms/room_r5_1796208737_1_603539.png', 0, '2026-12-02 17:52:17'),
+(34, NULL, 5, NULL, 'image', 'img/uploads/rooms/room_r5_1796208737_2_b23474.png', 0, '2026-12-02 17:52:17'),
+(35, NULL, 6, NULL, 'image', 'img/uploads/rooms/room_r6_1796479082_0_9ef8a2.jpg', 1, '2026-12-05 20:58:02'),
+(36, NULL, 6, NULL, 'image', 'img/uploads/rooms/room_r6_1796479082_1_ed81c6.jpg', 0, '2026-12-05 20:58:02'),
+(37, NULL, 6, NULL, 'image', 'img/uploads/rooms/room_r6_1796479082_2_8a7a93.jpg', 0, '2026-12-05 20:58:02'),
+(38, NULL, 6, NULL, 'image', 'img/uploads/rooms/room_r6_1796479082_3_260f78.jpg', 0, '2026-12-05 20:58:02'),
+(39, NULL, 6, NULL, 'image', 'img/uploads/rooms/room_r6_1796479082_4_1d735a.jpg', 0, '2026-12-05 20:58:02'),
+(40, 5, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_1.jpg', 1, '2026-12-05 21:11:30'),
+(41, 5, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:30'),
+(42, 5, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 0, '2026-12-05 21:11:30'),
+(43, NULL, 7, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 1, '2026-12-05 21:11:30'),
+(44, NULL, 7, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:30'),
+(45, NULL, 8, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 1, '2026-12-05 21:11:30'),
+(46, NULL, 8, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:30'),
+(47, NULL, 9, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:30'),
+(48, NULL, 9, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:30'),
+(49, NULL, 10, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:30'),
+(50, NULL, 10, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:30'),
+(51, 6, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_3.jpg', 1, '2026-12-05 21:11:30'),
+(52, 6, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 0, '2026-12-05 21:11:30'),
+(53, 6, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:30'),
+(54, NULL, 11, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:30'),
+(55, NULL, 11, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:30'),
+(56, NULL, 12, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 1, '2026-12-05 21:11:30'),
+(57, NULL, 12, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 0, '2026-12-05 21:11:30'),
+(58, NULL, 13, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:30'),
+(59, NULL, 13, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:30'),
+(60, NULL, 14, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 1, '2026-12-05 21:11:30'),
+(61, 7, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(62, 7, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:31'),
+(63, 7, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:31'),
+(64, NULL, 15, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 1, '2026-12-05 21:11:31'),
+(65, NULL, 16, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 1, '2026-12-05 21:11:31'),
+(66, NULL, 16, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:31'),
+(67, NULL, 17, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(68, NULL, 18, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(69, NULL, 18, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:31'),
+(70, 8, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(71, 8, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:31'),
+(72, NULL, 19, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 1, '2026-12-05 21:11:31'),
+(73, NULL, 20, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 1, '2026-12-05 21:11:31'),
+(74, NULL, 21, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 1, '2026-12-05 21:11:31'),
+(75, NULL, 21, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:31'),
+(76, NULL, 22, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(77, 9, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_3.jpg', 1, '2026-12-05 21:11:31'),
+(78, 9, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 0, '2026-12-05 21:11:31'),
+(79, NULL, 23, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 1, '2026-12-05 21:11:31'),
+(80, NULL, 23, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 0, '2026-12-05 21:11:31'),
+(81, NULL, 24, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(82, NULL, 25, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(83, NULL, 25, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:31'),
+(84, NULL, 26, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 1, '2026-12-05 21:11:31'),
+(85, 10, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_1.jpg', 1, '2026-12-05 21:11:31'),
+(86, 10, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 0, '2026-12-05 21:11:31'),
+(87, NULL, 27, NULL, 'image', 'img/uploads/rooms/room_demo_1.jpg', 1, '2026-12-05 21:11:31'),
+(88, NULL, 28, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(89, NULL, 29, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 1, '2026-12-05 21:11:31'),
+(90, NULL, 29, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:31'),
+(91, 11, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_1.jpg', 1, '2026-12-05 21:11:31'),
+(92, 11, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_2.jpg', 0, '2026-12-05 21:11:31'),
+(93, 12, NULL, NULL, 'image', 'img/uploads/motels/motel_demo_3.jpg', 1, '2026-12-05 21:11:31'),
+(94, 12, NULL, NULL, 'image', 'img/uploads/rooms/room_demo_3.jpg', 0, '2026-12-05 21:11:31'),
+(95, NULL, 30, NULL, 'image', 'img/uploads/rooms/room_r30_1797706877_0_85cf83.jpg', 1, '2026-12-20 02:01:17'),
+(96, NULL, 30, NULL, 'image', 'img/uploads/rooms/room_r30_1797706877_1_d109a0.jpg', 0, '2026-12-20 02:01:17'),
+(97, NULL, 30, NULL, 'image', 'img/uploads/rooms/room_r30_1797706877_2_909c7d.jpg', 0, '2026-12-20 02:01:17');
 
---
--- Cấu trúc bảng cho bảng `notification`
---
+DROP TABLE IF EXISTS `contract`;
+CREATE TABLE `contract` (
+  `contractID` int(11) NOT NULL AUTO_INCREMENT,
+  `roomID` int(11) NOT NULL,
+  `landlordID` int(11) NOT NULL,
+  `tenantID` int(11) NOT NULL,
+  `deposit` decimal(15,2) NOT NULL,
+  `rentPrice` decimal(15,2) NOT NULL,
+  `paymentCycle` int(11) NOT NULL DEFAULT 1,
+  `dayStart` date NOT NULL,
+  `dayEnd` date DEFAULT NULL,
+  `otpCode` varchar(20) DEFAULT NULL,
+  `pdfUrl` varchar(255) DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'pending',
+  PRIMARY KEY (`contractID`),
+  KEY `fk_contract_room` (`roomID`),
+  KEY `fk_contract_landlord` (`landlordID`),
+  KEY `fk_contract_tenant` (`tenantID`),
+  CONSTRAINT `fk_contract_landlord` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON UPDATE CASCADE,
+  CONSTRAINT `fk_contract_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON UPDATE CASCADE,
+  CONSTRAINT `fk_contract_tenant` FOREIGN KEY (`tenantID`) REFERENCES `user` (`userID`) ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `contract` (`contractID`, `roomID`, `landlordID`, `tenantID`, `deposit`, `rentPrice`, `paymentCycle`, `dayStart`, `dayEnd`, `otpCode`, `pdfUrl`, `status`) VALUES
+(1, 1, 2, 4, '3000000.00', '3000.00', 1, '2026-11-22', NULL, NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(2, 4, 6, 3, '3000000.00', '3000000.00', 1, '2026-11-22', NULL, NULL, 'img/uploads/signatures/sig_c2_1795352588.png', 'active'),
+(3, 7, 7, 10, '2600000.00', '2600000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(4, 9, 7, 11, '3200000.00', '3200000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(5, 11, 8, 12, '4200000.00', '4200000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(6, 13, 8, 13, '5200000.00', '5200000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(7, 15, 9, 14, '2200000.00', '2200000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(8, 18, 9, 15, '3200000.00', '3200000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(9, 20, 7, 16, '2100000.00', '2100000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(10, 24, 8, 17, '4100000.00', '4100000.00', 1, '2026-06-15', '2027-06-15', NULL, 'img/uploads/signatures/sig_c1_1795351900.png', 'active'),
+(11, 29, 9, 5, '3400000.00', '3400000.00', 1, '2026-12-06', NULL, '788448', NULL, 'pending');
 
-CREATE TABLE `notification` (
-  `notifyID` int(11) NOT NULL,
-  `recipientID` int(11) NOT NULL,
-  `title` varchar(200) NOT NULL,
-  `content` text NOT NULL,
-  `isRead` tinyint(1) DEFAULT 0,
-  `createdAt` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+DROP TABLE IF EXISTS `invoice`;
+CREATE TABLE `invoice` (
+  `invoiceID` int(11) NOT NULL AUTO_INCREMENT,
+  `contractID` int(11) NOT NULL,
+  `billingMonth` varchar(20) NOT NULL,
+  `oldElectricity` int(11) NOT NULL DEFAULT 0,
+  `newElectricity` int(11) NOT NULL DEFAULT 0,
+  `electricityPrice` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `oldWater` int(11) NOT NULL DEFAULT 0,
+  `newWater` int(11) NOT NULL DEFAULT 0,
+  `waterPrice` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `additionalCharges` decimal(15,2) DEFAULT 0.00,
+  `totalAmount` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `qrMomoUrl` varchar(255) DEFAULT NULL,
+  `transactionCode` varchar(100) DEFAULT NULL,
+  `paidAt` datetime DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'unpaid',
+  PRIMARY KEY (`invoiceID`),
+  UNIQUE KEY `uq_invoice_transaction_code` (`transactionCode`),
+  KEY `fk_invoice_contract` (`contractID`),
+  KEY `idx_invoice_billing_month` (`billingMonth`),
+  KEY `idx_invoice_status` (`status`),
+  CONSTRAINT `fk_invoice_contract` FOREIGN KEY (`contractID`) REFERENCES `contract` (`contractID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=62 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `invoice` (`invoiceID`, `contractID`, `billingMonth`, `oldElectricity`, `newElectricity`, `electricityPrice`, `oldWater`, `newWater`, `waterPrice`, `additionalCharges`, `totalAmount`, `qrMomoUrl`, `transactionCode`, `paidAt`, `status`) VALUES
+(8, 1, '2026-12', 0, 0, '3500.00', 0, 0, '15000.00', '0.00', '3000.00', 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=2%7C99%7C0962019517%7CNgy%E1%BB%85n%20Trung%20H%E1%BA%A3i%7Ctmtv1312%40gmail.com%7C0%7C0%7C3000%7CSecondHome%20HD8%20T2026-12%7Ctransfer_myqr', 'SEPAY-FT26336583601310-HD8', '2026-12-02 16:21:05', 'paid'),
+(9, 1, '2026-11', 0, 0, '3500.00', 0, 0, '15000.00', '0.00', '3000.00', 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=2%7C99%7C0962019517%7CNgy%E1%BB%85n%20Trung%20H%E1%BA%A3i%7Ctmtv1312%40gmail.com%7C0%7C0%7C3000%7CSecondHome%20HD9%20T2026-11%7Ctransfer_myqr', 'CASH-20261205193646-HD9-9A07', '2026-12-05 19:36:46', 'paid'),
+(10, 1, '2026-10', 0, 0, '3500.00', 0, 0, '15000.00', '0.00', '3000.00', 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=2%7C99%7C0962019517%7CNgy%E1%BB%85n%20Trung%20H%E1%BA%A3i%7Ctmtv1312%40gmail.com%7C0%7C0%7C3000%7CSecondHome%20HD10%20T2026-10%7Ctransfer_myqr', NULL, NULL, 'unpaid'),
+(11, 3, '2026-07', 120, 185, '3500.00', 20, 24, '15000.00', '120000.00', '3007500.00', NULL, 'SEPAY-DEMO-202607-C3', '2026-07-05 10:15:00', 'paid'),
+(12, 3, '2026-08', 185, 257, '3500.00', 24, 29, '15000.00', '120000.00', '3047000.00', NULL, 'SEPAY-DEMO-202608-C3', '2026-08-05 10:15:00', 'paid'),
+(13, 3, '2026-09', 257, 336, '3500.00', 29, 35, '15000.00', '120000.00', '3086500.00', NULL, 'SEPAY-DEMO-202609-C3', '2026-09-05 10:15:00', 'paid'),
+(14, 3, '2026-10', 336, 422, '3500.00', 35, 42, '15000.00', '120000.00', '3126000.00', NULL, 'CASH-DEMO-202610-C3', '2026-10-05 10:15:00', 'paid'),
+(15, 3, '2026-11', 422, 515, '3500.00', 42, 50, '15000.00', '120000.00', '3165500.00', NULL, 'SEPAY-DEMO-202611-C3', '2026-11-05 10:15:00', 'paid'),
+(16, 3, '2026-12', 515, 615, '3500.00', 50, 54, '15000.00', '120000.00', '3130000.00', NULL, 'SEPAY-DEMO-202612-C3', '2026-12-03 14:20:00', 'paid'),
+(17, 4, '2026-07', 145, 221, '3500.00', 24, 29, '15000.00', '120000.00', '3661000.00', NULL, 'SEPAY-DEMO-202607-C4', '2026-07-06 10:15:00', 'paid'),
+(18, 4, '2026-08', 221, 304, '3500.00', 29, 35, '15000.00', '120000.00', '3700500.00', NULL, 'SEPAY-DEMO-202608-C4', '2026-08-06 10:15:00', 'paid'),
+(19, 4, '2026-09', 304, 394, '3500.00', 35, 42, '15000.00', '120000.00', '3740000.00', NULL, 'CASH-DEMO-202609-C4', '2026-09-06 10:15:00', 'paid'),
+(20, 4, '2026-10', 394, 491, '3500.00', 42, 50, '15000.00', '120000.00', '3779500.00', NULL, 'SEPAY-DEMO-202610-C4', '2026-10-06 10:15:00', 'paid'),
+(21, 4, '2026-11', 491, 595, '3500.00', 50, 54, '15000.00', '120000.00', '3744000.00', NULL, 'SEPAY-DEMO-202611-C4', '2026-11-06 10:15:00', 'paid'),
+(22, 4, '2026-12', 595, 706, '3500.00', 54, 59, '15000.00', '120000.00', '3783500.00', NULL, 'SEPAY-DEMO-202612-C4', '2026-12-03 14:20:00', 'paid'),
+(23, 5, '2026-07', 170, 257, '3500.00', 28, 34, '15000.00', '120000.00', '4714500.00', NULL, 'SEPAY-DEMO-202607-C5', '2026-07-07 10:15:00', 'paid'),
+(24, 5, '2026-08', 257, 351, '3500.00', 34, 41, '15000.00', '120000.00', '4754000.00', NULL, 'CASH-DEMO-202608-C5', '2026-08-07 10:15:00', 'paid'),
+(25, 5, '2026-09', 351, 452, '3500.00', 41, 49, '15000.00', '120000.00', '4793500.00', NULL, 'SEPAY-DEMO-202609-C5', '2026-09-07 10:15:00', 'paid'),
+(26, 5, '2026-10', 452, 560, '3500.00', 49, 53, '15000.00', '120000.00', '4758000.00', NULL, 'SEPAY-DEMO-202610-C5', '2026-10-07 10:15:00', 'paid'),
+(27, 5, '2026-11', 560, 675, '3500.00', 53, 58, '15000.00', '120000.00', '4797500.00', NULL, 'SEPAY-DEMO-202611-C5', '2026-11-07 10:15:00', 'paid'),
+(28, 5, '2026-12', 675, 742, '3500.00', 58, 64, '15000.00', '120000.00', '4644500.00', NULL, 'SEPAY-DEMO-202612-C5', '2026-12-03 14:20:00', 'paid'),
+(29, 6, '2026-07', 195, 293, '3500.00', 32, 39, '15000.00', '120000.00', '5768000.00', NULL, 'CASH-DEMO-202607-C6', '2026-07-08 10:15:00', 'paid'),
+(30, 6, '2026-08', 293, 398, '3500.00', 39, 47, '15000.00', '120000.00', '5807500.00', NULL, 'SEPAY-DEMO-202608-C6', '2026-08-08 10:15:00', 'paid'),
+(31, 6, '2026-09', 398, 510, '3500.00', 47, 51, '15000.00', '120000.00', '5772000.00', NULL, 'SEPAY-DEMO-202609-C6', '2026-09-08 10:15:00', 'paid'),
+(32, 6, '2026-10', 510, 629, '3500.00', 51, 56, '15000.00', '120000.00', '5811500.00', NULL, 'SEPAY-DEMO-202610-C6', '2026-10-08 10:15:00', 'paid'),
+(33, 6, '2026-11', 629, 700, '3500.00', 56, 62, '15000.00', '120000.00', '5658500.00', NULL, 'CASH-DEMO-202611-C6', '2026-11-08 10:15:00', 'paid'),
+(34, 6, '2026-12', 700, 778, '3500.00', 62, 69, '15000.00', '120000.00', '5698000.00', NULL, 'CASH-DEMO-202612-C6', '2026-12-04 09:30:00', 'paid'),
+(35, 7, '2026-07', 220, 329, '3500.00', 36, 44, '15000.00', '120000.00', '2821500.00', NULL, 'SEPAY-DEMO-202607-C7', '2026-07-09 10:15:00', 'paid'),
+(36, 7, '2026-08', 329, 445, '3500.00', 44, 48, '15000.00', '120000.00', '2786000.00', NULL, 'SEPAY-DEMO-202608-C7', '2026-08-09 10:15:00', 'paid'),
+(37, 7, '2026-09', 445, 513, '3500.00', 48, 53, '15000.00', '120000.00', '2633000.00', NULL, 'SEPAY-DEMO-202609-C7', '2026-09-09 10:15:00', 'paid'),
+(38, 7, '2026-10', 513, 588, '3500.00', 53, 59, '15000.00', '120000.00', '2672500.00', NULL, 'CASH-DEMO-202610-C7', '2026-10-09 10:15:00', 'paid'),
+(39, 7, '2026-11', 588, 670, '3500.00', 59, 66, '15000.00', '120000.00', '2712000.00', NULL, 'SEPAY-DEMO-202611-C7', '2026-11-09 10:15:00', 'paid'),
+(40, 7, '2026-12', 670, 759, '3500.00', 66, 74, '15000.00', '120000.00', '2751500.00', NULL, NULL, NULL, 'unpaid'),
+(41, 8, '2026-07', 245, 310, '3500.00', 40, 44, '15000.00', '120000.00', '3607500.00', NULL, 'SEPAY-DEMO-202607-C8', '2026-07-10 10:15:00', 'paid'),
+(42, 8, '2026-08', 310, 382, '3500.00', 44, 49, '15000.00', '120000.00', '3647000.00', NULL, 'SEPAY-DEMO-202608-C8', '2026-08-10 10:15:00', 'paid'),
+(43, 8, '2026-09', 382, 461, '3500.00', 49, 55, '15000.00', '120000.00', '3686500.00', NULL, 'CASH-DEMO-202609-C8', '2026-09-10 10:15:00', 'paid'),
+(44, 8, '2026-10', 461, 547, '3500.00', 55, 62, '15000.00', '120000.00', '3726000.00', NULL, 'SEPAY-DEMO-202610-C8', '2026-10-10 10:15:00', 'paid'),
+(45, 8, '2026-11', 547, 640, '3500.00', 62, 70, '15000.00', '120000.00', '3765500.00', NULL, 'SEPAY-DEMO-202611-C8', '2026-11-10 10:15:00', 'paid'),
+(46, 8, '2026-12', 640, 740, '3500.00', 70, 74, '15000.00', '120000.00', '3730000.00', NULL, NULL, NULL, 'unpaid'),
+(47, 9, '2026-07', 270, 346, '3500.00', 44, 49, '15000.00', '120000.00', '2561000.00', NULL, 'SEPAY-DEMO-202607-C9', '2026-07-11 10:15:00', 'paid'),
+(48, 9, '2026-08', 346, 429, '3500.00', 49, 55, '15000.00', '120000.00', '2600500.00', NULL, 'CASH-DEMO-202608-C9', '2026-08-11 10:15:00', 'paid'),
+(49, 9, '2026-09', 429, 519, '3500.00', 55, 62, '15000.00', '120000.00', '2640000.00', NULL, 'SEPAY-DEMO-202609-C9', '2026-09-11 10:15:00', 'paid'),
+(50, 9, '2026-10', 519, 616, '3500.00', 62, 70, '15000.00', '120000.00', '2679500.00', NULL, 'SEPAY-DEMO-202610-C9', '2026-10-11 10:15:00', 'paid'),
+(51, 9, '2026-11', 616, 720, '3500.00', 70, 74, '15000.00', '120000.00', '2644000.00', NULL, 'SEPAY-DEMO-202611-C9', '2026-11-11 10:15:00', 'paid'),
+(52, 9, '2026-12', 720, 831, '3500.00', 74, 79, '15000.00', '120000.00', '2683500.00', NULL, NULL, NULL, 'unpaid'),
+(53, 10, '2026-07', 295, 382, '3500.00', 48, 54, '15000.00', '120000.00', '4614500.00', NULL, 'CASH-DEMO-202607-C10', '2026-07-12 10:15:00', 'paid'),
+(54, 10, '2026-08', 382, 476, '3500.00', 54, 61, '15000.00', '120000.00', '4654000.00', NULL, 'SEPAY-DEMO-202608-C10', '2026-08-12 10:15:00', 'paid'),
+(55, 10, '2026-09', 476, 577, '3500.00', 61, 69, '15000.00', '120000.00', '4693500.00', NULL, 'SEPAY-DEMO-202609-C10', '2026-09-12 10:15:00', 'paid'),
+(56, 10, '2026-10', 577, 685, '3500.00', 69, 73, '15000.00', '120000.00', '4658000.00', NULL, 'SEPAY-DEMO-202610-C10', '2026-10-12 10:15:00', 'paid'),
+(57, 10, '2026-11', 685, 800, '3500.00', 73, 78, '15000.00', '120000.00', '4697500.00', NULL, 'CASH-DEMO-202611-C10', '2026-11-12 10:15:00', 'paid'),
+(58, 10, '2026-12', 800, 867, '3500.00', 78, 84, '15000.00', '120000.00', '4544500.00', NULL, NULL, NULL, 'unpaid'),
+(59, 5, '2027-01', 742, 749, '3500.00', 64, 74, '15000.00', '200000.00', '4574500.00', 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=2%7C99%7C0919223344%7CL%C3%AA%20Th%E1%BB%8B%20Lan%20Anh%7Clananh.landlord%40secondhome.vn%7C0%7C0%7C4574500%7CSecondHome%20HD59%20T2027-01%7Ctransfer_myqr', 'CASH-20261205233330-HD59-9735', '2026-12-05 23:33:30', 'paid'),
+(60, 8, '2027-01', 740, 799, '3500.00', 74, 100, '15000.00', '10000.00', '3806500.00', 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=2%7C99%7C0938334455%7CPh%E1%BA%A1m%20Qu%E1%BB%91c%20Tu%E1%BA%A5n%7Ctuan.landlord%40secondhome.vn%7C0%7C0%7C3806500%7CSecondHome%20HD60%20T2027-01%7Ctransfer_myqr', NULL, NULL, 'unpaid'),
+(61, 2, '2026-12', 0, 0, '3500.00', 0, 0, '15000.00', '0.00', '3000.00', 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=2%7C99%7C0987654321%7CH%E1%BA%A3i%20Nguy%E1%BB%85n%20Trung%7C2224802010805%40student.tdmu.edu.vn%7C0%7C0%7C3000000%7CSecondHome%20HD61%20T2026-12%7Ctransfer_myqr', 'SEPAY-FT26355749712109-HD61', '2026-12-20 02:43:59', 'paid');
 
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `payment_transaction`
---
-
+DROP TABLE IF EXISTS `payment_transaction`;
 CREATE TABLE `payment_transaction` (
-  `transactionID` int(11) NOT NULL,
+  `transactionID` int(11) NOT NULL AUTO_INCREMENT,
   `invoiceID` int(11) NOT NULL,
   `gateway` varchar(60) NOT NULL DEFAULT 'SePay',
   `transactionCode` varchar(100) NOT NULL,
@@ -217,96 +702,66 @@ CREATE TABLE `payment_transaction` (
   `transferContent` varchar(255) DEFAULT NULL,
   `status` varchar(30) NOT NULL DEFAULT 'success',
   `rawPayload` text DEFAULT NULL,
-  `createdAt` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `createdAt` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`transactionID`),
+  KEY `fk_pt_invoice` (`invoiceID`),
+  KEY `idx_pt_tx_code` (`transactionCode`),
+  KEY `idx_pt_status` (`status`),
+  CONSTRAINT `fk_pt_invoice` FOREIGN KEY (`invoiceID`) REFERENCES `invoice` (`invoiceID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `payment_transaction` (`transactionID`, `invoiceID`, `gateway`, `transactionCode`, `transferAmount`, `transferContent`, `status`, `rawPayload`, `createdAt`) VALUES
+(1, 8, 'SePay VietQR', 'SEPAY-FT26336583601310-HD8', '3000.00', 'SHHD8', 'success', NULL, '2026-12-02 16:21:05'),
+(2, 9, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-20261205193646-HD9-9A07', '3000.00', 'SHHD9 T2026-11', 'success', '{\"confirmedByUserID\":2,\"gateway\":\"Tiền mặt (Chủ trọ thu trực tiếp)\"}', '2026-12-05 19:36:46'),
+(3, 11, 'SePay VietQR', 'SEPAY-DEMO-202607-C3', '3007500.00', 'SHHD11 T2026-07', 'success', NULL, '2026-07-05 10:15:00'),
+(4, 12, 'SePay VietQR', 'SEPAY-DEMO-202608-C3', '3047000.00', 'SHHD12 T2026-08', 'success', NULL, '2026-08-05 10:15:00'),
+(5, 13, 'SePay VietQR', 'SEPAY-DEMO-202609-C3', '3086500.00', 'SHHD13 T2026-09', 'success', NULL, '2026-09-05 10:15:00'),
+(6, 14, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202610-C3', '3126000.00', 'SHHD14 T2026-10', 'success', NULL, '2026-10-05 10:15:00'),
+(7, 15, 'SePay VietQR', 'SEPAY-DEMO-202611-C3', '3165500.00', 'SHHD15 T2026-11', 'success', NULL, '2026-11-05 10:15:00'),
+(8, 16, 'SePay VietQR', 'SEPAY-DEMO-202612-C3', '3130000.00', 'SHHD16 T2026-12', 'success', NULL, '2026-12-03 14:20:00'),
+(9, 17, 'SePay VietQR', 'SEPAY-DEMO-202607-C4', '3661000.00', 'SHHD17 T2026-07', 'success', NULL, '2026-07-06 10:15:00'),
+(10, 18, 'SePay VietQR', 'SEPAY-DEMO-202608-C4', '3700500.00', 'SHHD18 T2026-08', 'success', NULL, '2026-08-06 10:15:00'),
+(11, 19, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202609-C4', '3740000.00', 'SHHD19 T2026-09', 'success', NULL, '2026-09-06 10:15:00'),
+(12, 20, 'SePay VietQR', 'SEPAY-DEMO-202610-C4', '3779500.00', 'SHHD20 T2026-10', 'success', NULL, '2026-10-06 10:15:00'),
+(13, 21, 'SePay VietQR', 'SEPAY-DEMO-202611-C4', '3744000.00', 'SHHD21 T2026-11', 'success', NULL, '2026-11-06 10:15:00'),
+(14, 22, 'SePay VietQR', 'SEPAY-DEMO-202612-C4', '3783500.00', 'SHHD22 T2026-12', 'success', NULL, '2026-12-03 14:20:00'),
+(15, 23, 'SePay VietQR', 'SEPAY-DEMO-202607-C5', '4714500.00', 'SHHD23 T2026-07', 'success', NULL, '2026-07-07 10:15:00'),
+(16, 24, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202608-C5', '4754000.00', 'SHHD24 T2026-08', 'success', NULL, '2026-08-07 10:15:00'),
+(17, 25, 'SePay VietQR', 'SEPAY-DEMO-202609-C5', '4793500.00', 'SHHD25 T2026-09', 'success', NULL, '2026-09-07 10:15:00'),
+(18, 26, 'SePay VietQR', 'SEPAY-DEMO-202610-C5', '4758000.00', 'SHHD26 T2026-10', 'success', NULL, '2026-10-07 10:15:00'),
+(19, 27, 'SePay VietQR', 'SEPAY-DEMO-202611-C5', '4797500.00', 'SHHD27 T2026-11', 'success', NULL, '2026-11-07 10:15:00'),
+(20, 28, 'SePay VietQR', 'SEPAY-DEMO-202612-C5', '4644500.00', 'SHHD28 T2026-12', 'success', NULL, '2026-12-03 14:20:00'),
+(21, 29, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202607-C6', '5768000.00', 'SHHD29 T2026-07', 'success', NULL, '2026-07-08 10:15:00'),
+(22, 30, 'SePay VietQR', 'SEPAY-DEMO-202608-C6', '5807500.00', 'SHHD30 T2026-08', 'success', NULL, '2026-08-08 10:15:00'),
+(23, 31, 'SePay VietQR', 'SEPAY-DEMO-202609-C6', '5772000.00', 'SHHD31 T2026-09', 'success', NULL, '2026-09-08 10:15:00'),
+(24, 32, 'SePay VietQR', 'SEPAY-DEMO-202610-C6', '5811500.00', 'SHHD32 T2026-10', 'success', NULL, '2026-10-08 10:15:00'),
+(25, 33, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202611-C6', '5658500.00', 'SHHD33 T2026-11', 'success', NULL, '2026-11-08 10:15:00'),
+(26, 34, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202612-C6', '5698000.00', 'SHHD34 T2026-12', 'success', NULL, '2026-12-04 09:30:00'),
+(27, 35, 'SePay VietQR', 'SEPAY-DEMO-202607-C7', '2821500.00', 'SHHD35 T2026-07', 'success', NULL, '2026-07-09 10:15:00'),
+(28, 36, 'SePay VietQR', 'SEPAY-DEMO-202608-C7', '2786000.00', 'SHHD36 T2026-08', 'success', NULL, '2026-08-09 10:15:00'),
+(29, 37, 'SePay VietQR', 'SEPAY-DEMO-202609-C7', '2633000.00', 'SHHD37 T2026-09', 'success', NULL, '2026-09-09 10:15:00'),
+(30, 38, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202610-C7', '2672500.00', 'SHHD38 T2026-10', 'success', NULL, '2026-10-09 10:15:00'),
+(31, 39, 'SePay VietQR', 'SEPAY-DEMO-202611-C7', '2712000.00', 'SHHD39 T2026-11', 'success', NULL, '2026-11-09 10:15:00'),
+(32, 41, 'SePay VietQR', 'SEPAY-DEMO-202607-C8', '3607500.00', 'SHHD41 T2026-07', 'success', NULL, '2026-07-10 10:15:00'),
+(33, 42, 'SePay VietQR', 'SEPAY-DEMO-202608-C8', '3647000.00', 'SHHD42 T2026-08', 'success', NULL, '2026-08-10 10:15:00'),
+(34, 43, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202609-C8', '3686500.00', 'SHHD43 T2026-09', 'success', NULL, '2026-09-10 10:15:00'),
+(35, 44, 'SePay VietQR', 'SEPAY-DEMO-202610-C8', '3726000.00', 'SHHD44 T2026-10', 'success', NULL, '2026-10-10 10:15:00'),
+(36, 45, 'SePay VietQR', 'SEPAY-DEMO-202611-C8', '3765500.00', 'SHHD45 T2026-11', 'success', NULL, '2026-11-10 10:15:00'),
+(37, 47, 'SePay VietQR', 'SEPAY-DEMO-202607-C9', '2561000.00', 'SHHD47 T2026-07', 'success', NULL, '2026-07-11 10:15:00'),
+(38, 48, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202608-C9', '2600500.00', 'SHHD48 T2026-08', 'success', NULL, '2026-08-11 10:15:00'),
+(39, 49, 'SePay VietQR', 'SEPAY-DEMO-202609-C9', '2640000.00', 'SHHD49 T2026-09', 'success', NULL, '2026-09-11 10:15:00'),
+(40, 50, 'SePay VietQR', 'SEPAY-DEMO-202610-C9', '2679500.00', 'SHHD50 T2026-10', 'success', NULL, '2026-10-11 10:15:00'),
+(41, 51, 'SePay VietQR', 'SEPAY-DEMO-202611-C9', '2644000.00', 'SHHD51 T2026-11', 'success', NULL, '2026-11-11 10:15:00'),
+(42, 53, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202607-C10', '4614500.00', 'SHHD53 T2026-07', 'success', NULL, '2026-07-12 10:15:00'),
+(43, 54, 'SePay VietQR', 'SEPAY-DEMO-202608-C10', '4654000.00', 'SHHD54 T2026-08', 'success', NULL, '2026-08-12 10:15:00'),
+(44, 55, 'SePay VietQR', 'SEPAY-DEMO-202609-C10', '4693500.00', 'SHHD55 T2026-09', 'success', NULL, '2026-09-12 10:15:00'),
+(45, 56, 'SePay VietQR', 'SEPAY-DEMO-202610-C10', '4658000.00', 'SHHD56 T2026-10', 'success', NULL, '2026-10-12 10:15:00'),
+(46, 57, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-DEMO-202611-C10', '4697500.00', 'SHHD57 T2026-11', 'success', NULL, '2026-11-12 10:15:00'),
+(47, 59, 'Tiền mặt (Chủ trọ thu trực tiếp)', 'CASH-20261205233330-HD59-9735', '4574500.00', 'SHHD59 T2027-01', 'success', '{\"confirmedByUserID\":8,\"gateway\":\"Tiền mặt (Chủ trọ thu trực tiếp)\"}', '2026-12-05 23:33:30'),
+(52, 61, 'MBBank', 'SEPAY-FT26355749712109-HD61', '3000.00', '162914555563-SHHD61-CHUYEN TIEN-OQCH000RQ8Tu-MOMO162914555563MOMO  BankAPINotify 162914555563-SHHD61-CHUYEN TIEN-OQCH000RQ8Tu-MOMO162914555563MOMO', 'success', '{\"gateway\":\"MBBank\",\"transactionDate\":\"2026-12-20 02:44:00\",\"accountNumber\":\"0962019517\",\"subAccount\":null,\"code\":null,\"content\":\"162914555563-SHHD61-CHUYEN TIEN-OQCH000RQ8Tu-MOMO162914555563MOMO\",\"transferType\":\"in\",\"description\":\"BankAPINotify 162914555563-SHHD61-CHUYEN TIEN-OQCH000RQ8Tu-MOMO162914555563MOMO\",\"transferAmount\":3000,\"referenceCode\":\"FT26355749712109\",\"accumulated\":0,\"id\":108918139}', '2026-12-20 02:43:59');
 
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `review`
---
-
-CREATE TABLE `review` (
-  `reviewID` int(11) NOT NULL,
-  `reviewerID` int(11) NOT NULL,
-  `motelID` int(11) DEFAULT NULL,
-  `targetUserID` int(11) DEFAULT NULL,
-  `rating` int(11) NOT NULL CHECK (`rating` between 1 and 5),
-  `comment` text DEFAULT NULL,
-  `landlordReply` text DEFAULT NULL,
-  `repliedAt` datetime DEFAULT NULL,
-  `createdAt` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `role`
---
-
-CREATE TABLE `role` (
-  `roleID` int(11) NOT NULL,
-  `roleName` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Đang đổ dữ liệu cho bảng `role`
---
-
-INSERT INTO `role` (`roleID`, `roleName`) VALUES
-(1, 'Admin'),
-(2, 'Landlord'),
-(3, 'Tenant');
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `room`
---
-
-CREATE TABLE `room` (
-  `roomID` int(11) NOT NULL,
-  `motelID` int(11) NOT NULL,
-  `roomName` varchar(100) NOT NULL,
-  `price` decimal(15,2) NOT NULL,
-  `area` float NOT NULL,
-  `status` varchar(50) DEFAULT 'available',
-  `deletedAt` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `room_amenity`
---
-
-CREATE TABLE `room_amenity` (
-  `roomID` int(11) NOT NULL,
-  `amenityID` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `searchalert`
---
-
-CREATE TABLE `searchalert` (
-  `alertID` int(11) NOT NULL,
-  `tenantID` int(11) NOT NULL,
-  `desiredLocation` varchar(255) DEFAULT NULL,
-  `maxPrice` decimal(15,2) DEFAULT NULL,
-  `minArea` float DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Cấu trúc bảng cho bảng `ticket`
---
-
+DROP TABLE IF EXISTS `ticket`;
 CREATE TABLE `ticket` (
-  `ticketID` int(11) NOT NULL,
+  `ticketID` int(11) NOT NULL AUTO_INCREMENT,
   `roomID` int(11) NOT NULL,
   `tenantID` int(11) NOT NULL,
   `title` varchar(200) NOT NULL,
@@ -314,384 +769,542 @@ CREATE TABLE `ticket` (
   `landlordReply` text DEFAULT NULL,
   `costBearer` varchar(50) DEFAULT NULL,
   `repairCost` decimal(15,2) DEFAULT 0.00,
-  `tenantSharePercent` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `tenantSharePercent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `billedInvoiceID` int(11) DEFAULT NULL,
-  `status` varchar(50) DEFAULT 'open'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `status` varchar(50) DEFAULT 'open',
+  PRIMARY KEY (`ticketID`),
+  KEY `fk_ticket_room` (`roomID`),
+  KEY `fk_ticket_tenant` (`tenantID`),
+  KEY `fk_ticket_billed_invoice` (`billedInvoiceID`),
+  CONSTRAINT `fk_ticket_billed_invoice` FOREIGN KEY (`billedInvoiceID`) REFERENCES `invoice` (`invoiceID`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_ticket_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_ticket_tenant` FOREIGN KEY (`tenantID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `ticket` (`ticketID`, `roomID`, `tenantID`, `title`, `issueDetails`, `landlordReply`, `costBearer`, `repairCost`, `tenantSharePercent`, `billedInvoiceID`, `status`) VALUES
+(1, 1, 4, 'máy lạnh hư', 'máy lạnh bị hư', 'oke chưa', 'landlord', '100000.00', 0, NULL, 'resolved'),
+(2, 7, 10, 'Máy lạnh chảy nước nhẹ', 'Khi bật máy lạnh khoảng 2 tiếng có nhỏ giọt nước ở dàn lạnh, nhờ chủ trọ gọi thợ vệ sinh giúp.', 'Đã hẹn thợ vệ sinh máy lạnh qua kiểm tra chiều nay lúc 15h.', 'landlord', '150000.00', 0, NULL, 'resolved'),
+(3, 9, 11, 'Bóng đèn nhà vệ sinh bị chập chờn', 'Đèn LED trong WC bật lên hay nhấp nháy, mong chủ trọ thay bóng mới.', 'Chủ trọ đã tiếp nhận, sáng mai sẽ mang bóng đèn mới lên thay.', 'landlord', '80000.00', 0, NULL, 'in_progress'),
+(4, 11, 12, 'Vòi nước bồn rửa chén bị rò rỉ', 'Khớp nối dưới bồn rửa chén bị rỉ nước nhẹ khi xả mạnh.', 'done nha', 'shared', '100000.00', 70, 59, 'resolved'),
+(5, 13, 13, 'Khóa cửa ban công hơi kẹt', 'Chốt khóa cửa kính ban công bị cứng, khó gạt khi đóng mở.', 'Đã tra dầu và chỉnh lại bản lề xong.', 'landlord', '50000.00', 0, NULL, 'resolved');
 
--- --------------------------------------------------------
+DROP TABLE IF EXISTS `searchalert`;
+CREATE TABLE `searchalert` (
+  `alertID` int(11) NOT NULL AUTO_INCREMENT,
+  `tenantID` int(11) NOT NULL,
+  `desiredLocation` varchar(255) DEFAULT NULL,
+  `maxPrice` decimal(15,2) DEFAULT NULL,
+  `minArea` float DEFAULT NULL,
+  PRIMARY KEY (`alertID`),
+  KEY `fk_alert_tenant` (`tenantID`),
+  CONSTRAINT `fk_alert_tenant` FOREIGN KEY (`tenantID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `searchalert` (`alertID`, `tenantID`, `desiredLocation`, `maxPrice`, `minArea`) VALUES
+(1, 3, 'Hồ chí Minh', '3000000.00', 25),
+(2, 10, 'Thủ Đức', '3200000.00', 20),
+(3, 11, 'Bình Thạnh', '4500000.00', 25),
+(4, 12, 'Thủ Dầu Một', '3000000.00', 20);
 
---
--- Cấu trúc bảng cho bảng `user`
---
+DROP TABLE IF EXISTS `review`;
+CREATE TABLE `review` (
+  `reviewID` int(11) NOT NULL AUTO_INCREMENT,
+  `reviewerID` int(11) NOT NULL,
+  `motelID` int(11) DEFAULT NULL,
+  `targetUserID` int(11) DEFAULT NULL,
+  `rating` int(11) NOT NULL CHECK (`rating` between 1 and 5),
+  `comment` text DEFAULT NULL,
+  `landlordReply` text DEFAULT NULL,
+  `repliedAt` datetime DEFAULT NULL,
+  `createdAt` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`reviewID`),
+  KEY `fk_review_reviewer` (`reviewerID`),
+  KEY `fk_review_motel` (`motelID`),
+  KEY `fk_review_target_user` (`targetUserID`),
+  CONSTRAINT `fk_review_motel` FOREIGN KEY (`motelID`) REFERENCES `motel` (`motelID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_review_reviewer` FOREIGN KEY (`reviewerID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_review_target_user` FOREIGN KEY (`targetUserID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `review` (`reviewID`, `reviewerID`, `motelID`, `targetUserID`, `rating`, `comment`, `landlordReply`, `repliedAt`, `createdAt`) VALUES
+(1, 2, 3, 2, 5, 'trọ tôi mà lị', 'keke', '2026-12-07 15:53:58', '2026-12-07 15:54:16'),
+(2, 6, 4, 6, 1, 'sai', NULL, NULL, '2026-11-22 19:59:42'),
+(3, 2, 2, 2, 5, '123', NULL, NULL, '2026-12-05 20:15:34'),
+(4, 2, NULL, 4, 5, 'Đóng tiền phòng đúng hạn. Giao tiếp lịch sự, rõ ràng', NULL, NULL, '2026-12-05 20:31:38'),
+(5, 4, NULL, 2, 5, 'Chủ trọ nhiệt tình, dễ tính. Minh bạch tiền điện nước & cọc', NULL, NULL, '2026-12-05 20:34:56'),
+(6, 10, 5, 7, 5, 'Phòng rất mới và sạch sẽ, có ban công thoáng mát, chủ trọ hỗ trợ nhiệt tình.', NULL, NULL, '2026-12-05 21:11:31'),
+(7, 11, 5, 7, 5, 'An ninh tốt, khóa vân tay hiện đại, gần trường đi học cực tiện.', NULL, NULL, '2026-12-05 21:11:31'),
+(8, 12, 6, 8, 5, 'An ninh tốt, khóa vân tay hiện đại, gần trường đi học cực tiện.', NULL, NULL, '2026-12-05 21:11:31'),
+(9, 13, 6, 8, 4, 'Không gian yên tĩnh, wifi mạnh, giá cả hợp lý so với khu vực.', 'redly', '2026-12-07 15:56:49', '2026-12-05 21:11:31'),
+(10, 14, 7, 9, 4, 'Không gian yên tĩnh, wifi mạnh, giá cả hợp lý so với khu vực.', NULL, NULL, '2026-12-05 21:11:31'),
+(11, 15, 7, 9, 5, 'Nội thất đầy đủ như hình, điện nước tính minh bạch rõ ràng từng tháng.', NULL, NULL, '2026-12-05 21:11:31'),
+(12, 16, 8, 7, 5, 'Nội thất đầy đủ như hình, điện nước tính minh bạch rõ ràng từng tháng.', NULL, NULL, '2026-12-05 21:11:31'),
+(13, 17, 8, 7, 5, 'Phòng rất mới và sạch sẽ, có ban công thoáng mát, chủ trọ hỗ trợ nhiệt tình.', NULL, NULL, '2026-12-05 21:11:31'),
+(14, 10, 9, 8, 5, 'Phòng rất mới và sạch sẽ, có ban công thoáng mát, chủ trọ hỗ trợ nhiệt tình.', NULL, NULL, '2026-12-05 21:11:31'),
+(15, 11, 9, 8, 5, 'An ninh tốt, khóa vân tay hiện đại, gần trường đi học cực tiện.', NULL, NULL, '2026-12-05 21:11:31'),
+(16, 12, 10, 9, 5, 'An ninh tốt, khóa vân tay hiện đại, gần trường đi học cực tiện.', NULL, NULL, '2026-12-05 21:11:31'),
+(18, 7, NULL, 10, 5, 'Người thuê đóng tiền phòng đúng hạn, giữ gìn phòng sạch sẽ và tuân thủ nội quy rất tốt.', NULL, NULL, '2026-12-05 21:11:31'),
+(19, 10, NULL, 7, 5, 'Chủ trọ thân thiện, hỗ trợ sửa chữa thiết bị nhanh và rất minh bạch hóa đơn hàng tháng.', NULL, NULL, '2026-12-05 21:11:31'),
+(20, 7, NULL, 11, 5, 'Người thuê đóng tiền phòng đúng hạn, giữ gìn phòng sạch sẽ và tuân thủ nội quy rất tốt.', NULL, NULL, '2026-12-05 21:11:31'),
+(21, 11, NULL, 7, 5, 'Chủ trọ thân thiện, hỗ trợ sửa chữa thiết bị nhanh và rất minh bạch hóa đơn hàng tháng.', NULL, NULL, '2026-12-05 21:11:31'),
+(22, 8, NULL, 12, 5, 'Người thuê đóng tiền phòng đúng hạn, giữ gìn phòng sạch sẽ và tuân thủ nội quy rất tốt.', NULL, NULL, '2026-12-05 21:11:31'),
+(23, 12, NULL, 8, 5, 'Chủ trọ thân thiện, hỗ trợ sửa chữa thiết bị nhanh và rất minh bạch hóa đơn hàng tháng.', NULL, NULL, '2026-12-05 21:11:31'),
+(24, 8, NULL, 13, 5, 'Người thuê đóng tiền phòng đúng hạn, giữ gìn phòng sạch sẽ và tuân thủ nội quy rất tốt.', NULL, NULL, '2026-12-05 21:11:31'),
+(25, 13, NULL, 8, 5, 'Chủ trọ thân thiện, hỗ trợ sửa chữa thiết bị nhanh và rất minh bạch hóa đơn hàng tháng.', NULL, NULL, '2026-12-05 21:11:31'),
+(26, 4, 10, 9, 5, 'meo may beo', NULL, NULL, '2026-12-07 15:31:51'),
+(27, 3, 10, 9, 4, 'hello', NULL, NULL, '2026-12-20 01:58:09');
 
-CREATE TABLE `user` (
-  `userID` int(11) NOT NULL,
-  `roleID` int(11) NOT NULL,
-  `username` varchar(100) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `fullName` varchar(150) NOT NULL,
-  `phone` varchar(20) DEFAULT NULL,
-  `email` varchar(150) NOT NULL,
-  `cccd` varchar(20) DEFAULT NULL,
-  `cccdImage` varchar(255) DEFAULT NULL,
-  `googleID` varchar(255) DEFAULT NULL,
-  `status` varchar(50) DEFAULT 'pending'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+DROP TABLE IF EXISTS `notification`;
+CREATE TABLE `notification` (
+  `notifyID` int(11) NOT NULL AUTO_INCREMENT,
+  `recipientID` int(11) NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `content` text NOT NULL,
+  `isRead` tinyint(1) DEFAULT 0,
+  `createdAt` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`notifyID`),
+  KEY `idx_notify_recipient_read` (`recipientID`,`isRead`),
+  CONSTRAINT `fk_notify_recipient` FOREIGN KEY (`recipientID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=83 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `notification` (`notifyID`, `recipientID`, `title`, `content`, `isRead`, `createdAt`) VALUES
+(1, 2, 'Chào mừng bạn đến với SecondHome!', 'Tài khoản @hai0 của bạn đã được kích hoạt thành công qua mã OTP.', 1, '2026-11-22 02:48:35'),
+(2, 3, 'Chào mừng bạn đến với SecondHome!', 'Tài khoản @hai1 của bạn đã được kích hoạt thành công.', 1, '2026-11-22 03:23:53'),
+(3, 4, 'Chào mừng bạn đến với SecondHome!', 'Tài khoản @hai2 của bạn đã được kích hoạt thành công.', 1, '2026-11-22 03:28:27'),
+(4, 5, 'Chào mừng bạn đến với SecondHome!', 'Tài khoản @minh1 của bạn đã được kích hoạt thành công.', 0, '2026-11-22 03:37:43'),
+(5, 6, 'Đăng nhập bằng Google thành công!', 'Chào mừng Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn) đến với hệ thống SecondHome.', 1, '2026-11-22 04:00:28'),
+(6, 6, 'Đã gửi hồ sơ nâng cấp tài khoản Chủ trọ', 'Hệ thống đã ghi nhận Số điện thoại (0987654321), Số CCCD (074204009999) và ảnh chụp CCCD của bạn. Hồ sơ đang chờ Quản trị viên phê duyệt.', 1, '2026-11-22 04:33:30'),
+(7, 6, 'Hồ sơ nâng cấp Chủ trọ bị từ chối', 'Yêu cầu nâng cấp Chủ trọ của bạn chưa được phê duyệt. Lý do từ Quản trị viên: \"ảnh mờ\". Vui lòng kiểm tra và gửi lại hồ sơ CCCD.', 1, '2026-11-22 04:41:26'),
+(8, 6, 'Đã gửi hồ sơ nâng cấp tài khoản Chủ trọ', 'Hệ thống đã ghi nhận Số điện thoại (0987654321), Số CCCD (074204009999) và ảnh chụp CCCD của bạn. Hồ sơ đang chờ Quản trị viên phê duyệt.', 1, '2026-11-22 04:55:24'),
+(9, 6, 'Hồ sơ nâng cấp Chủ trọ bị từ chối', 'Yêu cầu nâng cấp Chủ trọ của bạn chưa được phê duyệt. Lý do từ Quản trị viên: \"cook\". Vui lòng kiểm tra và gửi lại hồ sơ CCCD.', 1, '2026-11-22 04:56:20'),
+(10, 2, 'Đã gửi hồ sơ nâng cấp tài khoản Chủ trọ', 'Hệ thống đã ghi nhận Số điện thoại (0962019517), Số CCCD (074204009999) và ảnh chụp CCCD của bạn. Hồ sơ đang chờ Quản trị viên phê duyệt.', 1, '2026-11-22 05:18:12'),
+(11, 2, 'Chúc mừng! Yêu cầu nâng cấp Chủ trọ đã được duyệt', 'Quản trị viên đã xác thực hồ sơ CCCD (074204009999) của bạn. Tài khoản của bạn đã chính thức trở thành Chủ trọ và có thể đăng khu trọ mới!', 1, '2026-11-22 05:18:21'),
+(12, 2, 'Khu trọ \"Nhà trọ Bất động\" bị từ chối kiểm duyệt', 'Lý do phản hồi từ Quản trị viên: \"lại\". Vui lòng chỉnh sửa lại thông tin khu trọ và gửi duyệt lại.', 1, '2026-11-22 05:47:31'),
+(13, 2, 'Khu trọ \"Nhà trọ Bất động\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"Nhà trọ Bất động\" (Chợ Thông Dụng, Đường D3, Khu phố 3, Phường An Phú, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 05:48:27'),
+(14, 2, 'Khu trọ \"Nhà trọ Bất động\" bị từ chối kiểm duyệt', 'Lý do phản hồi từ Quản trị viên: \"thích\". Vui lòng chỉnh sửa lại thông tin khu trọ và gửi duyệt lại.', 1, '2026-11-22 06:22:26'),
+(15, 2, 'Khu trọ \"Nhà trọ Bất động\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"Nhà trọ Bất động\" (Chợ Thông Dụng, Đường D3, Khu phố 3, Phường An Phú, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 06:22:56'),
+(16, 2, 'Khu trọ \"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" (Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 06:23:09'),
+(17, 2, 'Khu trọ \"Trọ làng đại học dĩ\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"Trọ làng đại học dĩ\" (Đường Đào Sư Tích, Khu phố Nội Hóa 1, Phường Đông Hòa, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 06:47:18'),
+(18, 2, 'Khu trọ \"Trọ làng đại học dĩ\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"Trọ làng đại học dĩ\" (Đường Đào Sư Tích, Khu phố Nội Hóa 1, Phường Đông Hòa, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 06:47:49'),
+(19, 2, 'Khu trọ \"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" (Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 06:48:45'),
+(20, 4, 'Lời mời ký Hợp đồng thuê phòng 1 (Trọ làng đại học dĩ)', 'Chủ trọ Ngyễn Trung Hải đã gửi đề xuất hợp đồng #1 (Giá thuê: 3.000.000đ/tháng, Cọc: 3.000.000đ). Vào mục Hợp đồng để xem & ký online!', 1, '2026-11-22 19:50:32'),
+(21, 2, 'Người thuê đã ký Hợp đồng #1 (phòng 1)', 'Ngyễn Hai Hải đã chấp nhận và ký online hợp đồng thuê phòng 1 (Trọ làng đại học dĩ). Phòng đã tự động chuyển sang trạng thái Đã thuê.', 1, '2026-11-22 19:51:40'),
+(22, 6, 'Đã gửi hồ sơ nâng cấp tài khoản Chủ trọ', 'Hệ thống đã ghi nhận Số điện thoại (0987654321), Số CCCD (074204009999) và ảnh chụp CCCD của bạn. Hồ sơ đang chờ Quản trị viên phê duyệt.', 1, '2026-11-22 19:55:00'),
+(23, 6, 'Hồ sơ nâng cấp Chủ trọ bị từ chối', 'Yêu cầu nâng cấp Chủ trọ của bạn chưa được phê duyệt. Lý do từ Quản trị viên: \"ko thiuchs\". Vui lòng kiểm tra và gửi lại hồ sơ CCCD.', 1, '2026-11-22 19:55:22'),
+(24, 6, 'Đã gửi hồ sơ nâng cấp tài khoản Chủ trọ', 'Hệ thống đã ghi nhận Số điện thoại (0987654321), Số CCCD (074204009999) và ảnh chụp CCCD của bạn. Hồ sơ đang chờ Quản trị viên phê duyệt.', 1, '2026-11-22 19:55:32'),
+(25, 6, 'Chúc mừng! Yêu cầu nâng cấp Chủ trọ đã được duyệt', 'Quản trị viên đã xác thực hồ sơ CCCD (074204009999) của bạn. Tài khoản của bạn đã chính thức trở thành Chủ trọ và có thể đăng khu trọ mới!', 1, '2026-11-22 19:55:34'),
+(26, 6, 'Khu trọ \"test\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"test\" (Hoà Lân 2, Phường Thuận Giao, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 19:57:33'),
+(27, 6, 'Khu trọ \"test\" bị từ chối kiểm duyệt', 'Lý do phản hồi từ Quản trị viên: \"bất thường\". Vui lòng chỉnh sửa lại thông tin khu trọ và gửi duyệt lại.', 1, '2026-11-22 19:57:54'),
+(28, 6, 'Khu trọ \"test\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"test\" (Hoà Lân 2, Phường Thuận Giao, Thành phố Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 1, '2026-11-22 19:58:21'),
+(29, 3, 'Lời mời ký Hợp đồng thuê Phòng (test)', 'Chủ trọ Hải Nguyễn Trung đã gửi đề xuất hợp đồng #2 (Giá thuê: 3.000.000đ/tháng, Cọc: 3.000.000đ). Vào mục Hợp đồng để xem & ký online!', 1, '2026-11-22 20:01:30'),
+(30, 6, 'Người thuê đã ký Hợp đồng #2 (Phòng)', 'Nguyễn Một Hải đã chấp nhận và ký online hợp đồng thuê Phòng (test). Phòng đã tự động chuyển sang trạng thái Đã thuê.', 1, '2026-11-22 20:03:08'),
+(31, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 3.000.000đ (Phòng: 3.000.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 12:58:51'),
+(32, 2, 'Đã nhận thanh toán MoMo Hóa đơn #1 (phòng 1)', 'Hóa đơn tháng 2026-12 (3.000.000đ) của Ngyễn Hai Hải đã thanh toán qua MoMo. Mã giao dịch đối soát: MOMO-20261202070356-HD1-A12C.', 1, '2026-12-02 13:03:56'),
+(33, 4, 'Thanh toán thành công Hóa đơn #1 (phòng 1)', 'Hệ thống đã ghi nhận thanh toán 3.000.000đ cho kỳ 2026-12. Mã giao dịch MoMo: MOMO-20261202070356-HD1-A12C.', 1, '2026-12-02 13:03:56'),
+(34, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 3.000.000đ (Phòng: 3.000.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 13:40:03'),
+(35, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 3.000đ (Phòng: 3.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 15:08:31'),
+(36, 2, 'Nhận tiền thật qua SePay — Hóa đơn #3 (phòng 1)', 'Đã nhận 3.000đ qua MBBank cho hóa đơn tháng 2026-12 của Ngyễn Hai Hải. Mã giao dịch đối soát: SEPAY-FT26336184316308-HD3.', 1, '2026-12-02 15:09:18'),
+(37, 4, 'Thanh toán thành công Hóa đơn #3 (phòng 1)', 'Hệ thống đã tự động xác nhận khoản chuyển 3.000đ qua MBBank. Mã đối soát: SEPAY-FT26336184316308-HD3.', 1, '2026-12-02 15:09:18'),
+(38, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 3.000đ (Phòng: 3.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 15:28:54'),
+(39, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 3.000đ (Phòng: 3.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 15:32:40'),
+(40, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 3.000đ (Phòng: 3.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 15:33:55'),
+(41, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 6.500đ (Phòng: 3.000đ, Điện: 1 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 16:14:40'),
+(42, 4, 'Hóa đơn tiền phòng tháng 2026-12 (phòng 1)', 'Tổng thanh toán: 3.000đ (Phòng: 3.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-02 16:19:23'),
+(43, 2, 'Nhận tiền thật qua SePay — Hóa đơn #8 (phòng 1)', 'Đã nhận 3.000đ qua MBBank cho hóa đơn tháng 2026-12 của Ngyễn Hai Hải. Mã giao dịch đối soát: SEPAY-FT26336583601310-HD8.', 1, '2026-12-02 16:21:05'),
+(44, 4, 'Thanh toán thành công Hóa đơn #8 (phòng 1)', 'Hệ thống đã tự động xác nhận khoản chuyển 3.000đ qua MBBank. Mã đối soát: SEPAY-FT26336583601310-HD8.', 1, '2026-12-02 16:21:05'),
+(45, 2, 'Báo cáo sự cố mới #1 tại phòng 1 (Trọ làng đại học dĩ)', 'Ngyễn Hai Hải vừa báo sự cố: \"máy lạnh hư\". Vào mục Sự cố để xem ảnh hiện trường & phản hồi xử lý!', 1, '2026-12-02 16:42:28'),
+(46, 4, 'Phản hồi sự cố #1 (phòng 1) — Đang xử lý', 'Chủ trọ phản hồi: \"oke chưa\" (Chủ trọ chịu chi phí — Chi phí: 100.000đ).', 1, '2026-12-02 16:44:37'),
+(47, 3, 'Phòng trống mới phù hợp: Phòng 2 (PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA)', 'Giá: 3.000.000 đ/tháng · Diện tích: 25 m² · Địa chỉ: Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh. Nhấn để xem chi tiết phòng! [ROOM:5]', 1, '2026-12-02 17:52:17'),
+(48, 2, 'Đã cập nhật STK nhận chi trả Chủ trọ', 'Ngân hàng: MB · STK: 0962019511 · Chủ TK: NGUYEN TRUNG HAI', 1, '2026-12-04 12:28:29'),
+(49, 4, 'Hóa đơn tiền phòng tháng 2026-11 (phòng 1)', 'Tổng thanh toán: 3.000đ (Phòng: 3.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-05 19:36:28'),
+(50, 2, 'Đã thu tiền Hóa đơn #9 (phòng 1)', 'Hóa đơn tháng 2026-11 (3.000đ) của Ngyễn Hai Hải đã được gạch nợ (Tiền mặt (Chủ trọ thu trực tiếp)). Mã giao dịch: CASH-20261205193646-HD9-9A07.', 1, '2026-12-05 19:36:46'),
+(51, 4, 'Thanh toán thành công Hóa đơn #9 (phòng 1)', 'Hệ thống đã ghi nhận thanh toán 3.000đ cho kỳ 2026-11 (Tiền mặt (Chủ trọ thu trực tiếp)). Mã đối soát: CASH-20261205193646-HD9-9A07.', 1, '2026-12-05 19:36:46'),
+(52, 2, 'Bạn đã nhận được 3.000đ tiền chi trả kỳ 2026-12 từ SecondHome', 'Quản trị viên đã chuyển khoản 3.000đ (tổng thu hộ 3.000đ, gồm 1 hóa đơn) về MB - STK 0962019511. Mã đối soát: PAYOUT-20261205194610-L2.', 1, '2026-12-05 19:46:10'),
+(53, 4, 'Chủ trọ Ngyễn Trung Hải vừa đánh giá bạn 5★', 'Từ Hợp đồng #1 (phòng 1 - Trọ làng đại học dĩ): \"Đóng tiền phòng đúng hạn. Giao tiếp lịch sự, rõ ràng\"', 1, '2026-12-05 20:31:38'),
+(54, 2, 'Người thuê Ngyễn Hai Hải vừa đánh giá bạn 5★', 'Từ Hợp đồng #1 (phòng 1 - Trọ làng đại học dĩ): \"Chủ trọ nhiệt tình, dễ tính. Minh bạch tiền điện nước & cọc\"', 1, '2026-12-05 20:34:56'),
+(55, 2, 'Yêu cầu trả phòng từ Người thuê — Hợp đồng #1 (phòng 1)', 'Người thuê Ngyễn Hai Hải yêu cầu chấm dứt Hợp đồng #1 (phòng 1 - Trọ làng đại học dĩ). Ngày dự kiến trả phòng: 2026-12-27. Lý do: \"thích\". Vui lòng kiểm tra chốt hóa đơn điện nước cuối cùng trước khi xác nhận thanh lý!', 1, '2026-12-05 20:55:40'),
+(56, 4, 'Hóa đơn tiền phòng tháng 2026-10 (phòng 1)', 'Tổng thanh toán: 3.000đ (Phòng: 3.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 1, '2026-12-05 20:56:29'),
+(57, 4, 'Phản hồi sự cố #1 (phòng 1) — Đã hoàn thành sửa chữa', 'Chủ trọ phản hồi: \"oke chưa\" (Chủ trọ chịu chi phí — Chi phí: 100.000đ).', 1, '2026-12-05 21:57:20'),
+(58, 12, 'Phản hồi sự cố #4 (Studio S201) — Đã hoàn thành sửa chữa', 'Chủ trọ phản hồi: \"done nha\" (Chia tỷ lệ 70%/30% — Người thuê chịu 70.000đ / Tổng 100.000đ (sẽ gộp vào phụ phí hóa đơn kỳ tới)).', 0, '2026-12-05 23:25:08'),
+(59, 12, 'Hóa đơn tiền phòng tháng 2027-01 (Studio S201)', 'Tổng thanh toán: 4.574.500đ (Phòng: 4.200.000đ, Điện: 7 kWh, Nước: 10 khối). Vào mục Hóa đơn để quét mã QR MoMo thanh toán!', 0, '2026-12-05 23:33:08'),
+(60, 8, 'Đã thu tiền Hóa đơn #59 (Studio S201)', 'Hóa đơn tháng 2027-01 (4.574.500đ) của Lê Đăng Khoa đã được gạch nợ (Tiền mặt (Chủ trọ thu trực tiếp)). Mã giao dịch: CASH-20261205233330-HD59-9735.', 1, '2026-12-05 23:33:30'),
+(61, 12, 'Thanh toán thành công Hóa đơn #59 (Studio S201)', 'Hệ thống đã ghi nhận thanh toán 4.574.500đ cho kỳ 2027-01 (Tiền mặt (Chủ trọ thu trực tiếp)). Mã đối soát: CASH-20261205233330-HD59-9735.', 0, '2026-12-05 23:33:30'),
+(62, 2, 'Người thuê đã hủy yêu cầu trả phòng — Hợp đồng #1', 'Người thuê Ngyễn Hai Hải đã rút lại yêu cầu trả phòng phòng 1. Hợp đồng tiếp tục có hiệu lực bình thường.', 1, '2026-12-06 19:37:09'),
+(63, 5, 'Lời mời ký Hợp đồng thuê Phòng K301 (Trọ An Yên Khu Công Nghệ Cao Thủ Đức)', 'Chủ trọ Phạm Quốc Tuấn đã gửi đề xuất hợp đồng #11 (Giá thuê: 3.400.000đ/tháng, Cọc: 3.400.000đ). Vào mục Hợp đồng để xem & ký online!', 1, '2026-12-06 19:40:52'),
+(64, 1, '🚩 Báo cáo vi phạm Khu trọ #10 (Trọ An Yên Khu Công Nghệ Cao Thủ Đức)', 'Người dùng Ngyễn Hai Hải (@hai2) vừa báo cáo khu trọ \"Trọ An Yên Khu Công Nghệ Cao Thủ Đức\" (Chủ trọ: Phạm Quốc Tuấn). Lý do: Thông tin giá phòng / diện tích sai sự thật | Ghi chú: \"lừa đó\". Vui lòng kiểm tra tại mục Duyệt trọ / Lưu vết hệ thống!', 1, '2026-12-07 15:18:25'),
+(65, 9, 'Đánh giá 5★ mới tại \"Trọ An Yên Khu Công Nghệ Cao Thủ Đức\"', 'Ngyễn Hai Hải vừa đánh giá 5/5 sao: \"banhang.shopee.vn/account/signin\"', 1, '2026-12-07 15:18:47'),
+(66, 9, 'Đánh giá 5★ mới tại \"Trọ An Yên Khu Công Nghệ Cao Thủ Đức\"', 'Ngyễn Hai Hải vừa đánh giá 5/5 sao: \"con mẹ may\"', 1, '2026-12-07 15:19:05'),
+(67, 1, '🚩 Báo cáo bình luận vi phạm #17 (@sv_linh)', 'Người dùng Ngyễn Hai Hải (@hai2) vừa báo cáo đánh giá 4★ của Phạm Mỹ Linh (@sv_linh) tại \"Trọ An Yên Khu Công Nghệ Cao Thủ Đức\": \"Không gian yên tĩnh, wifi mạnh, giá cả hợp lý so với khu vực.\". Lý do: Ngôn từ thô tục, xúc phạm hoặc công kích cá nhân | Ghi chú: \"cay\". Vào Quản lý tài khoản / Lưu vết để xử lý!', 1, '2026-12-07 15:19:31'),
+(68, 13, 'Đánh giá #17 của bạn đã bị Quản trị viên gỡ bỏ', 'Bình luận \"Không gian yên tĩnh, wifi mạnh, giá cả hợp lý so với khu vực.\" của bạn đã bị gỡ bỏ do vi phạm tiêu chuẩn cộng đồng SecondHome. Vui lòng tuân thủ quy định để tránh bị khóa tài khoản.', 0, '2026-12-07 15:27:59'),
+(69, 1, 'Cảnh báo bình luận vi phạm từ @hai2', 'Tài khoản #4 (Ngyễn Hai Hải) vừa cố đăng đánh giá vi phạm (chứa ngôn từ thô tục hoặc xúc phạm) tại Khu trọ #10: \"con mẹ may\". Bạn có thể kiểm tra tại mục Lưu vết / Quản lý tài khoản để xử lý.', 1, '2026-12-07 15:31:36'),
+(70, 9, 'Đánh giá 5★ mới tại \"Trọ An Yên Khu Công Nghệ Cao Thủ Đức\"', 'Ngyễn Hai Hải vừa đánh giá 5/5 sao: \"meo may beo\"', 1, '2026-12-07 15:31:51'),
+(71, 13, 'Chủ trọ vừa phản hồi đánh giá của bạn tại \"SecondHome Studio Bình Thạnh\"', 'Quản Trị Viên SecondHome phản hồi: \"redly\"', 0, '2026-12-07 15:56:49'),
+(72, 15, 'Hóa đơn tiền phòng tháng 2027-01 (Phòng B02 (Góc 2 mặt thoáng))', 'Tổng thanh toán: 3.806.500đ (Phòng: 3.200.000đ, Điện: 59 kWh, Nước: 26 khối). Vào mục Hóa đơn để quét mã VietQR (SePay) thanh toán tự động!', 1, '2026-12-12 02:26:12'),
+(76, 3, 'Hóa đơn tiền phòng tháng 2026-12 (Phòng)', 'Tổng thanh toán: 3.000.000đ (Phòng: 3.000.000đ, Điện: 0 kWh, Nước: 0 khối). Vào mục Hóa đơn để quét mã VietQR (SePay) thanh toán tự động!', 1, '2026-12-19 23:29:15'),
+(77, 9, 'Đánh giá 4★ mới tại \"Trọ An Yên Khu Công Nghệ Cao Thủ Đức\"', 'Người thuê vừa đánh giá 4/5 sao: \"hello\"', 1, '2026-12-20 01:58:09'),
+(78, 6, 'Nhận tiền thật qua SePay — Hóa đơn #61 (Phòng)', 'Đã nhận 3.000đ qua MBBank cho hóa đơn tháng 2026-12 của Nguyễn Một Hải. Mã giao dịch đối soát: SEPAY-FT26355749712109-HD61.', 0, '2026-12-20 02:43:59'),
+(79, 3, 'Thanh toán thành công Hóa đơn #61 (Phòng)', 'Hệ thống đã tự động xác nhận khoản chuyển 3.000đ qua MBBank. Mã đối soát: SEPAY-FT26355749712109-HD61.', 0, '2026-12-20 02:43:59'),
+(80, 8, 'Khu trọ \"Căn Hộ Mini Sân Bay Tân Bình\" đã được phê duyệt!', 'Quản trị viên đã phê duyệt khu trọ \"Căn Hộ Mini Sân Bay Tân Bình\" (Đường Cộng Hòa, Phường 12, Quận Tân Bình, TP. Hồ Chí Minh). Khu trọ hiện đã hiển thị công khai trên Trang chủ cho người thuê tìm kiếm.', 0, '2026-12-20 02:44:43'),
+(81, 2, 'Nhận tiền thật qua SePay — Hóa đơn #10 (phòng 1)', 'Đã nhận 3.000đ qua BIDV cho hóa đơn tháng 2026-10 của Ngyễn Hai Hải. Mã giao dịch đối soát: SEPAY-dc1ddf6d-7a5c-4346-83ec-1cc3d6572829-HD10.', 0, '2026-12-27 23:44:07'),
+(82, 4, 'Thanh toán thành công Hóa đơn #10 (phòng 1)', 'Hệ thống đã tự động xác nhận khoản chuyển 3.000đ qua BIDV. Mã đối soát: SEPAY-dc1ddf6d-7a5c-4346-83ec-1cc3d6572829-HD10.', 1, '2026-12-27 23:44:07');
 
---
--- Chỉ mục cho các bảng đã đổ
---
+DROP TABLE IF EXISTS `auditlog`;
+CREATE TABLE `auditlog` (
+  `logID` int(11) NOT NULL AUTO_INCREMENT,
+  `userID` int(11) DEFAULT NULL,
+  `action` varchar(100) NOT NULL,
+  `ipAddress` varchar(45) DEFAULT NULL,
+  `changeDetails` text DEFAULT NULL,
+  `timestamp` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`logID`),
+  KEY `fk_log_user` (`userID`),
+  KEY `idx_log_action` (`action`),
+  KEY `idx_log_timestamp` (`timestamp`),
+  CONSTRAINT `fk_log_user` FOREIGN KEY (`userID`) REFERENCES `user` (`userID`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=350 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `auditlog` (`logID`, `userID`, `action`, `ipAddress`, `changeDetails`, `timestamp`) VALUES
+(1, 2, 'USER_REGISTER_PENDING', '::1', 'Đăng ký tài khoản mới @hai0 (Ngyễn Trung Hải - Email: tmtv1312@gmail.com) ở trạng thái chờ kích hoạt OTP (status = \'pending\').', '2026-11-22 02:42:47'),
+(2, 2, 'USER_ACTIVATE_OTP', '::1', 'Kích hoạt thành công tài khoản #{2} (@hai0) qua mã OTP. Cập nhật user.status = \'active\'.', '2026-11-22 02:48:35'),
+(3, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải - Role: Tenant) đăng nhập thành công.', '2026-11-22 02:48:41'),
+(4, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-11-22 02:48:48'),
+(5, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 02:59:32'),
+(6, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-11-22 02:59:37'),
+(7, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 02:59:40'),
+(8, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-11-22 02:59:45'),
+(9, 3, 'USER_REGISTER_PENDING', '::1', 'Đăng ký tài khoản mới @hai1 (Nguyễn Một Hải - Email: hailmao131204@gmail.com) ở trạng thái chờ kích hoạt OTP.', '2026-11-22 03:23:23'),
+(10, 3, 'USER_ACTIVATE_OTP', '::1', 'Kích hoạt thành công tài khoản #3 (@hai1) qua mã OTP.', '2026-11-22 03:23:53'),
+(11, 3, 'USER_LOGIN', '::1', 'Người dùng @hai1 (Nguyễn Một Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 03:23:58'),
+(12, 3, 'USER_LOGOUT', '::1', 'Người dùng @hai1 đăng xuất khỏi hệ thống.', '2026-11-22 03:24:18'),
+(13, 3, 'USER_REQUEST_RESET_TOKEN', '::1', 'Yêu cầu khôi phục mật khẩu cho tài khoản @hai1 (hailmao131204@gmail.com).', '2026-11-22 03:24:45'),
+(14, 3, 'USER_REQUEST_RESET_TOKEN', '::1', 'Yêu cầu khôi phục mật khẩu cho tài khoản @hai1 (hailmao131204@gmail.com).', '2026-11-22 03:24:48'),
+(15, 3, 'USER_REQUEST_RESET_TOKEN', '::1', 'Yêu cầu khôi phục mật khẩu cho tài khoản @hai1 (hailmao131204@gmail.com).', '2026-11-22 03:24:51'),
+(16, 3, 'USER_REQUEST_RESET_TOKEN', '::1', 'Yêu cầu khôi phục mật khẩu cho tài khoản @hai1 (hailmao131204@gmail.com).', '2026-11-22 03:24:54'),
+(17, 3, 'USER_REQUEST_RESET_TOKEN', '::1', 'Yêu cầu khôi phục mật khẩu cho tài khoản @hai1 (hailmao131204@gmail.com).', '2026-11-22 03:24:57'),
+(18, 3, 'USER_REQUEST_RESET_TOKEN', '::1', 'Yêu cầu khôi phục mật khẩu cho tài khoản @hai1 (hailmao131204@gmail.com).', '2026-11-22 03:25:01'),
+(19, 4, 'USER_REGISTER_PENDING', '::1', 'Đăng ký tài khoản mới @hai2 (Ngyễn Hai Hải - Email: haitrung051@gmail.com) ở trạng thái chờ kích hoạt OTP.', '2026-11-22 03:27:38'),
+(20, 4, 'USER_ACTIVATE_OTP', '::1', 'Kích hoạt thành công tài khoản #4 (@hai2) qua mã OTP.', '2026-11-22 03:28:27'),
+(21, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 03:28:29'),
+(22, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-11-22 03:28:33'),
+(23, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 03:28:38'),
+(24, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-11-22 03:28:53'),
+(25, 4, 'USER_REQUEST_RESET_TOKEN', '::1', 'Yêu cầu khôi phục mật khẩu cho tài khoản @hai2 (haitrung051@gmail.com).', '2026-11-22 03:31:00'),
+(26, 4, 'USER_RESET_PASSWORD_SUCCESS', '::1', 'Đặt lại mật khẩu mới thành công cho tài khoản @hai2 qua Token bảo mật.', '2026-11-22 03:31:35'),
+(27, 5, 'USER_REGISTER_PENDING', '::1', 'Đăng ký tài khoản mới @minh1 (Nguyễn Một Minh - Email: minhlmao112201@gmail.com) ở trạng thái chờ kích hoạt OTP.', '2026-11-22 03:37:20'),
+(28, 5, 'USER_ACTIVATE_OTP', '::1', 'Kích hoạt thành công tài khoản #5 (@minh1) qua mã OTP.', '2026-11-22 03:37:43'),
+(29, 5, 'USER_LOGIN', '::1', 'Người dùng @minh1 (Nguyễn Một Minh) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 03:37:48'),
+(30, 3, 'USER_LOGIN_GOOGLE', '::1', 'Đăng nhập nhanh bằng Google thành công: Nguyễn Một Hải (hailmao131204@gmail.com - googleID: gg_eb5df0f440df8d618a8c9).', '2026-11-22 03:44:03'),
+(31, 3, 'USER_LOGOUT', '::1', 'Người dùng @hai1 đăng xuất khỏi hệ thống.', '2026-11-22 03:44:10'),
+(32, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-11-22 04:00:28'),
+(33, 6, 'USER_LOGOUT', '::1', 'Người dùng @2224802010805 đăng xuất khỏi hệ thống.', '2026-11-22 04:01:35'),
+(34, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-11-22 04:11:38'),
+(35, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-11-22 04:27:09'),
+(36, 6, 'USER_REQUEST_LANDLORD_UPGRADE', '::1', 'Người thuê #6 (Hải Nguyễn Trung) gửi yêu cầu nâng cấp lên Chủ trọ. SĐT: 0987654321, Số CCCD: 074204009999, Ảnh: img/uploads/cccd/cccd_u6_1795296810.jpg. [Dữ liệu quét QR CCCD: CCCD: 074204009999 | Họ tên: Nguyễn Trung Hải | NS: 13/12/2004 | GT: Nam | ĐC: Tdp Long Thạnh 1, Phổ Thạnh, Thị xã Đức Phổ, Quảng Ngãi | Cấp: 06/05/2022]', '2026-11-22 04:33:30'),
+(37, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 04:38:50'),
+(38, 1, 'REJECT_LANDLORD_UPGRADE', '::1', 'Từ chối yêu cầu nâng cấp Chủ trọ của tài khoản #6 (Hải Nguyễn Trung). Lý do: ảnh mờ', '2026-11-22 04:41:26'),
+(39, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-11-22 04:41:59'),
+(40, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-11-22 04:54:10'),
+(41, 6, 'USER_REQUEST_LANDLORD_UPGRADE', '::1', 'Người thuê #6 (Hải Nguyễn Trung) gửi yêu cầu nâng cấp lên Chủ trọ. SĐT: 0987654321, Số CCCD: 074204009999, Ảnh: img/uploads/cccd/cccd_u6_1795298124.jpg. [Dữ liệu quét QR CCCD: CCCD: 074204009999 | Họ tên: Nguyễn Trung Hải | NS: 13/12/2004 | GT: Nam | ĐC: Tdp Long Thạnh 1, Phổ Thạnh, Thị xã Đức Phổ, Quảng Ngãi | Cấp: 13/12/2021]', '2026-11-22 04:55:24'),
+(42, 1, 'REJECT_LANDLORD_UPGRADE', '::1', 'Từ chối yêu cầu nâng cấp Chủ trọ của tài khoản #6 (Hải Nguyễn Trung). Lý do: cook', '2026-11-22 04:56:20'),
+(43, 6, 'USER_LOGOUT', '::1', 'Người dùng @2224802010805 đăng xuất khỏi hệ thống.', '2026-11-22 05:14:38'),
+(44, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 05:15:16'),
+(45, 2, 'USER_REQUEST_LANDLORD_UPGRADE', '::1', 'Người thuê #2 (Ngyễn Trung Hải) gửi yêu cầu nâng cấp lên Chủ trọ. SĐT: 0962019517, Số CCCD: 074204009999, Ảnh: img/uploads/cccd/cccd_u2_1795299492.jpg. [Dữ liệu quét QR CCCD: CCCD: 074204009999 | Họ tên: Nguyễn Trung Hải | NS: 13/12/2004 | GT: Nam | ĐC: Tdp Long Thạnh 1, Phổ Thạnh, Thị xã Đức Phổ, Quảng Ngãi | Cấp: 13/12/2021]', '2026-11-22 05:18:12'),
+(46, 1, 'APPROVE_LANDLORD_UPGRADE', '::1', 'Quản trị viên phê duyệt nâng cấp Chủ trọ (roleID: 3 -> 2) cho tài khoản #2 (Ngyễn Trung Hải - SĐT: 0962019517 - CCCD: 074204009999).', '2026-11-22 05:18:21'),
+(47, 2, 'CREATE_MOTEL', '::1', 'Đăng mới khu trọ #1 (\"Nhà trọ Bất động\" - Địa chỉ: Chợ Thông Dụng, Đường D3, Khu phố 3, Phường An Phú, Thành phố Hồ Chí Minh). Trạng thái: pending.', '2026-11-22 05:46:53'),
+(48, 1, 'REJECT_MOTEL', '::1', 'Từ chối phê duyệt khu trọ #1 (\"Nhà trọ Bất động\"). Lý do phản hồi (rejectReason): lại', '2026-11-22 05:47:31'),
+(49, 2, 'UPDATE_MOTEL', '::1', 'Chỉnh sửa khu trọ #1 (\"Nhà trọ Bất động\" - Địa chỉ: Chợ Thông Dụng, Đường D3, Khu phố 3, Phường An Phú, Thành phố Hồ Chí Minh). Trạng thái: pending.', '2026-11-22 05:48:18'),
+(50, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #1 (\"Nhà trọ Bất động\" - Địa chỉ: Chợ Thông Dụng, Đường D3, Khu phố 3, Phường An Phú, Thành phố Hồ Chí Minh).', '2026-11-22 05:48:27'),
+(51, 3, 'USER_LOGIN', '::1', 'Người dùng @hai1 (Nguyễn Một Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 05:48:57'),
+(52, 3, 'USER_LOGOUT', '::1', 'Người dùng @hai1 đăng xuất khỏi hệ thống.', '2026-11-22 05:49:22'),
+(53, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 05:49:27'),
+(54, 2, 'CREATE_MOTEL', '::1', 'Đăng mới khu trọ #2 (\"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" - Địa chỉ: Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh). Trạng thái: pending.', '2026-11-22 05:53:18'),
+(55, 1, 'REJECT_MOTEL', '::1', 'Từ chối phê duyệt khu trọ #1 (\"Nhà trọ Bất động\"). Lý do phản hồi (rejectReason): thích', '2026-11-22 06:22:26'),
+(56, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 06:22:43'),
+(57, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #1 (\"Nhà trọ Bất động\" - Địa chỉ: Chợ Thông Dụng, Đường D3, Khu phố 3, Phường An Phú, Thành phố Hồ Chí Minh).', '2026-11-22 06:22:56'),
+(58, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #2 (\"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" - Địa chỉ: Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh).', '2026-11-22 06:23:09'),
+(59, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 06:44:37'),
+(60, 2, 'CREATE_MOTEL', '::1', 'Đăng mới khu trọ #3 (\"Trọ làng đại học dĩ\" - Địa chỉ: Đường Đào Sư Tích, Khu phố Nội Hóa 1, Phường Đông Hòa, Thành phố Hồ Chí Minh). Trạng thái: pending.', '2026-11-22 06:47:13'),
+(61, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #3 (\"Trọ làng đại học dĩ\" - Địa chỉ: Đường Đào Sư Tích, Khu phố Nội Hóa 1, Phường Đông Hòa, Thành phố Hồ Chí Minh).', '2026-11-22 06:47:18'),
+(62, 2, 'UPDATE_MOTEL', '::1', 'Chỉnh sửa khu trọ #3 (\"Trọ làng đại học dĩ\" - Địa chỉ: Đường Đào Sư Tích, Khu phố Nội Hóa 1, Phường Đông Hòa, Thành phố Hồ Chí Minh). Trạng thái: pending.', '2026-11-22 06:47:44'),
+(63, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #3 (\"Trọ làng đại học dĩ\" - Địa chỉ: Đường Đào Sư Tích, Khu phố Nội Hóa 1, Phường Đông Hòa, Thành phố Hồ Chí Minh).', '2026-11-22 06:47:49'),
+(64, 2, 'UPDATE_MOTEL', '::1', 'Chỉnh sửa khu trọ #2 (\"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" - Địa chỉ: Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh). Trạng thái: pending.', '2026-11-22 06:48:39'),
+(65, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #2 (\"PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA\" - Địa chỉ: Khu phố Chánh Nghĩa 12, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh).', '2026-11-22 06:48:45'),
+(66, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 06:50:29'),
+(67, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 07:04:12'),
+(68, 2, 'CREATE_ROOM', '::1', 'Thêm phòng mới #1 (phòng 1) tại khu trọ #3 — Giá: 3.000.000đ, Diện tích: 25m², Trạng thái: available', '2026-11-22 07:06:33'),
+(69, 2, 'CREATE_ROOM', '::1', 'Thêm phòng mới #2 (phòng 2) tại khu trọ #3 — Giá: 3.000.000đ, Diện tích: 20m², Trạng thái: available', '2026-11-22 07:07:20'),
+(70, 2, 'UPDATE_ROOM', '::1', 'Cập nhật phòng #2 (phòng 2) tại khu trọ #3 — Giá: 3.000.000đ, Diện tích: 20m², Trạng thái: available', '2026-11-22 07:07:40'),
+(71, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 07:09:28'),
+(72, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-11-22 07:09:32'),
+(73, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 07:09:35'),
+(74, 2, 'CREATE_ROOM', '::1', 'Thêm phòng mới #3 (Phòng 1) tại khu trọ #2 — Giá: 2.000.000đ, Diện tích: 20m², Trạng thái: available', '2026-11-22 07:10:13'),
+(75, 2, 'UPDATE_ROOM_STATUS', '::1', 'Đổi trạng thái phòng #3 (khu trọ #2) sang maintenance', '2026-11-22 07:10:16'),
+(76, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 07:17:35'),
+(77, 2, 'CREATE_MOTEL_REVIEW', '::1', 'Gửi đánh giá 5 sao cho khu trọ #3 (Trọ làng đại học dĩ)', '2026-11-22 08:29:38'),
+(78, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 19:49:33'),
+(79, 2, 'CREATE_CONTRACT', '::1', 'Tạo đề xuất hợp đồng #1 cho phòng #1 (phòng 1) gửi tới người thuê #4 (Ngyễn Hai Hải)', '2026-11-22 19:50:32'),
+(80, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-11-22 19:50:55'),
+(81, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 19:51:04'),
+(82, 4, 'SIGN_CONTRACT_ONLINE', '::1', 'Người thuê ký online Hợp đồng #1 (phòng 1 - Trọ làng đại học dĩ), phòng chuyển sang occupied', '2026-11-22 19:51:40'),
+(83, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-11-22 19:52:06'),
+(84, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-11-22 19:54:21'),
+(85, 6, 'USER_REQUEST_LANDLORD_UPGRADE', '::1', 'Người thuê #6 (Hải Nguyễn Trung) gửi yêu cầu nâng cấp lên Chủ trọ. SĐT: 0987654321, Số CCCD: 074204009999, Ảnh: img/uploads/cccd/cccd_u6_1795352100.jpg. [Dữ liệu quét QR CCCD: CCCD: 074204009999 | Họ tên: Nguyễn Trung Hải | NS: 13/12/2004 | GT: Nam | ĐC: Tdp Long Thạnh 1, Phổ Thạnh, Thị xã Đức Phổ, Quảng Ngãi | Cấp: 13/12/2021]', '2026-11-22 19:55:00'),
+(86, 1, 'REJECT_LANDLORD_UPGRADE', '::1', 'Từ chối yêu cầu nâng cấp Chủ trọ của tài khoản #6 (Hải Nguyễn Trung). Lý do: ko thiuchs', '2026-11-22 19:55:22'),
+(87, 6, 'USER_REQUEST_LANDLORD_UPGRADE', '::1', 'Người thuê #6 (Hải Nguyễn Trung) gửi yêu cầu nâng cấp lên Chủ trọ. SĐT: 0987654321, Số CCCD: 074204009999, Ảnh: img/uploads/cccd/cccd_u6_1795352132.jpg. [Dữ liệu quét QR CCCD: CCCD: 074204009999 | Họ tên: Nguyễn Trung Hải | NS: 13/12/2004 | GT: Nam | ĐC: Tdp Long Thạnh 1, Phổ Thạnh, Thị xã Đức Phổ, Quảng Ngãi | Cấp: 13/12/2021]', '2026-11-22 19:55:32'),
+(88, 1, 'APPROVE_LANDLORD_UPGRADE', '::1', 'Quản trị viên phê duyệt nâng cấp Chủ trọ (roleID: 3 -> 2) cho tài khoản #6 (Hải Nguyễn Trung - SĐT: 0987654321 - CCCD: 074204009999).', '2026-11-22 19:55:34'),
+(89, 6, 'CREATE_MOTEL', '::1', 'Đăng mới khu trọ #4 (\"test\" - Địa chỉ: Hoà Lân 2, Phường Thuận Giao, Thành phố Hồ Chí Minh). Trạng thái: pending.', '2026-11-22 19:57:02'),
+(90, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #4 (\"test\" - Địa chỉ: Hoà Lân 2, Phường Thuận Giao, Thành phố Hồ Chí Minh).', '2026-11-22 19:57:33'),
+(91, 1, 'REJECT_MOTEL', '::1', 'Từ chối phê duyệt khu trọ #4 (\"test\"). Lý do phản hồi (rejectReason): bất thường', '2026-11-22 19:57:54'),
+(92, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #4 (\"test\" - Địa chỉ: Hoà Lân 2, Phường Thuận Giao, Thành phố Hồ Chí Minh).', '2026-11-22 19:58:21'),
+(93, 6, 'CREATE_ROOM', '::1', 'Thêm phòng mới #4 (Phòng) tại khu trọ #4 — Giá: 3.000.000đ, Diện tích: 30m², Trạng thái: available', '2026-11-22 19:59:19'),
+(94, 6, 'CREATE_MOTEL_REVIEW', '::1', 'Gửi đánh giá 1 sao cho khu trọ #4 (test)', '2026-11-22 19:59:42'),
+(95, 6, 'CREATE_CONTRACT', '::1', 'Tạo đề xuất hợp đồng #2 cho phòng #4 (Phòng) gửi tới người thuê #3 (Nguyễn Một Hải)', '2026-11-22 20:01:30'),
+(96, 6, 'USER_LOGOUT', '::1', 'Người dùng @2224802010805 đăng xuất khỏi hệ thống.', '2026-11-22 20:01:51'),
+(97, 5, 'USER_LOGIN', '::1', 'Người dùng @minh1 (Nguyễn Một Minh) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 20:01:59'),
+(98, 5, 'USER_LOGOUT', '::1', 'Người dùng @minh1 đăng xuất khỏi hệ thống.', '2026-11-22 20:02:19'),
+(99, 3, 'USER_LOGIN', '::1', 'Người dùng @hai1 (Nguyễn Một Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-11-22 20:02:25'),
+(100, 3, 'SIGN_CONTRACT_ONLINE', '::1', 'Người thuê ký online Hợp đồng #2 (Phòng - test), phòng chuyển sang occupied', '2026-11-22 20:03:08'),
+(101, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-12-02 12:23:13'),
+(102, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 12:57:34'),
+(103, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #1 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 3.000.000đ', '2026-12-02 12:58:51'),
+(104, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 12:59:07'),
+(105, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 12:59:17'),
+(106, 4, 'PAY_INVOICE_MOMO', '::1', 'Xác nhận thanh toán MoMo Hóa đơn #1 (phòng 1 - kỳ 2026-12) số tiền 3.000.000đ — Mã GD: MOMO-20261202070356-HD1-A12C', '2026-12-02 13:03:56'),
+(107, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 13:13:49'),
+(108, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 13:14:00'),
+(109, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #2 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 3.000.000đ', '2026-12-02 13:40:03'),
+(110, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 13:40:08'),
+(111, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 13:40:16'),
+(112, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 14:06:39'),
+(113, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 14:07:09'),
+(114, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 15:08:16'),
+(115, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 15:08:25'),
+(116, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #3 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 3.000đ', '2026-12-02 15:08:31'),
+(117, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 15:08:36'),
+(118, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 15:08:43'),
+(119, 4, 'PAY_INVOICE_SEPAY_REAL', '::1', 'Webhook SePay tự động xác nhận thanh toán thật (MBBank) Hóa đơn #3 (phòng 1) số tiền 3.000đ — Mã GD: SEPAY-FT26336184316308-HD3', '2026-12-02 15:09:18'),
+(120, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 15:28:35'),
+(121, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 15:28:42'),
+(122, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #4 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 3.000đ', '2026-12-02 15:28:54'),
+(123, 2, 'DELETE_INVOICE', '::1', 'Xóa hóa đơn chưa thanh toán #4 (kỳ 2026-12)', '2026-12-02 15:29:16'),
+(124, 2, 'UPDATE_LANDLORD_BANK_QR', '::1', 'Chủ trọ #2 cập nhật tài khoản nhận tiền VietQR riêng: MB - 0962019517 (NGUYEN TRUNG HAI)', '2026-12-02 15:32:31'),
+(125, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #5 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 3.000đ', '2026-12-02 15:32:40'),
+(126, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 15:32:51'),
+(127, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 15:32:57'),
+(128, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 15:33:34'),
+(129, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 15:33:41'),
+(130, 2, 'DELETE_INVOICE', '::1', 'Xóa hóa đơn chưa thanh toán #5 (kỳ 2026-12)', '2026-12-02 15:33:46'),
+(131, 2, 'UPDATE_LANDLORD_BANK_QR', '::1', 'Chủ trọ #2 cập nhật tài khoản nhận tiền VietQR riêng: MB - 0962019599 (NGUYEN TRUNG HAI)', '2026-12-02 15:33:53'),
+(132, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #6 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 3.000đ', '2026-12-02 15:33:55'),
+(133, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 15:33:59'),
+(134, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 15:34:04'),
+(135, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 15:34:50'),
+(136, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 15:34:56'),
+(137, 2, 'DELETE_INVOICE', '::1', 'Xóa hóa đơn chưa thanh toán #6 (kỳ 2026-12)', '2026-12-02 15:35:01'),
+(138, 2, 'UPDATE_LANDLORD_PAYOUT_BANK', '::1', 'Chủ trọ #2 cập nhật STK nhận chi trả (Payout) từ SecondHome: MB - 0962019517 (NGUYEN TRUNG HAI)', '2026-12-02 16:14:30'),
+(139, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #7 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 6.500đ', '2026-12-02 16:14:40'),
+(140, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 16:14:47'),
+(141, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 16:14:55'),
+(142, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 16:15:41'),
+(143, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 16:15:49'),
+(144, 2, 'DELETE_INVOICE', '::1', 'Xóa hóa đơn chưa thanh toán #7 (kỳ 2026-12)', '2026-12-02 16:15:58'),
+(145, 2, 'UPDATE_LANDLORD_PAYOUT_BANK', '::1', 'Chủ trọ #2 cập nhật STK nhận chi trả (Payout) từ SecondHome: MB - 0962019510 (NGUYEN TRUNG HAI)', '2026-12-02 16:19:21'),
+(146, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #8 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-12 — Tổng tiền: 3.000đ', '2026-12-02 16:19:23'),
+(147, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 16:19:34'),
+(148, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 16:19:43'),
+(149, 4, 'PAY_INVOICE_SEPAY_REAL', '::1', 'Webhook SePay tự động xác nhận thanh toán thật (MBBank) Hóa đơn #8 (phòng 1) số tiền 3.000đ — Mã GD: SEPAY-FT26336583601310-HD8', '2026-12-02 16:21:05'),
+(150, 4, 'CREATE_TICKET', '::1', 'Gửi phiếu báo cáo sự cố #1 (máy lạnh hư) tại phòng #1 (phòng 1)', '2026-12-02 16:42:28'),
+(151, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 16:42:33'),
+(152, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 16:42:41'),
+(153, 2, 'UPDATE_TICKET', '::1', 'Cập nhật sự cố #1 (phòng 1) -> in_progress, bên chịu phí: landlord, chi phí: 100000đ', '2026-12-02 16:44:37'),
+(154, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-02 16:44:48'),
+(155, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 16:44:54'),
+(156, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-02 17:44:42'),
+(157, 3, 'USER_LOGIN', '::1', 'Người dùng @hai1 (Nguyễn Một Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 17:44:50'),
+(158, 3, 'CREATE_SEARCH_ALERT', '::1', 'Đăng ký nhận thông báo phòng mới #1: Khu vực \"Hồ chí Minh\", Giá trần 3.000.000đ, Diện tích ≥ 25m²', '2026-12-02 17:50:55'),
+(159, 3, 'USER_LOGOUT', '::1', 'Người dùng @hai1 đăng xuất khỏi hệ thống.', '2026-12-02 17:51:02'),
+(160, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-02 17:51:10'),
+(161, 2, 'UPDATE_ROOM', '::1', 'Cập nhật phòng #3 (Phòng 1) tại khu trọ #2 — Giá: 2.000.000đ, Diện tích: 20m², Trạng thái: available', '2026-12-02 17:51:27'),
+(162, 2, 'CREATE_ROOM', '::1', 'Thêm phòng mới #5 (Phòng 2) tại khu trọ #2 — Giá: 3.000.000đ, Diện tích: 25m², Trạng thái: available', '2026-12-02 17:52:17'),
+(163, 2, 'UPDATE_ROOM', '::1', 'Cập nhật phòng #3 (Phòng 1) tại khu trọ #2 — Giá: 2.000.000đ, Diện tích: 25m², Trạng thái: available', '2026-12-02 17:52:57'),
+(164, 2, 'UPDATE_ROOM', '::1', 'Cập nhật phòng #3 (Phòng 1) tại khu trọ #2 — Giá: 2.500.000đ, Diện tích: 25m², Trạng thái: available', '2026-12-02 17:53:40'),
+(165, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 00:00): secondhomenew_auto_20261203_124131.sql (61.2 KB (12 bảng), 270 bản ghi).', '2026-12-03 12:41:31'),
+(166, 1, 'UPDATE_BACKUP_SCHEDULE', '::1', 'Cập nhật lịch trình sao lưu CSDL tự động: Trạng thái = ĐANG BẬT, Chu kỳ = Hàng ngày, Giờ thực thi = 12:42, Giữ tối đa = 14 bản.', '2026-12-03 12:41:46'),
+(167, 1, 'RESTORE_DATABASE_SQL', '::1', 'Khôi phục (Restore) thành công CSDL secondhomenew từ bản sao lưu máy chủ \"secondhomenew_auto_20261203_124201.sql\" (42 câu lệnh SQL đã thực thi).', '2026-12-03 12:42:49'),
+(168, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-03 12:45:17'),
+(169, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-03 13:36:05'),
+(170, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-03 14:00:31'),
+(171, 3, 'USER_LOGIN', '::1', 'Người dùng @hai1 (Nguyễn Một Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-03 14:00:55'),
+(172, 3, 'USER_LOGOUT', '::1', 'Người dùng @hai1 đăng xuất khỏi hệ thống.', '2026-12-03 15:19:44'),
+(173, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-03 17:25:09'),
+(174, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-04 12:26:23'),
+(175, 2, 'UPDATE_LANDLORD_BANK', '::1', 'Chủ trọ cập nhật STK nhận chi trả: MB - 0962019511 (NGUYEN TRUNG HAI).', '2026-12-04 12:28:29'),
+(176, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_auto_20261203_124201.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-04 12:31:28'),
+(177, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_auto_20261203_124131.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-04 12:31:30'),
+(178, 1, 'CREATE_MANUAL_BACKUP_SQL', '::1', 'Quản trị viên tạo bản sao lưu CSDL thủ công: secondhomenew_manual_20261204_123132.sql (Mã #BK-20261204-123132, 68.2 KB (16 bảng), 326 bản ghi).', '2026-12-04 12:31:32'),
+(179, 1, 'DOWNLOAD_BACKUP_SQL', '::1', 'Quản trị viên tải tệp sao lưu CSDL \"secondhomenew_manual_20261204_123132.sql\" về máy tính.', '2026-12-04 12:31:32'),
+(180, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261204_124719.sql (68.6 KB (16 bảng), 328 bản ghi).', '2026-12-04 12:47:19'),
+(181, 1, 'LOCK_USER_ACCOUNT', '::1', 'Khóa tạm thời (status = \'locked\') tài khoản #4 (@hai2 - Ngyễn Hai Hải). Lý do: THÍCH', '2026-12-04 13:46:43'),
+(182, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-04 13:46:49'),
+(183, 1, 'UNLOCK_USER_ACCOUNT', '::1', 'Mở khóa tài khoản #4 (@hai2 - Ngyễn Hai Hải) trở lại trạng thái hoạt động (status = \'active\').', '2026-12-04 13:47:13'),
+(184, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-04 13:47:15'),
+(185, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261205_184713.sql (69.4 KB (16 bảng), 333 bản ghi).', '2026-12-05 18:47:13'),
+(186, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261205_184713.sql (69.4 KB (16 bảng), 333 bản ghi).', '2026-12-05 18:47:13'),
+(187, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261205_184713.sql (69.4 KB (16 bảng), 333 bản ghi).', '2026-12-05 18:47:13'),
+(188, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261205_184713.sql (69.4 KB (16 bảng), 333 bản ghi).', '2026-12-05 18:47:13'),
+(189, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261205_184713.sql (69.4 KB (16 bảng), 333 bản ghi).', '2026-12-05 18:47:13'),
+(190, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 19:35:41'),
+(191, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #9 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-11 — Tổng tiền: 3.000đ', '2026-12-05 19:36:29'),
+(192, 2, 'PAY_INVOICE_CONFIRMED', '::1', 'Xác nhận thanh toán Hóa đơn #9 (phòng 1 - kỳ 2026-11) số tiền 3.000đ qua Tiền mặt (Chủ trọ thu trực tiếp) — Mã GD: CASH-20261205193646-HD9-9A07', '2026-12-05 19:36:46'),
+(193, 1, 'CONFIRM_LANDLORD_PAYOUT', '::1', 'Admin xác nhận chi trả Payout #1 kỳ 2026-12 cho Chủ trọ #2 (Ngyễn Trung Hải): Thực chuyển 3.000đ (Thu hộ 3.000đ, phí 0% = 0đ) về MB - 0962019511 — Mã GD: PAYOUT-20261205194610-L2', '2026-12-05 19:46:14'),
+(194, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-05 19:50:41'),
+(195, NULL, 'LOGIN_BRUTEFORCE_BLOCKED', '::1', 'Tạm khóa đăng nhập 5 phút do nhập sai mật khẩu 5 lần liên tiếp cho tài khoản \"hai\" từ IP ::1', '2026-12-05 20:08:26'),
+(196, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 20:14:44'),
+(197, 2, 'CREATE_MOTEL_REVIEW', '::1', 'Gửi đánh giá 5 sao cho khu trọ #2 (PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA)', '2026-12-05 20:15:26'),
+(198, 2, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá 4 sao cho khu trọ #2 (PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA)', '2026-12-05 20:15:28'),
+(199, 2, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá 5 sao cho khu trọ #2 (PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA)', '2026-12-05 20:15:30'),
+(200, 2, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá 2 sao cho khu trọ #2 (PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA)', '2026-12-05 20:15:32'),
+(201, 2, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá 4 sao cho khu trọ #2 (PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA)', '2026-12-05 20:15:33'),
+(202, 2, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá 5 sao cho khu trọ #2 (PHÒNG TRỌ CHO SINH VIÊN KDC CHÁNH NGHĨA)', '2026-12-05 20:15:34'),
+(203, 2, 'RATE_LIMIT_BLOCKED', '::1', 'Chặn spam (Gửi đánh giá khu trọ) từ IP ::1 — Vượt giới hạn 6 lần / 300s (khóa 291s).', '2026-12-05 20:15:35'),
+(204, 2, 'SUBMIT_USER_REVIEW', '::1', 'Chủ trọ #2 gửi đánh giá 5★ cho Người thuê #4 (Ngyễn Hai Hải) qua Hợp đồng #1', '2026-12-05 20:31:38'),
+(205, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-05 20:33:31'),
+(206, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 20:33:39'),
+(207, 4, 'SUBMIT_USER_REVIEW', '::1', 'Người thuê #4 gửi đánh giá 5★ cho Chủ trọ #2 (Ngyễn Trung Hải) qua Hợp đồng #1', '2026-12-05 20:34:56'),
+(208, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-05 20:35:27'),
+(209, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 20:35:33'),
+(210, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-05 20:45:43'),
+(211, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 20:45:50'),
+(212, 4, 'REQUEST_TERMINATE_CONTRACT', '::1', 'Người thuê gửi yêu cầu trả phòng Hợp đồng #1 (phòng 1). Ngày dự kiến trả phòng: 2026-12-27. Lý do: thích', '2026-12-05 20:55:45'),
+(213, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-05 20:55:54'),
+(214, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 20:56:02'),
+(215, 2, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #10 cho phòng 1 (Trọ làng đại học dĩ) kỳ 2026-10 — Tổng tiền: 3.000đ', '2026-12-05 20:56:29'),
+(216, 2, 'CREATE_ROOM', '::1', 'Thêm phòng mới #6 (phòng 1) tại khu trọ #1 — Giá: 5.300.000đ, Diện tích: 40m², Trạng thái: available', '2026-12-05 20:58:02'),
+(217, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_auto_20261205_184713.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-05 21:04:31'),
+(218, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_auto_20261204_124719.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-05 21:04:36'),
+(219, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_manual_20261204_123132.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-05 21:04:38'),
+(220, 1, 'CREATE_MANUAL_BACKUP_SQL', '::1', 'Quản trị viên tạo bản sao lưu CSDL thủ công: secondhomenew_manual_20261205_210440.sql (Mã #BK-20261205-210440, 81.5 KB (17 bảng), 399 bản ghi).', '2026-12-05 21:04:40'),
+(221, 1, 'DOWNLOAD_BACKUP_SQL', '::1', 'Quản trị viên tải tệp sao lưu CSDL \"secondhomenew_manual_20261205_210440.sql\" về máy tính.', '2026-12-05 21:04:40'),
+(222, 1, 'SEED_DEMO_DATASET', '127.0.0.1', 'Nạp bộ dữ liệu mẫu trình diễn đồ án tốt nghiệp (giữ nguyên toàn bộ dữ liệu thật hiện có).', '2026-12-05 21:11:31'),
+(223, 2, 'UPDATE_TICKET', '::1', 'Cập nhật sự cố #1 (phòng 1) -> resolved, bên chịu phí: landlord, chi phí: 100000đ', '2026-12-05 21:57:20'),
+(224, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-05 22:42:21'),
+(225, 9, 'USER_LOGIN', '::1', 'Người dùng @chutro_tuan (Phạm Quốc Tuấn) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 22:42:34'),
+(226, 9, 'USER_LOGOUT', '::1', 'Người dùng @chutro_tuan đăng xuất khỏi hệ thống.', '2026-12-05 22:43:42'),
+(227, 8, 'USER_LOGIN', '::1', 'Người dùng @chutro_lananh (Lê Thị Lan Anh) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 22:43:57'),
+(228, 8, 'USER_LOGOUT', '::1', 'Người dùng @chutro_lananh đăng xuất khỏi hệ thống.', '2026-12-05 22:49:18'),
+(229, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 22:49:27'),
+(230, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-05 22:51:31'),
+(231, 8, 'USER_LOGIN', '::1', 'Người dùng @chutro_lananh (Lê Thị Lan Anh) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 22:51:57'),
+(232, 8, 'USER_LOGOUT', '::1', 'Người dùng @chutro_lananh đăng xuất khỏi hệ thống.', '2026-12-05 23:00:43'),
+(233, 13, 'USER_LOGIN', '::1', 'Người dùng @sv_linh (Phạm Mỹ Linh) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 23:00:50'),
+(234, 13, 'USER_LOGOUT', '::1', 'Người dùng @sv_linh đăng xuất khỏi hệ thống.', '2026-12-05 23:01:09'),
+(235, 8, 'USER_LOGIN', '::1', 'Người dùng @chutro_lananh (Lê Thị Lan Anh) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-05 23:01:23'),
+(236, 8, 'UPDATE_TICKET', '::1', 'Cập nhật sự cố #4 (Studio S201) -> resolved, bên chịu phí: shared (70%), tổng: 100000đ, người thuê chịu: 70000đ', '2026-12-05 23:25:08'),
+(237, 8, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #59 cho Studio S201 (SecondHome Studio Bình Thạnh) kỳ 2027-01 — Tổng tiền: 4.574.500đ', '2026-12-05 23:33:08'),
+(238, 8, 'PAY_INVOICE_CONFIRMED', '::1', 'Xác nhận thanh toán Hóa đơn #59 (Studio S201 - kỳ 2027-01) số tiền 4.574.500đ qua Tiền mặt (Chủ trọ thu trực tiếp) — Mã GD: CASH-20261205233330-HD59-9735', '2026-12-05 23:33:30'),
+(239, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_manual_20261205_211130.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-05 23:35:36'),
+(240, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_manual_20261205_210440.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-05 23:35:38'),
+(241, 1, 'CREATE_MANUAL_BACKUP_SQL', '::1', 'Quản trị viên tạo bản sao lưu CSDL thủ công: secondhomenew_manual_20261205_233542.sql (Mã #BK-20261205-233542, 122.0 KB (17 bảng), 851 bản ghi).', '2026-12-05 23:35:42'),
+(242, 1, 'DOWNLOAD_BACKUP_SQL', '::1', 'Quản trị viên tải tệp sao lưu CSDL \"secondhomenew_manual_20261205_233542.sql\" về máy tính.', '2026-12-05 23:35:42'),
+(243, 8, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261206_133141.sql (122.4 KB (17 bảng), 853 bản ghi).', '2026-12-06 13:31:41'),
+(244, 8, 'USER_LOGOUT', '::1', 'Người dùng @chutro_lananh đăng xuất khỏi hệ thống.', '2026-12-06 16:15:16'),
+(245, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 16:25:49'),
+(246, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-06 16:25:54'),
+(247, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 16:25:58'),
+(248, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-06 16:26:31'),
+(249, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 16:26:34'),
+(250, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 16:35:23'),
+(251, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-06 16:35:44'),
+(252, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 16:36:38'),
+(253, 4, 'CANCEL_TERMINATE_REQUEST', '::1', 'Người thuê hủy yêu cầu trả phòng Hợp đồng #1 (phòng 1)', '2026-12-06 19:37:09'),
+(254, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-06 19:38:41'),
+(255, 9, 'USER_LOGIN', '::1', 'Người dùng @chutro_tuan (Phạm Quốc Tuấn) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 19:39:06'),
+(256, 9, 'CREATE_CONTRACT', '::1', 'Tạo đề xuất hợp đồng #11 cho phòng #29 (Phòng K301) gửi tới người thuê #5 (Nguyễn Một Minh)', '2026-12-06 19:40:52'),
+(257, 9, 'USER_LOGOUT', '::1', 'Người dùng @chutro_tuan đăng xuất khỏi hệ thống.', '2026-12-06 19:40:55'),
+(258, 5, 'USER_LOGIN', '::1', 'Người dùng @minh1 (Nguyễn Một Minh) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 19:41:02'),
+(259, 5, 'USER_LOGOUT', '::1', 'Người dùng @minh1 đăng xuất khỏi hệ thống.', '2026-12-06 19:54:06'),
+(260, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 19:54:23'),
+(261, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-06 20:51:33'),
+(262, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-06 20:51:58'),
+(263, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261207_143409.sql (125.9 KB (17 bảng), 876 bản ghi).', '2026-12-07 14:34:09'),
+(264, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261207_143409.sql (125.9 KB (17 bảng), 876 bản ghi).', '2026-12-07 14:34:09'),
+(265, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-07 15:18:02'),
+(266, 4, 'REPORT_MOTEL', '::1', 'Báo cáo khu trọ #10 (Trọ An Yên Khu Công Nghệ Cao Thủ Đức — Chủ trọ @chutro_tuan) bởi @hai2 | Lý do: Thông tin giá phòng / diện tích sai sự thật | Ghi chú: \"lừa đó\"', '2026-12-07 15:18:25'),
+(267, 4, 'CREATE_MOTEL_REVIEW', '::1', 'Gửi đánh giá 5 sao cho khu trọ #10 (Trọ An Yên Khu Công Nghệ Cao Thủ Đức)', '2026-12-07 15:18:47'),
+(268, 4, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá 5 sao cho khu trọ #10 (Trọ An Yên Khu Công Nghệ Cao Thủ Đức)', '2026-12-07 15:19:05'),
+(269, 4, 'REPORT_REVIEW', '::1', 'Báo cáo đánh giá #17 của @sv_linh (tại \"Trọ An Yên Khu Công Nghệ Cao Thủ Đức\": \"Không gian yên tĩnh, wifi mạnh, giá cả hợp lý so với khu vực.\") bởi @hai2 | Lý do: Ngôn từ thô tục, xúc phạm hoặc công kích cá nhân | Ghi chú: \"cay\"', '2026-12-07 15:19:31'),
+(270, 1, 'ADMIN_DELETE_REVIEW', '::1', 'Quản trị viên gỡ bỏ bình luận vi phạm #17 của @sv_linh (Nội dung cũ: \"Không gian yên tĩnh, wifi mạnh, giá cả hợp lý so với khu vực.\")', '2026-12-07 15:27:59'),
+(271, 4, 'REVIEW_POLICY_VIOLATION', '::1', 'Chặn đánh giá vi phạm (chứa ngôn từ thô tục hoặc xúc phạm) của @hai2 tại khu trọ #10: \"con mẹ may\"', '2026-12-07 15:31:36'),
+(272, 4, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá 5 sao cho khu trọ #10 (Trọ An Yên Khu Công Nghệ Cao Thủ Đức)', '2026-12-07 15:31:51'),
+(273, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-07 15:53:08'),
+(274, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-07 15:53:18'),
+(275, 2, 'REPLY_MOTEL_REVIEW', '::1', 'Chủ trọ #2 phản hồi đánh giá #1 tại \"Trọ làng đại học dĩ\" — Nội dung: \"keke\"', '2026-12-07 15:53:58'),
+(276, 2, 'UPDATE_MOTEL_REVIEW', '::1', 'Cập nhật đánh giá #1 (5★) tại khu trọ #3 (Trọ làng đại học dĩ) — Nội dung: \"trọ tôi mà lị\"', '2026-12-07 15:54:16'),
+(277, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-07 15:55:01'),
+(278, 1, 'REPLY_MOTEL_REVIEW', '::1', 'Chủ trọ #1 phản hồi đánh giá #9 tại \"SecondHome Studio Bình Thạnh\" — Nội dung: \"redly\"', '2026-12-07 15:56:49'),
+(279, 9, 'USER_LOGIN', '::1', 'Người dùng @chutro_tuan (Phạm Quốc Tuấn) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-09 01:08:10'),
+(280, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-09 01:20:43'),
+(281, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-09 08:59:45'),
+(282, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-09 10:30:51'),
+(283, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-12 01:52:21'),
+(284, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải Hải Hải Hải Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-12 01:52:34'),
+(285, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-12 02:21:39'),
+(286, 9, 'USER_LOGIN', '::1', 'Người dùng @chutro_tuan (Phạm Quốc Tuấn) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-12 02:21:53'),
+(287, 9, 'SAVE_METER_DRAFTS', '::1', 'Chủ trọ lưu nháp chỉ số điện nước kỳ 2027-01 cho 2 phòng.', '2026-12-12 02:25:47'),
+(288, 9, 'BATCH_CREATE_INVOICES', '::1', 'Xuất hàng loạt 1 hóa đơn kỳ 2027-01: #60 (Phòng B02 (Góc 2 mặt thoáng))', '2026-12-12 02:26:12'),
+(289, 9, 'USER_LOGOUT', '::1', 'Người dùng @chutro_tuan đăng xuất khỏi hệ thống.', '2026-12-12 03:45:20'),
+(290, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-12 04:08:24'),
+(291, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_auto_20261207_143409.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-12 04:08:37'),
+(292, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_auto_20261206_133141.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-12 04:08:39'),
+(293, 1, 'DELETE_BACKUP_SQL', '::1', 'Quản trị viên đã xóa bản sao lưu \"secondhomenew_manual_20261205_233542.sql\" khỏi thư mục lưu trữ máy chủ.', '2026-12-12 04:08:41'),
+(294, 1, 'CREATE_MANUAL_BACKUP_SQL', '::1', 'Quản trị viên tạo bản sao lưu CSDL thủ công: secondhomenew_manual_20261212_040843.sql (Mã #BK-20261212-040843, 134.7 KB (17 bảng), 917 bản ghi).', '2026-12-12 04:08:43'),
+(295, 1, 'DOWNLOAD_BACKUP_SQL', '::1', 'Quản trị viên tải tệp sao lưu CSDL \"secondhomenew_manual_20261212_040843.sql\" về máy tính.', '2026-12-12 04:08:43'),
+(296, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-12 04:09:59'),
+(297, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-12 04:25:10'),
+(298, 9, 'USER_LOGIN', '::1', 'Người dùng @chutro_tuan (Phạm Quốc Tuấn) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-12 04:25:31'),
+(299, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261219_230730.sql (135.5 KB (17 bảng), 922 bản ghi).', '2026-12-19 23:07:30'),
+(300, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261219_230730.sql (135.5 KB (17 bảng), 922 bản ghi).', '2026-12-19 23:07:30'),
+(301, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261219_230730.sql (135.5 KB (17 bảng), 922 bản ghi).', '2026-12-19 23:07:30'),
+(302, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261219_230730.sql (135.5 KB (17 bảng), 922 bản ghi).', '2026-12-19 23:07:30'),
+(303, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261219_230730.sql (135.5 KB (17 bảng), 922 bản ghi).', '2026-12-19 23:07:30'),
+(306, 9, 'USER_LOGIN', '::1', 'Người dùng @chutro_tuan (Phạm Quốc Tuấn) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-19 23:22:27'),
+(307, 15, 'USER_LOGIN', '::1', 'Người dùng @sv_ngoc (Huỳnh Bảo Ngọc) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-19 23:24:38'),
+(308, 9, 'USER_LOGOUT', '::1', 'Người dùng @chutro_tuan đăng xuất khỏi hệ thống.', '2026-12-19 23:25:46'),
+(309, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-12-19 23:25:56'),
+(310, 15, 'USER_LOGOUT', '::1', 'Người dùng @sv_ngoc đăng xuất khỏi hệ thống.', '2026-12-19 23:26:40'),
+(311, 3, 'USER_LOGIN', '::1', 'Người dùng @hai1 (Nguyễn Một Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-19 23:26:47'),
+(312, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-19 23:27:25'),
+(313, 6, 'CREATE_INVOICE', '::1', 'Lập hóa đơn #61 cho Phòng (test) kỳ 2026-12 — Tổng tiền: 3.000.000đ', '2026-12-19 23:29:15'),
+(314, 3, 'CREATE_MOTEL_REVIEW', '::1', 'Gửi đánh giá #27 (4★) tại khu trọ #10 (Trọ An Yên Khu Công Nghệ Cao Thủ Đức) — Nội dung: \"hello\"', '2026-12-20 01:58:09'),
+(315, 6, 'USER_LOGOUT', '::1', 'Người dùng @2224802010805 đăng xuất khỏi hệ thống.', '2026-12-20 01:58:50'),
+(316, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-12-20 01:59:15'),
+(317, 6, 'CREATE_ROOM', '::1', 'Thêm phòng mới #30 (phòng 2) tại khu trọ #4 — Giá: 4.000.000đ, Diện tích: 35m², Trạng thái: available', '2026-12-20 02:01:17'),
+(318, 6, 'USER_LOGOUT', '::1', 'Người dùng @2224802010805 đăng xuất khỏi hệ thống.', '2026-12-20 02:05:46'),
+(319, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-12-20 02:06:08'),
+(320, 6, 'USER_LOGOUT', '::1', 'Người dùng @2224802010805 đăng xuất khỏi hệ thống.', '2026-12-20 02:41:35'),
+(321, 6, 'USER_LOGIN_GOOGLE_OAUTH2', '::1', 'Đăng nhập qua Google OAuth 2.0 thành công: Hải Nguyễn Trung (2224802010805@student.tdmu.edu.vn - googleID: 107047095339031294529).', '2026-12-20 02:41:46'),
+(322, 3, 'PAY_INVOICE_SEPAY_REAL', '::1', 'Webhook SePay tự động xác nhận thanh toán thật (MBBank) Hóa đơn #61 (Phòng) số tiền 3.000đ — Mã GD: SEPAY-FT26355749712109-HD61', '2026-12-20 02:43:59'),
+(323, 1, 'APPROVE_MOTEL', '::1', 'Phê duyệt công khai khu trọ #12 (\"Căn Hộ Mini Sân Bay Tân Bình\" - Địa chỉ: Đường Cộng Hòa, Phường 12, Quận Tân Bình, TP. Hồ Chí Minh).', '2026-12-20 02:44:43'),
+(324, 1, 'CREATE_MANUAL_BACKUP_SQL', '::1', 'Quản trị viên tạo bản sao lưu CSDL thủ công: secondhomenew_manual_20261220_024633.sql (Mã #BK-20261220-024633, 142.6 KB (17 bảng), 967 bản ghi).', '2026-12-20 02:46:33'),
+(325, 1, 'DOWNLOAD_BACKUP_SQL', '::1', 'Quản trị viên tải tệp sao lưu CSDL \"secondhomenew_manual_20261220_024633.sql\" về máy tính.', '2026-12-20 02:46:33'),
+(326, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261220_132522.sql (143.0 KB (17 bảng), 969 bản ghi).', '2026-12-20 13:25:22'),
+(327, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261220_132522.sql (143.0 KB (17 bảng), 969 bản ghi).', '2026-12-20 13:25:22'),
+(328, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261220_132522.sql (143.0 KB (17 bảng), 969 bản ghi).', '2026-12-20 13:25:22'),
+(329, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải Hải Hải Hải Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-20 13:33:28'),
+(330, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-20 13:37:17'),
+(331, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261222_163100.sql (143.9 KB (17 bảng), 974 bản ghi).', '2026-12-22 16:31:00'),
+(332, 9, 'USER_LOGIN', '::1', 'Người dùng @chutro_tuan (Phạm Quốc Tuấn) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-22 16:32:01'),
+(333, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-25 01:06:41'),
+(334, 2, 'USER_LOGIN', '::1', 'Người dùng @hai0 (Ngyễn Trung Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-26 08:17:48'),
+(335, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-26 08:28:57'),
+(336, 2, 'USER_LOGOUT', '::1', 'Người dùng @hai0 đăng xuất khỏi hệ thống.', '2026-12-26 08:30:17'),
+(337, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-26 08:30:24'),
+(338, 4, 'USER_LOGOUT', '::1', 'Người dùng @hai2 đăng xuất khỏi hệ thống.', '2026-12-26 08:33:19'),
+(339, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-26 08:33:39'),
+(340, 15, 'SYSTEM_AUTO_BACKUP_SQL', '127.0.0.1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261227_233310.sql (145.3 KB (17 bảng), 983 bản ghi).', '2026-12-27 23:33:10'),
+(341, 1, 'USER_LOGIN', '::1', 'Người dùng @admin (Quản Trị Viên SecondHome) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-27 23:34:08'),
+(342, 4, 'USER_LOGIN', '::1', 'Người dùng @hai2 (Ngyễn Hai Hải) đăng nhập thành công (Ghi nhớ phiên: 5 phút).', '2026-12-27 23:34:45'),
+(343, 4, 'PAY_INVOICE_SEPAY_REAL', '::1', 'Webhook SePay tự động xác nhận thanh toán (success, BIDV) Hóa đơn #10 (phòng 1) số tiền 3.000đ — Mã GD: SEPAY-dc1ddf6d-7a5c-4346-83ec-1cc3d6572829-HD10', '2026-12-27 23:44:07'),
+(344, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261229_141532.sql (146.6 KB (17 bảng), 989 bản ghi).', '2026-12-29 14:15:32'),
+(345, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261229_141532.sql (146.6 KB (17 bảng), 989 bản ghi).', '2026-12-29 14:15:32'),
+(346, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261229_141532.sql (146.6 KB (17 bảng), 989 bản ghi).', '2026-12-29 14:15:32'),
+(347, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261229_141532.sql (146.6 KB (17 bảng), 989 bản ghi).', '2026-12-29 14:15:32'),
+(348, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 12:42): secondhomenew_auto_20261229_141532.sql (146.6 KB (17 bảng), 989 bản ghi).', '2026-12-29 14:15:32'),
+(349, NULL, 'SYSTEM_AUTO_BACKUP_SQL', '::1', 'Hệ thống tự động kết xuất CSDL theo lịch trình (Hàng ngày lúc 00:00): secondhomenew_auto_20261229_141536.sql (147.8 KB (17 bảng), 994 bản ghi).', '2026-12-29 14:15:36');
 
---
--- Chỉ mục cho bảng `amenity`
---
-ALTER TABLE `amenity`
-  ADD PRIMARY KEY (`amenityID`),
-  ADD UNIQUE KEY `uq_amenity_name` (`amenityName`);
-
---
--- Chỉ mục cho bảng `auditlog`
---
-ALTER TABLE `auditlog`
-  ADD PRIMARY KEY (`logID`),
-  ADD KEY `fk_log_user` (`userID`),
-  ADD KEY `idx_log_action` (`action`),
-  ADD KEY `idx_log_timestamp` (`timestamp`);
-
---
--- Chỉ mục cho bảng `contract`
---
-ALTER TABLE `contract`
-  ADD PRIMARY KEY (`contractID`),
-  ADD KEY `fk_contract_room` (`roomID`),
-  ADD KEY `fk_contract_landlord` (`landlordID`),
-  ADD KEY `fk_contract_tenant` (`tenantID`);
-
---
--- Chỉ mục cho bảng `invoice`
---
-ALTER TABLE `invoice`
-  ADD PRIMARY KEY (`invoiceID`),
-  ADD UNIQUE KEY `uq_invoice_transaction_code` (`transactionCode`),
-  ADD KEY `fk_invoice_contract` (`contractID`),
-  ADD KEY `idx_invoice_billing_month` (`billingMonth`),
-  ADD KEY `idx_invoice_status` (`status`);
-
---
--- Chỉ mục cho bảng `landlord_bank`
---
-ALTER TABLE `landlord_bank`
-  ADD PRIMARY KEY (`bankConfigID`),
-  ADD UNIQUE KEY `uq_landlord_bank_owner` (`landlordID`);
-
---
--- Chỉ mục cho bảng `landlord_payout`
---
-ALTER TABLE `landlord_payout`
-  ADD PRIMARY KEY (`payoutID`),
-  ADD KEY `fk_payout_landlord` (`landlordID`),
-  ADD KEY `fk_payout_admin` (`paidByAdminID`),
-  ADD KEY `idx_payout_month` (`billingMonth`);
-
---
--- Chỉ mục cho bảng `media`
---
-ALTER TABLE `media`
-  ADD PRIMARY KEY (`mediaID`),
-  ADD KEY `fk_media_motel` (`motelID`),
-  ADD KEY `fk_media_room` (`roomID`),
-  ADD KEY `fk_media_ticket` (`ticketID`);
-
---
--- Chỉ mục cho bảng `motel`
---
-ALTER TABLE `motel`
-  ADD PRIMARY KEY (`motelID`),
-  ADD KEY `fk_motel_landlord` (`landlordID`),
-  ADD KEY `idx_motel_approval_status` (`approvalStatus`),
-  ADD KEY `idx_motel_coords` (`latitude`,`longitude`);
-
---
--- Chỉ mục cho bảng `notification`
---
-ALTER TABLE `notification`
-  ADD PRIMARY KEY (`notifyID`),
-  ADD KEY `fk_notify_recipient` (`recipientID`),
-  ADD KEY `idx_notify_recipient_read` (`recipientID`,`isRead`);
-
---
--- Chỉ mục cho bảng `payment_transaction`
---
-ALTER TABLE `payment_transaction`
-  ADD PRIMARY KEY (`transactionID`),
-  ADD KEY `fk_pt_invoice` (`invoiceID`),
-  ADD KEY `idx_pt_tx_code` (`transactionCode`),
-  ADD KEY `idx_pt_status` (`status`);
-
---
--- Chỉ mục cho bảng `review`
---
-ALTER TABLE `review`
-  ADD PRIMARY KEY (`reviewID`),
-  ADD KEY `fk_review_reviewer` (`reviewerID`),
-  ADD KEY `fk_review_motel` (`motelID`),
-  ADD KEY `fk_review_target_user` (`targetUserID`);
-
---
--- Chỉ mục cho bảng `role`
---
-ALTER TABLE `role`
-  ADD PRIMARY KEY (`roleID`);
-
---
--- Chỉ mục cho bảng `room`
---
-ALTER TABLE `room`
-  ADD PRIMARY KEY (`roomID`),
-  ADD KEY `fk_room_motel` (`motelID`),
-  ADD KEY `idx_room_status` (`status`),
-  ADD KEY `idx_room_deleted_at` (`deletedAt`),
-  ADD KEY `idx_room_price` (`price`),
-  ADD KEY `idx_room_area` (`area`);
-
---
--- Chỉ mục cho bảng `room_amenity`
---
-ALTER TABLE `room_amenity`
-  ADD PRIMARY KEY (`roomID`,`amenityID`),
-  ADD KEY `fk_ra_amenity` (`amenityID`);
-
---
--- Chỉ mục cho bảng `searchalert`
---
-ALTER TABLE `searchalert`
-  ADD PRIMARY KEY (`alertID`),
-  ADD KEY `fk_alert_tenant` (`tenantID`);
-
---
--- Chỉ mục cho bảng `ticket`
---
-ALTER TABLE `ticket`
-  ADD PRIMARY KEY (`ticketID`),
-  ADD KEY `fk_ticket_room` (`roomID`),
-  ADD KEY `fk_ticket_tenant` (`tenantID`),
-  ADD KEY `fk_ticket_billed_invoice` (`billedInvoiceID`);
-
---
--- Chỉ mục cho bảng `user`
---
-ALTER TABLE `user`
-  ADD PRIMARY KEY (`userID`),
-  ADD UNIQUE KEY `username` (`username`),
-  ADD UNIQUE KEY `email` (`email`),
-  ADD KEY `fk_user_role` (`roleID`);
-
---
--- AUTO_INCREMENT cho các bảng đã đổ
---
-
---
--- AUTO_INCREMENT cho bảng `amenity`
---
-ALTER TABLE `amenity`
-  MODIFY `amenityID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
-
---
--- AUTO_INCREMENT cho bảng `auditlog`
---
-ALTER TABLE `auditlog`
-  MODIFY `logID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `contract`
---
-ALTER TABLE `contract`
-  MODIFY `contractID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `invoice`
---
-ALTER TABLE `invoice`
-  MODIFY `invoiceID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `landlord_bank`
---
-ALTER TABLE `landlord_bank`
-  MODIFY `bankConfigID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `landlord_payout`
---
-ALTER TABLE `landlord_payout`
-  MODIFY `payoutID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `media`
---
-ALTER TABLE `media`
-  MODIFY `mediaID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `motel`
---
-ALTER TABLE `motel`
-  MODIFY `motelID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `notification`
---
-ALTER TABLE `notification`
-  MODIFY `notifyID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `payment_transaction`
---
-ALTER TABLE `payment_transaction`
-  MODIFY `transactionID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `review`
---
-ALTER TABLE `review`
-  MODIFY `reviewID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `role`
---
-ALTER TABLE `role`
-  MODIFY `roleID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT cho bảng `room`
---
-ALTER TABLE `room`
-  MODIFY `roomID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `searchalert`
---
-ALTER TABLE `searchalert`
-  MODIFY `alertID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `ticket`
---
-ALTER TABLE `ticket`
-  MODIFY `ticketID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT cho bảng `user`
---
-ALTER TABLE `user`
-  MODIFY `userID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- Các ràng buộc cho các bảng đã đổ
---
-
---
--- Các ràng buộc cho bảng `auditlog`
---
-ALTER TABLE `auditlog`
-  ADD CONSTRAINT `fk_log_user` FOREIGN KEY (`userID`) REFERENCES `user` (`userID`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `contract`
---
-ALTER TABLE `contract`
-  ADD CONSTRAINT `fk_contract_landlord` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_contract_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_contract_tenant` FOREIGN KEY (`tenantID`) REFERENCES `user` (`userID`) ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `invoice`
---
-ALTER TABLE `invoice`
-  ADD CONSTRAINT `fk_invoice_contract` FOREIGN KEY (`contractID`) REFERENCES `contract` (`contractID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `landlord_bank`
---
-ALTER TABLE `landlord_bank`
-  ADD CONSTRAINT `fk_landlord_bank_user` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `landlord_payout`
---
-ALTER TABLE `landlord_payout`
-  ADD CONSTRAINT `fk_payout_admin` FOREIGN KEY (`paidByAdminID`) REFERENCES `user` (`userID`) ON DELETE SET NULL ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_payout_landlord` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `media`
---
-ALTER TABLE `media`
-  ADD CONSTRAINT `fk_media_motel` FOREIGN KEY (`motelID`) REFERENCES `motel` (`motelID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_media_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_media_ticket` FOREIGN KEY (`ticketID`) REFERENCES `ticket` (`ticketID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `motel`
---
-ALTER TABLE `motel`
-  ADD CONSTRAINT `fk_motel_landlord` FOREIGN KEY (`landlordID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `notification`
---
-ALTER TABLE `notification`
-  ADD CONSTRAINT `fk_notify_recipient` FOREIGN KEY (`recipientID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `payment_transaction`
---
-ALTER TABLE `payment_transaction`
-  ADD CONSTRAINT `fk_pt_invoice` FOREIGN KEY (`invoiceID`) REFERENCES `invoice` (`invoiceID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `review`
---
-ALTER TABLE `review`
-  ADD CONSTRAINT `fk_review_motel` FOREIGN KEY (`motelID`) REFERENCES `motel` (`motelID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_review_reviewer` FOREIGN KEY (`reviewerID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_review_target_user` FOREIGN KEY (`targetUserID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `room`
---
-ALTER TABLE `room`
-  ADD CONSTRAINT `fk_room_motel` FOREIGN KEY (`motelID`) REFERENCES `motel` (`motelID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `room_amenity`
---
-ALTER TABLE `room_amenity`
-  ADD CONSTRAINT `fk_ra_amenity` FOREIGN KEY (`amenityID`) REFERENCES `amenity` (`amenityID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ra_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `searchalert`
---
-ALTER TABLE `searchalert`
-  ADD CONSTRAINT `fk_alert_tenant` FOREIGN KEY (`tenantID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `ticket`
---
-ALTER TABLE `ticket`
-  ADD CONSTRAINT `fk_ticket_room` FOREIGN KEY (`roomID`) REFERENCES `room` (`roomID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ticket_tenant` FOREIGN KEY (`tenantID`) REFERENCES `user` (`userID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ticket_billed_invoice` FOREIGN KEY (`billedInvoiceID`) REFERENCES `invoice` (`invoiceID`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Các ràng buộc cho bảng `user`
---
-ALTER TABLE `user`
-  ADD CONSTRAINT `fk_user_role` FOREIGN KEY (`roleID`) REFERENCES `role` (`roleID`) ON UPDATE CASCADE;
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+SET FOREIGN_KEY_CHECKS = 1;

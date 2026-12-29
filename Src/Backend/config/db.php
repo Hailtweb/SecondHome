@@ -11,7 +11,10 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 /**
- * Kết nối tới CSDL `secondhomenew` trên XAMPP (Tự động hỗ trợ cả port 3308 và 3306)
+ * Kết nối tới CSDL `secondhomenew`
+ * - Tự động nhận diện biến môi trường Cloud/Railway (`MYSQLHOST`, `MYSQL_URL`, `DB_HOST`...)
+ * - Khi chạy cục bộ trên XAMPP tự động thử port 3308 rồi 3306 với `secondhomenew` / `root`
+ * - Tự động nạp `Data/secondhomenew.sql` nếu CSDL trên Cloud mới tinh chưa có bảng nào
  */
 function getDbConnection(): PDO
 {
@@ -20,10 +23,56 @@ function getDbConnection(): PDO
         return $pdo;
     }
 
+    $envHost = getenv('MYSQLHOST') ?: (getenv('DB_HOST') ?: '');
+    $envUrl  = getenv('MYSQL_URL') ?: (getenv('DATABASE_URL') ?: '');
+
+    if ($envHost !== '' || $envUrl !== '') {
+        if ($envHost !== '') {
+            $host   = $envHost;
+            $port   = (int)(getenv('MYSQLPORT') ?: (getenv('DB_PORT') ?: 3306));
+            $dbName = getenv('MYSQLDATABASE') ?: (getenv('DB_NAME') ?: 'railway');
+            $dbUser = getenv('MYSQLUSER') ?: (getenv('DB_USER') ?: 'root');
+            $dbPass = getenv('MYSQLPASSWORD');
+            if ($dbPass === false) {
+                $dbPass = getenv('DB_PASS') ?: '';
+            }
+        } else {
+            $parts  = parse_url($envUrl);
+            $host   = $parts['host'] ?? '127.0.0.1';
+            $port   = isset($parts['port']) ? (int)$parts['port'] : 3306;
+            $dbName = ltrim((string)($parts['path'] ?? 'railway'), '/');
+            $dbUser = urldecode((string)($parts['user'] ?? 'root'));
+            $dbPass = urldecode((string)($parts['pass'] ?? ''));
+        }
+
+        try {
+            $dsn = "mysql:host={$host};port={$port};dbname={$dbName};charset=utf8mb4";
+            $pdo = new PDO($dsn, $dbUser, $dbPass, [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+                PDO::ATTR_TIMEOUT            => 8,
+            ]);
+            autoSeedDatabaseIfEmpty($pdo);
+            ensureBaseDataAndColumns($pdo);
+            maybeRunLightweightAutoBackupCheck($pdo);
+            return $pdo;
+        } catch (PDOException $e) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không thể kết nối CSDL MySQL trên máy chủ Cloud. Vui lòng kiểm tra biến môi trường MYSQLHOST / MYSQLDATABASE.',
+                'error'   => $e->getMessage(),
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
+
     $dbName = 'secondhomenew';
     $dbUser = 'root';
     $dbPass = '';
-    // Trong file secondhomenew.sql của bạn đang cấu hình port 3308; hệ thống sẽ thử 3308 trước rồi đến 3306
+    // Trong file secondhomenew.sql trên XAMPP cấu hình port 3308; hệ thống thử 3308 trước rồi đến 3306
     $portsToTry = [3308, 3306];
     $lastException = null;
 
@@ -51,6 +100,60 @@ function getDbConnection(): PDO
         'error'   => $lastException ? $lastException->getMessage() : 'Unknown PDO Error'
     ], JSON_UNESCAPED_UNICODE);
     exit;
+}
+
+/**
+ * Tự động nạp `Data/secondhomenew.sql` lần đầu tiên khi triển khai lên MySQL trống (Railway/Docker)
+ */
+function autoSeedDatabaseIfEmpty(PDO $pdo): void
+{
+    try {
+        $hasUserTable = $pdo->query("SHOW TABLES LIKE 'user'")->fetchColumn();
+        if ($hasUserTable) {
+            return;
+        }
+
+        $sqlFile = dirname(__DIR__, 3) . '/Data/secondhomenew.sql';
+        if (!is_file($sqlFile)) {
+            return;
+        }
+
+        $lockPath = dirname(__DIR__, 3) . '/Data/.db_seed.lock';
+        $fp = @fopen($lockPath, 'c+');
+        if ($fp) {
+            flock($fp, LOCK_EX);
+        }
+
+        try {
+            if ($pdo->query("SHOW TABLES LIKE 'user'")->fetchColumn()) {
+                return;
+            }
+            require_once __DIR__ . '/auto_backup_runner.php';
+            $sql = (string)file_get_contents($sqlFile);
+            $stmts = function_exists('splitSqlStatements') ? splitSqlStatements($sql) : [];
+            if (!empty($stmts)) {
+                $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+                foreach ($stmts as $st) {
+                    $trimmed = trim($st);
+                    if ($trimmed === '' || preg_match('/^(CREATE\s+DATABASE|USE\s+)/i', $trimmed)) {
+                        continue;
+                    }
+                    $pdo->exec($trimmed);
+                }
+                $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+            }
+        } finally {
+            if ($fp) {
+                flock($fp, LOCK_UN);
+                fclose($fp);
+            }
+        }
+    } catch (Throwable $e) {
+        try {
+            $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+        } catch (Throwable $ignored) {
+        }
+    }
 }
 
 /**
